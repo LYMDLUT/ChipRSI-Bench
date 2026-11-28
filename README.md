@@ -4,8 +4,8 @@
 
 ## 在线交互讲解网页 & 学术调研文档
 
-- **在线讲解网站（GitHub Pages）**：https://lymdlut.github.io/ChipRSI-Bench/（含交互式芯片设计 6 步科普、**2023–2026 行业 6 大类 Benchmark 筛选器与英伟达三代基准深度审计**、Codex/CC 5 轮 RSI 迭代演示器、本机 OpenROAD 实测芯片物理版图画廊、交互式 PPA Index 试算器及讨论清单）
-- **行业全景学术调研底稿（Related Work）**：[`docs/RELATED_WORK_SURVEY.md`](docs/RELATED_WORK_SURVEY.md)
+- **在线讲解网站（GitHub Pages）**：https://lymdlut.github.io/ChipRSI-Bench/（含交互式芯片设计 6 步科普、**2023–2026 行业 8 大类 30+ 顶会工作可搜索学术调研图谱（含英伟达三代基准与 ORFS-Agent 深度审计）**、Codex/CC 5 轮 RSI 迭代演示器、本机 OpenROAD 实测芯片物理版图画廊、交互式 PPA Index 试算器及讨论清单）
+- **行业全景学术调研底稿（Related Work）**：[`docs/RELATED_WORK_SURVEY.md`](docs/RELATED_WORK_SURVEY.md)（覆盖 8 大类 30+ 篇文献及精确 arXiv ID）
 - **完整详细设计方案**：[`docs/BENCHMARK_DESIGN.md`](docs/BENCHMARK_DESIGN.md)
 
 ## 本地预览讲解网页

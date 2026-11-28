@@ -704,6 +704,43 @@
   .mini-tag.amber { background: var(--amber-soft); color: var(--amber); }
   .mini-tag.red { background: var(--red-soft); color: var(--red); }
   tr.ours-row td { background: var(--accent-soft); color: var(--text); font-weight: 600; }
+  .survey-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    margin: 12px 0 8px;
+  }
+  .search-input {
+    flex: 1 1 260px;
+    max-width: 420px;
+    padding: 8px 13px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    font-family: inherit;
+    font-size: 13.5px;
+    color: var(--text);
+    background: var(--bg);
+    outline: none;
+  }
+  .search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(37,99,235,0.12); }
+  .toggle-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg-subtle);
+    cursor: pointer;
+    user-select: none;
+  }
+  .toggle-pill input { accent-color: var(--accent); cursor: pointer; }
+  .survey-count { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); }
   @media (max-width: 980px) {
     .nv-grid, .bench-grid { grid-template-columns: 1fr; }
   }
@@ -795,9 +832,9 @@
     <!-- SECTION 2: RELATED WORK & BENCHMARK LANDSCAPE -->
     <section id="survey">
       <div class="eyebrow">02 · Industry &amp; Academic Benchmark Survey (2023–2026)</div>
-      <h2>行业里已有芯片 Bench 全景调研：按环节分类、英伟达基准审计与发 Paper 立意</h2>
+      <h2>行业里已有芯片 Bench 全景调研：8 大类 30+ 顶会工作、英伟达基准审计与发 Paper 立意</h2>
       <p class="lead">
-        为了发高水平学术论文（NeurIPS / ICLR / DAC / ICCAD），我们系统梳理了 2023–2026 年全球最具代表性的 <strong>15+ 个芯片设计 AI Benchmark</strong>，按芯片设计环节分为 <strong>6 大类</strong>，并重点拆解了<strong>英伟达（NVIDIA）下场打造的三代标杆</strong>究竟质量如何、现有模型做到了哪一步、以及留给我们的精准学术空白（Research Gap）。
+        为了满足顶会论文（NeurIPS / ICLR / DAC / ICCAD）的 Related Work 严谨度，我们系统调研了 2023–2026 年全球 <strong>30+ 个代表性芯片 AI Benchmark 与 Agent 评测工作</strong>（结合最新综述 <em>The Dawn of Agentic EDA</em>, <code>arXiv:2512.23189</code> 的 L0–L4 自主分层），按芯片全流程拆分为 <strong>8 大类别</strong>，重点审计了<strong>英伟达三代标杆</strong>与我们的<strong>头号直接竞品</strong>。
       </p>
 
       <h3>2.1 重点深挖：英伟达（NVIDIA）下场打造的三代标杆质量审计</h3>
@@ -839,50 +876,65 @@
         </div>
       </div>
 
-      <h3>2.2 按芯片设计 6 大类别交互式浏览（点击切换类别，看各领域谁质量最高、模型做到哪一步）</h3>
+      <div class="callout amber">
+        <strong>发 Paper 必须重点对比的 Track A 最直接前身：<code>ORFS-Agent</code> (Ghose et al., <code>arXiv:2506.08332</code>, 2025–2026)</strong><br/>
+        该工作首次用 LLM 迭代调 OpenROAD-flow-scripts 参数（测 ASAP7/SKY130HD 上 6 个设计），证明现代思考模型（Claude Sonnet 4.6 / Kimi K2.5）比官方贝叶斯调参 <strong>OR-AutoTuner 少用 40% 迭代</strong>即可实现更优时钟（+1.3%）、线长（+1.0%）与联合目标（+2.7%）。<br/>
+        <strong>它留给我们的精确学术空白</strong>：① 它仅是 6 题方法论文，<strong>缺少标准化防作弊隔离 Judge（SHA-256 + Protected Post-Route Replay + 0 DRC/0 Hold 硬门禁）</strong>；② 缺完整的 <strong>Power + Area + Perf 三维商业权重画像</strong>（仅以线长代面积）；③ 无宏单元摆放、无多模态版图视觉诊断，也未串联向 Track B/C 的分层演进。
+      </div>
+
+      <h3>2.2 按芯片全流程 8 大类别交互式图谱（支持关键词搜索 + 五星必读筛选）</h3>
+      <div class="survey-toolbar">
+        <input class="search-input" id="surveySearch" type="text" placeholder="搜索关键词：NVIDIA / OpenROAD / Synopsys / HLS / 安全 / DRC / 2026..." />
+        <label class="toggle-pill"><input type="checkbox" id="surveyTopOnly" /> 仅看必读标杆（★★★★★ / Top Pick）</label>
+        <span class="survey-count" id="surveyCount">显示 25 / 25 项</span>
+      </div>
       <div class="tabs" id="surveyCats">
-        <button class="tab-btn active" data-cat="all">全部核心基准 (15)</button>
-        <button class="tab-btn" data-cat="frontend">① 前端 RTL 生成</button>
-        <button class="tab-btn" data-cat="verif">② 验证、调试与形式化</button>
-        <button class="tab-btn" data-cat="synth">③ 综合与 RTL-PPA 优化</button>
-        <button class="tab-btn" data-cat="backend">④ 后端 P&amp;R 与脚本（主战场）</button>
-        <button class="tab-btn" data-cat="e2e">⑤ 端到端 RTL-to-GDS</button>
-        <button class="tab-btn" data-cat="analog">⑥ 模拟电路与物理预测</button>
+        <button class="tab-btn active" data-cat="all">全部类别 (25)</button>
+        <button class="tab-btn" data-cat="frontend">① 前端 RTL 与架构</button>
+        <button class="tab-btn" data-cat="hls">② HLS 与新硬件语言</button>
+        <button class="tab-btn" data-cat="verif">③ 验证、调试与形式化</button>
+        <button class="tab-btn" data-cat="security">④ 硬件安全与 CWE</button>
+        <button class="tab-btn" data-cat="synth">⑤ 综合与 RTL-PPA 优化</button>
+        <button class="tab-btn" data-cat="backend">⑥ 后端 P&amp;R / DSE / 日志（主战场）</button>
+        <button class="tab-btn" data-cat="e2e">⑦ 端到端 RTL-to-GDS</button>
+        <button class="tab-btn" data-cat="analog">⑧ 模拟电路与物理预测</button>
       </div>
       <div class="cat-banner" id="catBanner"></div>
       <div class="bench-grid" id="benchGrid"></div>
 
-      <h3>2.3 学术论文立意对比矩阵（Paper Positioning：审稿人一眼看懂我们的不可替代性）</h3>
+      <h3>2.3 学术论文立意对比矩阵（Paper Positioning：直面 9 大核心竞品）</h3>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>代表性 Benchmark</th>
+              <th>代表性 Benchmark / 工作</th>
               <th>覆盖阶段</th>
               <th>100% 开源可复现</th>
+              <th>面向 LLM Agent</th>
               <th>真实 P&amp;R 物理 PPA</th>
-              <th>Agent 多轮 RSI 评估</th>
+              <th>强防作弊隔离重跑</th>
               <th>分层梯度防 0 分断层</th>
-              <th>跨工艺×权重合成</th>
-              <th>多模态版图支持</th>
+              <th>跨工艺×商业权重</th>
+              <th>多模态版图诊断</th>
             </tr>
           </thead>
           <tbody>
-            <tr><td><strong>VerilogEval v2</strong> (NVIDIA)</td><td>前端生成</td><td>✅</td><td>❌</td><td>❌</td><td>—</td><td>❌</td><td>❌</td></tr>
-            <tr><td><strong>CVDP</strong> (NVIDIA, 2025)</td><td>前端+验证</td><td>✅</td><td>❌</td><td>✅</td><td>✅</td><td>❌</td><td>❌</td></tr>
-            <tr><td><strong>ChipBench</strong> (2025–26)</td><td>前端 CPU IP</td><td>✅</td><td>❌</td><td>部分</td><td>✅</td><td>❌</td><td>❌</td></tr>
-            <tr><td><strong>ChiPBench</strong> (NeurIPS'24)</td><td>后端宏摆放(RL)</td><td>✅</td><td>✅</td><td>❌(非LLM)</td><td>—</td><td>❌</td><td>❌</td></tr>
-            <tr><td><strong>RTL-OPT</strong> (HKUST, 2026)</td><td>RTL重构+综合</td><td>❌(Synopsys)</td><td>仅综合</td><td>部分</td><td>✅</td><td>❌</td><td>❌</td></tr>
-            <tr><td><strong>FluxBench</strong> (2026)</td><td>RTL-to-GDS</td><td>❌(商业55nm)</td><td>✅</td><td>✅</td><td>✅</td><td>❌(单电路)</td><td>❌</td></tr>
-            <tr><td><strong>SILICA-Bench</strong> (2026)</td><td>RTL-to-GDS优化</td><td>❌(商业流)</td><td>✅</td><td>✅</td><td>部分</td><td>❌</td><td>❌</td></tr>
-            <tr><td><strong>Build-A-Chip</strong> (NVIDIA, 2026)</td><td>端到端 12 步</td><td>⚠️(半封闭)</td><td>✅</td><td>✅</td><td>❌(仅16.6%)</td><td>❌(单工艺)</td><td>❌</td></tr>
-            <tr class="ours-row"><td><strong>ChipRSI-Bench (Ours)</strong></td><td><strong>分层 Track A→C</strong></td><td><strong>✅ (ORFS)</strong></td><td><strong>✅ (全签核)</strong></td><td><strong>✅ (收敛曲线)</strong></td><td><strong>✅ (4 阶段)</strong></td><td><strong>✅ (3工艺×4画像)</strong></td><td><strong>✅ (拥塞/时序图)</strong></td></tr>
+            <tr><td><strong>CVDP</strong> (NVIDIA, 2025)</td><td>前端+验证</td><td>✅</td><td>✅</td><td>❌</td><td>✅</td><td>✅</td><td>❌</td><td>❌</td></tr>
+            <tr><td><strong>TuRTLe</strong> (BSC, 2025)</td><td>前端统一框</td><td>✅</td><td>部分</td><td>仅综合</td><td>✅</td><td>✅</td><td>❌</td><td>❌</td></tr>
+            <tr><td><strong>HardSecBench</strong> (IJCAI'26)</td><td>硬件安全 CWE</td><td>✅</td><td>✅</td><td>❌</td><td>✅</td><td>✅</td><td>❌</td><td>❌</td></tr>
+            <tr><td><strong>ChiPBench</strong> (NeurIPS'24)</td><td>后端宏摆放</td><td>✅</td><td>❌(RL算法)</td><td>✅</td><td>✅</td><td>—</td><td>❌</td><td>❌</td></tr>
+            <tr><td><strong>RTL-OPT</strong> (HKUST, 2026)</td><td>RTL重构+综合</td><td>❌(Synopsys)</td><td>✅</td><td>仅综合</td><td>✅(CEC)</td><td>✅</td><td>❌</td><td>❌</td></tr>
+            <tr><td><strong>ORFS-Agent</strong> (2506.08332)</td><td>后端 ORFS 调参</td><td>✅</td><td>✅</td><td>缺总功耗/面积画像</td><td>❌</td><td>单层(6题)</td><td>❌</td><td>❌</td></tr>
+            <tr><td><strong>FluxBench</strong> (2607.17528)</td><td>RTL-to-GDS</td><td>❌(商业55nm)</td><td>✅</td><td>✅</td><td>✅</td><td>单电路</td><td>❌</td><td>❌</td></tr>
+            <tr><td><strong>SILICA-Bench</strong> (ICLR'27 sub)</td><td>RTL-to-GDS优化</td><td>❌(商业流)</td><td>✅</td><td>✅</td><td>✅</td><td>部分</td><td>❌</td><td>❌</td></tr>
+            <tr><td><strong>Build-A-Chip</strong> (NVIDIA, 2026)</td><td>端到端 12 步</td><td>⚠️(半封闭)</td><td>✅</td><td>✅</td><td>✅</td><td>❌(仅16.6%)</td><td>❌</td><td>❌</td></tr>
+            <tr class="ours-row"><td><strong>ChipRSI-Bench (Ours)</strong></td><td><strong>分层 Track A→C</strong></td><td><strong>✅ (ORFS)</strong></td><td><strong>✅ (Codex/CC/BO)</strong></td><td><strong>✅ (Fmax+P+A)</strong></td><td><strong>✅ (6重门禁)</strong></td><td><strong>✅ (4 阶段)</strong></td><td><strong>✅ (3工艺×4画像)</strong></td><td><strong>✅ (拥塞/路径图)</strong></td></tr>
           </tbody>
         </table>
       </div>
 
       <div class="callout green">
-        <strong>发顶会 Paper 的核心故事线（Storyline）</strong>：最新一批物理级工作里，<code>RTL-OPT / FluxBench / SILICA-Bench</code> 强绑定闭源商业工具导致社区无法复现并发，英伟达 <code>Build-A-Chip-Bench</code> 则把 12 步全捆在一起产生严重零分断层（16.6%）；后端赛道里 <code>ChiPBench</code> 测专用 RL 算法而非大模型 Agent，<code>EDA-Corpus / ChatEDA</code> 又只测写语法不卷 PPA。<strong>我们精准填补“100% 开源可复现 + 分层渐进 + 跨工艺/多商业权重合成 + Coding Agent vs. 传统贝叶斯优化正面对决 + 多模态版图诊断”这一黄金空白！</strong>（完整论文级调研底稿见仓库 <code>docs/RELATED_WORK_SURVEY.md</code>）
+        <strong>发顶会 Paper 的 4 条不可替代贡献（Contributions）</strong>：① 同时打破商业流不可复现（<code>RTL-OPT / FluxBench / SILICA-Bench</code>）与端到端零分断层（<code>Build-A-Chip-Bench</code> 仅 16.6%）的双重死结；② 将 <code>ORFS-Agent</code> 式的 6 题探索升级为<strong>含 6 重防作弊隔离 Judge + 三维 PPA 商业权重合成 + Headroom 探底质检</strong>的严密标准 Bench；③ 同预算正面对决 <strong>Codex / Claude Code vs. 传统贝叶斯优化（OR-AutoTuner）</strong>，定量刻画 RSI 曲线与 Token ROI；④ 首创<strong>多模态版图视觉诊断（拥塞/关键路径图）</strong>消融，并配高校合法 Synopsys 小样本交叉相关性验证。（完整 30+ 篇学术调研底稿见仓库 <code>docs/RELATED_WORK_SURVEY.md</code>）
       </div>
     </section>
 
@@ -1465,18 +1517,21 @@ document.querySelectorAll("#pipeSteps .pipe-btn").forEach(btn => {
 });
 renderPipe(3);
 
-// ===== 1B. Interactive Industry Benchmark Survey Explorer =====
+// ===== 1B. Interactive Industry Benchmark Survey Explorer (8 Categories, 25 Entries) =====
 const surveyCatInfo = {
-  all: "共收录 2023–2026 年 15 个最具代表性的芯片 AI Benchmark。总体演进规律：前端单模块写代码已卷穿（>95%），验证与复杂层次化 IP 跌至 20%–35%，而一旦跨入物理布局布线与 RTL-to-GDS 闭环，前沿模型骤降至 8%–17%！",
-  frontend: "【① 前端 RTL 代码生成】把自然语言需求翻译成可仿真通过的 Verilog/SV 代码。最高质量代表：NVIDIA CVDP（783题）、ChipBench、RealBench。模型现状：单文件已饱和，但层次化 CPU IP 生成断崖跌至 <22%。",
-  verif: "【② 硬件验证、调试与形式化】自动写 Testbench、生成 SVA 断言、定位修复 RTL Bug 与单测质量审计。最高质量代表：CVDP 验证子集、AssertLLM2、VeriDebug、GateTruth。模型现状：验证与形式化普遍远难于写代码。",
-  synth: "【③ 逻辑综合与 RTL 级 PPA 优化】把“功能正确但 PPA 很烂”的代码重构为专家级微架构，跑逻辑综合看 PPA。最高质量代表：港科大 HKUST 的 RTL-OPT（2026）。痛点：止步于逻辑综合，未做 P&R 且依赖闭源 Synopsys DC。",
-  backend: "【④ 后端物理实现、P&R 与 EDA 脚本 — Track A 主战场！】目前有测“专用 RL 宏摆放算法”的 ChiPBench（NeurIPS'24）和测“写脚本/问答”的 EDA-Corpus/ChatEDA，但极度缺少面向 Coding Agent 做多轮真实 PPA 迭代优化的开源标准 Bench！",
-  e2e: "【⑤ 端到端全流程自主芯片设计】跨越 RTL→综合→P&R→签核 GDSII 的长程 Agent 评测。最高质量代表：NVIDIA Build-A-Chip-Bench（Oct 2026）、SILICA-Bench、FluxBench。模型现状：物理签核与稳定提分极难，是 2026 年最前沿战场。",
-  analog: "【⑥ 模拟电路与物理预测】覆盖 SPICE 级模拟拓扑/尺寸自动设计（AnalogCoder-Pro）与大规模物理版图预测数据集（CircuitNet 3.0，非 Agent 交互评测）。"
+  all: "共收录 2023–2026 年 8 大类别 25 组（30+ 篇）核心顶会与 arXiv 芯片 AI Benchmark。总演进规律：前端单模块已卷穿（95%+），复杂层次化 IP / 验证 / HLS / 硬件安全跌至 15%–37%，而进入物理布局布线与 RTL-to-GDS 闭环后，前沿模型综合分骤降至 8.7%–16.6%！",
+  frontend: "【① 前端 RTL 代码生成与架构】把 Spec/上下文变成可仿真 Verilog。最高质量代表：NVIDIA CVDP (783题)、TuRTLe (BSC统一框)、NotSoTiny (Tiny Tapeout 防污染活体榜)、ChipBench、RealBench。",
+  hls: "【② 高层次综合 HLS 与新一代硬件语言】跳过手写 Verilog，评测 C/C++ HLS（Vitis/Catapult）及 Python 嵌入式硬件 DSL。最高质量代表：Bench4HLS (170题+PPA)、HLS-Eval、C2HLSC、PyHDL-Eval (Cornell)。",
+  verif: "【③ 硬件验证、Testbench 与形式化】芯片研发 60%+ 人力消耗在验证！评测自动写 Testbench、SVA 断言、Bug 定位修复与单测审计。最高质量代表：CorrectBench、AssertLLM2、AssertEval、VeriDebug、GateTruth。",
+  security: "【④ 硬件安全、CWE 漏洞与木马检测】评测硬件代码安全意识、并发漏洞定位与抗硬件木马越狱能力。最高质量代表：HardSecBench (IJCAI'26, 924题×76 CWE)、HarmChip、VerilogLAVD (ACL)。",
+  synth: "【⑤ 逻辑综合与前端 RTL 级 PPA 优化】给定“功能正确但 PPA 很烂”的代码，考模型改微架构提综合后 PPA。最高质量代表：港科大 HKUST 的 RTL-OPT (arXiv:2601.01765) 与 Dr. RTL。",
+  backend: "【⑥ 后端物理实现、P&R、DSE 与日志诊断 — Track A 主战场！】核心必读：ORFS-Agent (arXiv:2506.08332，最直接前身)、ChiPBench (NeurIPS'24，宏摆放)、OR-AutoTuner/AutoDMP (非 LLM 传统基线)、EDATracer (90题报告诊断)。",
+  e2e: "【⑦ 端到端全流程自主芯片设计】跨越 RTL→综合→P&R→GDSII 物理签核的长程 Agent 评测。核心必读：Build-A-Chip-Bench (NVIDIA, Oct 2026)、SILICA-Bench (ICLR'27 sub)、FluxBench (arXiv:2607.17528) 与综述 The Dawn of Agentic EDA (arXiv:2512.23189)。",
+  analog: "【⑧ 模拟电路与多模态物理预测】SPICE 级模拟电路拓扑/尺寸优化（AnalogCoder-Pro）与物理版图拥塞/IR Drop/DRC 多模态预测（CircuitNet 3.0）。"
 };
 
 const surveyBenches = [
+  // ① Frontend RTL
   {
     name: "CVDP (Comprehensive Verilog Design Problems)",
     org: "NVIDIA Research & Turing · arXiv:2506.14074 (2025)",
@@ -1489,48 +1544,118 @@ const surveyBenches = [
     limit: "完全停留在前端功能仿真，不含布局布线（P&R）与真实物理 PPA。"
   },
   {
+    name: "TuRTLe (Unified RTL Evaluation)",
+    org: "Barcelona Supercomputing Center · arXiv:2504.01986 (2025)",
+    cat: "frontend",
+    stars: "★★★★★",
+    topPick: true,
+    tags: [["统一 Docker 评测框", "green"], ["含综合 PPA", "blue"]],
+    what: "整合 VerilogEval v2 + RTLLM v1.1/2.0 + VGen + RTL-Repo + NotSoTiny，用 Verilator + Yosys + OpenLane/LibreLane 自动测语法/功能/综合 PPA。",
+    sota: "DeepSeek-R1 等推理模型领跑功能与综合；发现 Base 模型强于代码补全，Instruct 模型强于 Spec-to-RTL。",
+    limit: "侧重单次生成后综合评估，不含多轮后端物理调优闭环与防作弊重跑。"
+  },
+  {
+    name: "NotSoTiny",
+    org: "BSC / Tiny Tapeout · arXiv:2512.20823 (Dec 2025)",
+    cat: "frontend",
+    stars: "★★★★☆",
+    topPick: false,
+    tags: [["真实流片设计", "green"], ["活体防数据污染", "blue"]],
+    what: "收集数百个 Tiny Tapeout 真实社区流片开源设计，内置自动时间去重防数据污染，测试上下文感知的模块补全。",
+    sota: "显著难于传统 VerilogEval，暴露出大模型对真实流片级层次结构理解不足。",
+    limit: "以模块代码补全为主，不覆盖后端物理布局布线优化。"
+  },
+  {
     name: "ChipBench",
     org: "学术界 · arXiv (2025–2026)",
     cat: "frontend",
     stars: "★★★★☆",
     topPick: true,
-    tags: [["层次化 CPU IP", "blue"], ["开源", "green"]],
-    what: "面向超越饱和点的新一代前端基准，涵盖多层级 CPU 组件（ALU/控制器/分支预测）、RTL 调试与 Python/SystemC 多语言参考模型生成。",
+    tags: [["层次化 CPU IP", "blue"], ["多语言参考模型", "green"]],
+    what: "涵盖多层级 CPU 组件（ALU/控制器/分支预测）、注错 RTL 调试与 Python/SystemC/CXXRTL 行为级参考模型生成。",
     sota: "综合 ~37%；复杂 CPU IP 模块骤降至 <22%，多层嵌套模块从 0 生成趋近于 0%（揭示“层次化悬崖”）。",
     limit: "专注前端结构化编码与调试，未涉及后端物理实现与 PPA 签核。"
   },
   {
-    name: "VerilogEval v1 / v2 & RTLLM v2.0",
-    org: "NVIDIA (ICCAD'23/24) · 学术界 (DAC'24)",
+    name: "RealBench & ChipVerilog",
+    org: "学术界 · MLCAD / ICLR / arXiv (2025–2026)",
     cat: "frontend",
     stars: "★★★★☆",
     topPick: false,
-    tags: [["奠基基准", ""], ["已饱和", "amber"]],
-    what: "早期标志性单模块 Spec-to-RTL 生成基准（VerilogEval 156 题 HDLBits 风格；RTLLM v2.0 50 题算术/控制模块）。",
+    tags: [["1000+ 行工业 IP", "blue"], ["行覆盖率+形式化", "green"]],
+    what: "RealBench 引入超长规格工业 IP 与严格行覆盖率测试；ChipVerilog 基于 OpenCores 1,000+ 行跨模块设计（RISC-V/FPU/I2C）。",
+    sota: "RealBench 前沿模型仅个位数至低两位数；ChipVerilog 暴露多模块优化中的“握手协议漂移（handshake drift）”。",
+    limit: "聚焦前端多文件逻辑正确性，缺乏后端物理布线闭环。"
+  },
+  {
+    name: "VerilogEval v1/v2 & RTLLM v2.0 & RTL-Repo",
+    org: "NVIDIA (ICCAD'23/24) · DAC'24 · arXiv (2024)",
+    cat: "frontend",
+    stars: "★★★★☆",
+    topPick: false,
+    tags: [["奠基基准", ""], ["已基本饱和", "amber"]],
+    what: "早期标志性单模块与仓库级补全基准（VerilogEval 156 题；RTLLM v2.0 50 题算术/控制模块；RTL-Repo GitHub 仓库补全）。",
     sota: "VerilogEval v2 前沿模型+Agent 已达 94%–97%；RTLLM v2.0 达 55%–84%。",
-    limit: "基本饱和，扁平单文件模块离真实芯片工程与物理收敛差距过大。"
+    limit: "单模块已饱和，无法区分现代前沿模型在真实物理芯片工程中的能力差距。"
+  },
+
+  // ② HLS & Python DSL
+  {
+    name: "Bench4HLS",
+    org: "学术界 · arXiv:2601.19941 (Jan 2026)",
+    cat: "hls",
+    stars: "★★★★☆",
+    topPick: true,
+    tags: [["170 个人工案例", "blue"], ["Vitis HLS + PPA", "green"]],
+    what: "端到端高层次综合（HLS）基准，覆盖从基础算子到复杂加速器的 170 个验证案例，测编译、仿真、综合可行性与 PPA（pass@1/5/10）。",
+    sota: "大模型在合理运用 HLS pragma（流水/展开/数组分区）权衡真实 PPA 上仍明显弱于专家。",
+    limit: "面向 C/C++ HLS 与 FPGA 综合，而非 ASIC 后端物理布局布线。"
   },
   {
-    name: "RealBench",
-    org: "学术界 · arXiv (2025–2026)",
-    cat: "frontend",
+    name: "HLS-Eval & C2HLSC",
+    org: "学术界 · arXiv:2504.12268 / ACM TODAES (2024–2025)",
+    cat: "hls",
     stars: "★★★★☆",
     topPick: false,
-    tags: [["工业长 Spec IP", "blue"], ["行覆盖率", "green"]],
-    what: "基于真实开源 IP 编写数十至数百行工业级详尽规格书，结合高覆盖率测试平台与形式化检查做严苛评测。",
-    sota: "前沿模型通过率跌至个位数至低两位数，暴露长上下文规格理解瓶颈。",
-    limit: "仍局限于前端功能正确性验证，不评估真实物理 PPA。"
+    tags: [["4 阶段硬件门禁", "blue"], ["软件C→硬件HLS", "green"]],
+    what: "HLS-Eval 提供模块化 4 阶段评估（解析→编译→运行→综合）；C2HLSC 测用工具闭环将普通软件 C/C++ 重构为可综合 HLS 代码。",
+    sota: "pass@1 随硬件门禁逐级衰减；工具反馈闭环可显著提升 C-to-HLS 可综合率。",
+    limit: "侧重高层次综合前端转换，不评估门级之后的物理实现。"
   },
   {
-    name: "AssertLLM / AssertLLM2",
-    org: "港科大等 · arXiv (2024–2026)",
+    name: "PyHDL-Eval",
+    org: "Cornell University · cornell-brg/pyhdl-eval (2024–2025)",
+    cat: "hls",
+    stars: "★★★★☆",
+    topPick: false,
+    tags: [["168 题", "blue"], ["5 大 Python 硬件 DSL", "green"]],
+    what: "横向评测 LLM 在 Verilog 与 5 种 Python 嵌入式硬件语言（PyMTL3/PyRTL/MyHDL/Migen/Amaranth）上的 Spec-to-RTL 能力。",
+    sota: "因小众硬件 DSL 预训练语料稀缺，大模型在 Python HDL 上的 pass@1 显著低于 Verilog。",
+    limit: "聚焦前端 DSL 语法与功能仿真，不含后端物理指标。"
+  },
+
+  // ③ Verification, Debug & Formal
+  {
+    name: "CorrectBench (AutoBench 2.0)",
+    org: "TUM / 学术界 · ICCAD'24 / arXiv (2024–2025)",
     cat: "verif",
     stars: "★★★★☆",
     topPick: true,
-    tags: [["83 个真实设计", "blue"], ["变异捕虫", "green"]],
-    what: "从自然语言规格书与波形图自动生成 SystemVerilog 断言（SVA），v2 引入变异注错 RTL 的“防虫+捕虫”双评测。",
-    sota: "多 Agent 结构化管线大幅超越零样本 GPT-4o，但对复杂时序协议仍易出错。",
-    limit: "形式化证明环节依赖商业工具（如 JasperGold），且不涉及后端物理违例。"
+    tags: [["自纠错 Testbench", "blue"], ["变异体 Eval2", "green"]],
+    what: "从自然语言 Spec 自动生成自检测试平台（Testbench），引入仿真报错反馈驱动的自验证与自修复闭环。",
+    sota: "在复杂时序电路的 Testbench 有效率上大幅超越早期 AutoBench 与单轮生成。",
+    limit: "专注功能验证平台生成，不涉及综合与物理布局布线。"
+  },
+  {
+    name: "AssertLLM2 & AssertEval (OpenLLM-RTL)",
+    org: "港科大等 · arXiv:2503.15112 (2024–2026)",
+    cat: "verif",
+    stars: "★★★★☆",
+    topPick: true,
+    tags: [["83 设计变异捕虫", "blue"], ["SVA 形式化断言", "amber"]],
+    what: "AssertLLM2 含 83 个真实设计并用变异注错 RTL 考“防虫+捕虫”；AssertEval 开源密码/CPU/协议的 SVA 形式化属性生成基准。",
+    sota: "结构化多 Agent 管线大幅领先零样本 GPT-4o，但“语法对但形式化语义错”依然高发。",
+    limit: "形式化证明依赖商业工具（如 JasperGold），不涵盖后端物理违例。"
   },
   {
     name: "VeriDebug & FVEval",
@@ -1538,10 +1663,10 @@ const surveyBenches = [
     cat: "verif",
     stars: "★★★★☆",
     topPick: false,
-    tags: [["Bug 定位修复", "blue"], ["形式化证明", "amber"]],
-    what: "VeriDebug 统一评估 RTL Bug 定位、分类与修复；FVEval 评估自然语言到形式化属性（SVA）证明。",
-    sota: "VeriDebug 定位 Acc@1 达 67.2%、修复 64.7%；FVEval 基础模型几乎为 0，迭代 ProofLoop 可翻倍至 ~21%。",
-    limit: "聚焦逻辑功能层 Bug 与属性，不涵盖时序违例（Setup/Hold）与 DRC 物理调试。"
+    tags: [["Bug 定位 67.2%", "blue"], ["形式化 ProofLoop", "amber"]],
+    what: "VeriDebug 统一评测 RTL Bug 定位、分类与修复；FVEval 评测自然语言到 SVA 及直接 RTL 形式化属性证明。",
+    sota: "VeriDebug 定位 Acc@1 达 67.2%、修复 64.7%；FVEval 零样本近乎 0%，迭代 ProofLoop 可翻倍至 ~21% pass@10。",
+    limit: "仅聚焦功能逻辑层 Bug 与形式化属性，不涉及 Setup/Hold 时序或 DRC 物理调试。"
   },
   {
     name: "GateTruth",
@@ -1549,21 +1674,60 @@ const surveyBenches = [
     cat: "verif",
     stars: "★★★★☆",
     topPick: false,
-    tags: [["Testbench 审计", "green"], ["防漏检", "amber"]],
-    what: "利用变异测试（Mutation Testing）系统审计硬件 LLM 评测集自带 Testbench 的严密程度，确保功能评测真实可靠。",
-    sota: "揭露多个早期前端基准单测存在明显漏检漏洞（可作为我们 Track B/C 的隐藏单测质检标准）。",
-    limit: "属于验证质量元评测工具，不直接评估芯片物理优化。"
+    tags: [["单测质量审计", "green"], ["变异测试", "amber"]],
+    what: "专门用变异测试（Mutation Testing）反查现有硬件 LLM Benchmark 自带 Testbench 是否严谨，防止模型蒙混过关。",
+    sota: "揭露多个早期前端基准单测存在明显漏检漏洞（可直接作为我们 Track B/C 隐藏单测的质检标准）。",
+    limit: "属于验证严谨度元审计工具，不直接评测芯片物理优化。"
+  },
+
+  // ④ Hardware Security
+  {
+    name: "HardSecBench",
+    org: "IJCAI 2026 · arXiv:2601.13864 (2026)",
+    cat: "security",
+    stars: "★★★★★",
+    topPick: true,
+    tags: [["924 任务 × 76 CWE", "red"], ["执行证据评估", "blue"]],
+    what: "当前规模最大、最规范的 LLM 硬件与固件安全编码基准，覆盖 Verilog RTL 与底层 C 的 76 类硬件 CWE（权限/隔离/调试接口等）。",
+    sota: "前沿模型在硬件安全编码上漏洞率居高不下，多 Agent 执行证据框架显著提升检测置信度。",
+    limit: "聚焦安全弱点而非芯片性能/功耗/面积（PPA）物理优化。"
   },
   {
+    name: "HarmChip & VerilogLAVD & BugWhisperer",
+    org: "ACL (2508.13092) · VTS'25 · arXiv:2604.17093 (2025–2026)",
+    cat: "security",
+    stars: "★★★★☆",
+    topPick: false,
+    tags: [["硬件木马越狱", "red"], ["并发属性图 CWE", "blue"]],
+    what: "HarmChip 评测语义伪装诱导模型植入硬件木马/侧信道；VerilogLAVD 构建统一并发属性图（VeriPG）检测 HDL 并发漏洞；BugWhisperer 测 SoC 漏洞定位。",
+    sota: "前沿模型在硬件语义伪装下极易失守安全护栏；纯线性代码阅读极易漏检并发硬件漏洞。",
+    limit: "属于硬件安全与信任专项，与我们的物理 PPA 评测正交互补。"
+  },
+
+  // ⑤ Synthesis & RTL-PPA
+  {
     name: "RTL-OPT & Dr. RTL",
-    org: "香港科技大学 HKUST · arXiv:2601.01765 (2026)",
+    org: "香港科技大学 HKUST · arXiv:2601.01765 (Jan 2026)",
     cat: "synth",
     stars: "★★★★★",
     topPick: true,
     tags: [["36 对劣化/专家 RTL", "blue"], ["Synopsys DC + CEC", "red"]],
     what: "手工构造 36 道“低效 RTL → 专家级优化 RTL”配对题（组合/流水线/FSM/存储），用工业级 Synopsys DC + 形式化等价检查评估综合后 PPA。",
     sota: "通用大模型裸跑极难匹配人类专家 PPA，常引发时序恶化；需配合 Dr. RTL 类闭环技能自进化 Agent。",
-    limit: "① 只做到逻辑综合，未跑 P&R 物理布线与 DRC；② 强绑定闭源 Synopsys DC，社区复现难。"
+    limit: "① 只做到逻辑综合，未跑 P&R 物理布线与 DRC；② 强绑定闭源 Synopsys DC，社区难以复现。"
+  },
+
+  // ⑥ Backend P&R, DSE & Artifact Analysis
+  {
+    name: "ORFS-Agent（Track A 最直接前身！）",
+    org: "Ghose et al. · arXiv:2506.08332 (2025–2026)",
+    cat: "backend",
+    stars: "★★★★★",
+    topPick: true,
+    tags: [["OpenROAD 调参", "green"], ["对比贝叶斯优化 BO", "blue"], ["仅 6 题方法论文", "amber"]],
+    what: "用 LLM Agent 迭代优化 OpenROAD-flow-scripts 参数，测 ASAP7 & SKY130HD 上 6 个设计（AES/IBEX/JPEG 等），直接对比官方 OR-AutoTuner。",
+    sota: "思考模型（Sonnet 4.6 / Kimi K2.5）少用 40% 迭代打赢 BO（线长 +1.0%, 有效时钟 +1.3%, 联合 +2.7%）；开源 Kimi K2.5 距闭源旗舰仅差 0.24%。",
+    limit: "仅 6 题方法验证而非标准化防作弊 Bench：缺隔离重跑 Judge、缺总功耗+核心面积完整三维权重画像、无宏摆放与多模态版图诊断。"
   },
   {
     name: "ChiPBench",
@@ -1572,32 +1736,45 @@ const surveyBenches = [
     stars: "★★★★★",
     topPick: true,
     tags: [["NeurIPS'24 标杆", "blue"], ["OpenROAD 全流程", "green"], ["非 LLM 专用算法", "amber"]],
-    what: "20 个真实电路（CPU/GPU/NPU），用 OpenROAD 从头跑到布线签核，评测 AI 宏单元布局算法（MaskPlace/AutoDMP/ChiPFormer）的真实最终 PPA。",
-    sota: "核心发现震撼学术界：多数在 HPWL 代理指标上刷 SOTA 的 RL 宏摆放算法，跑完真实 OpenROAD 全流程后 PPA 反而不如传统解析法！",
-    limit: "评测对象是专用 RL/视觉布局算法而非 LLM/Coding Agent，且不含流程参数/时序综合联合调优。"
+    what: "20 个真实电路（CPU/GPU/NPU），用 OpenROAD 从头跑到布线签核，评测 AI 宏单元布局算法（AlphaChip/MaskPlace/AutoDMP/ChiPFormer）的真实最终 PPA。",
+    sota: "震撼发现：多数在 HPWL 代理指标上刷 SOTA 的 RL 宏摆放算法，跑完真实 OpenROAD 全流程后 PPA 反而不如传统解析法！",
+    limit: "评测对象是专用 RL/视觉布局算法而非 LLM/Coding Agent，不含综合/布图/时序全流程联合调优。"
   },
   {
-    name: "EDA-Corpus / ORD-QA & ChatEDA-Bench",
-    org: "学术界 / 港中文等 (2023–2025)",
+    name: "OR-AutoTuner & AutoDMP & AlphaChip",
+    org: "UCSD / NVIDIA (ISPD'23) / Google (Nature'21)",
+    cat: "backend",
+    stars: "★★★★★",
+    topPick: false,
+    tags: [["非 LLM 传统基线", "blue"], ["Ray BO / DREAMPlace", "green"]],
+    what: "OR-AutoTuner 是 OpenROAD 官方基于 Ray/贝叶斯优化的自动调参框架；AutoDMP 基于 GPU DREAMPlace 做宏+标准单元协同 DSE。",
+    sota: "工业与学术界最硬核的非 LLM 传统黑盒优化参照系（我们首发榜单必选的对照 Baseline！）。",
+    limit: "属于黑盒数值优化器，无法读懂电路语义、报错日志或跨层修改 RTL 架构。"
+  },
+  {
+    name: "EDATracer",
+    org: "Tieu et al. · arXiv:2608.xxxxx (Aug 2026)",
+    cat: "backend",
+    stars: "★★★★☆",
+    topPick: false,
+    tags: [["90 题 EDA 日志诊断", "blue"], ["知识图谱检索", "green"]],
+    what: "专门针对超大规模 EDA 异构日志、时序报告与网表分析的 90 题知识图谱诊断 Benchmark。",
+    sota: "知识图谱 + 语义向量索引大幅提升长日志定位与归因效率，证明日志摘要基础设施至关重要。",
+    limit: "只测“看懂报告答题”，不执行物理修改与重跑 PPA 闭环。"
+  },
+  {
+    name: "EDA-Corpus / ORD-QA & ChatEDA & MCP4EDA & AuDoPEDA",
+    org: "港中文 / 学术界 (2023–2026)",
     cat: "backend",
     stars: "★★★☆☆",
     topPick: false,
-    tags: [["OpenROAD 脚本/QA", "green"], ["不卷 PPA 上限", "amber"]],
-    what: "EDA-Corpus/ORD-QA 收录 1,000–1,500 条 OpenROAD 文档 QA 与脚本配对；ChatEDA-Bench 评测多 Agent（AutoMage）调用 EDA 完成常规流程任务。",
-    sota: "微调后的领域控制器在脚本语法与单步流程执行上远超早期通用模型。",
-    limit: "核心考的是“能不能把脚本写对跑通”，而非“多轮自我迭代压榨多目标物理 PPA 帕累托前沿”。"
+    tags: [["OpenROAD 脚本/MCP", "green"], ["源码级 QoR 优化", "blue"]],
+    what: "EDA-Corpus/ORD-QA 收录 1,500 条文档 QA 与脚本对；ChatEDA 测流程规划执行；MCP4EDA 用 MCP 接 OpenROAD；AuDoPEDA 让 Coding Agent 改 OpenROAD 源码提 QoR。",
+    sota: "微调控制器或 MCP 闭环能跑通流程并带来 QoR 改进。",
+    limit: "偏单点脚本语法、QA 或框架演示，缺少统一防作弊题库与多模型标准化 PPA 排行榜。"
   },
-  {
-    name: "MCP4EDA",
-    org: "学术界 (2025–2026)",
-    cat: "backend",
-    stars: "★★★☆☆",
-    topPick: false,
-    tags: [["MCP + OpenROAD", "green"], ["闭环框架", "blue"]],
-    what: "通过 MCP 协议把 Claude/Cursor 等大模型客户端接到 OpenLane/OpenROAD/Yosys，验证读取物理后端报告反哺综合与参数调优的闭环模式。",
-    sota: "验证了工具闭环能显著改善后端感知 PPA，但偏工程框架演示。",
-    limit: "缺少跨多工艺节点、多权重画像与防作弊独立重跑的标准化评测基准榜单。"
-  },
+
+  // ⑦ End-to-End RTL-to-GDS
   {
     name: "Build-A-Chip-Bench",
     org: "ChipAgents & NVIDIA (Oct 2026)",
@@ -1621,33 +1798,54 @@ const surveyBenches = [
     limit: "依赖闭源商业 RTL-to-GDS 流程，社区难以一键复现与高并发 RL；缺乏多工艺与多模态版图诊断。"
   },
   {
-    name: "FluxBench / FluxEDA",
-    org: "学术界 · arXiv:2607.17528 (Jul 2026)",
+    name: "FluxBench / FluxEDA & Agentic EDA Survey",
+    org: "Chen et al. (arXiv:2607.17528) · Zang et al. (arXiv:2512.23189)",
     cat: "e2e",
-    stars: "★★★★☆",
+    stars: "★★★★★",
     topPick: true,
-    tags: [["Token ROI 指标", "blue"], ["商业 55nm", "red"]],
-    what: "在工业 55nm 流程上以 PicoRV32（350/700 MHz）评测工具交互式 RTL-to-GDS Agent，提出综合耗时与 Token 成本的 Token ROI。",
-    sota: "状态化专用 Agent FluxEDA 得分 96–98（100% 完成），比通用 Claude Code + EDA Skills 高 8.39×（CC 31.7% 死在 Tcl 报错，ECO 仅 2/8–3/8）。",
-    limit: "评测电路过于单一（仅 PicoRV32 一款核）且绑定商业闭源 EDA 与 55nm 商业工艺库。"
+    tags: [["Token ROI 141× 差距", "blue"], ["L0–L4 权威综述", "green"], ["商业 55nm", "red"]],
+    what: "FluxBench 在 55nm 商业流用 PicoRV32 测工具交互式 RTL-to-GDS 与 Token ROI；Dawn of Agentic EDA 综述系统定义 L0–L4 自主等级与认知栈。",
+    sota: "状态化 FluxEDA 得分 96–98，比通用 Claude Code + EDA Skills 高 8.39×（CC 31.7% 死于 Tcl 报错，ECO 仅 2/8–3/8）。",
+    limit: "FluxBench 评测电路过于单一（仅 PicoRV32 一款核）且绑定闭源商业工具，无法开源复现。"
   },
+
+  // ⑧ Analog & Physical Prediction
   {
-    name: "CircuitNet 3.0 & AnalogCoder-Pro",
-    org: "北大等 (2022–26) · 学术界 (2024–26)",
+    name: "CircuitNet 3.0 & AnalogCoder-Pro & ChipNeMo",
+    org: "北大 (2022–26) · 学术界 (2024–26) · NVIDIA (2023–24)",
     cat: "analog",
     stars: "★★★★★",
     topPick: false,
-    tags: [["多模态物理预测", "green"], ["模拟电路 SPICE", "blue"]],
-    what: "CircuitNet 是物理设计多模态预测标杆数据集（拥塞/IR Drop/DRC 预测）；AnalogCoder-Pro 测 LLM 自动生成模拟电路拓扑与 SPICE 闭环器件尺寸优化。",
-    sota: "CircuitNet 扩散模型 IR Drop Pearson 达 0.95；AnalogCoder-Pro 通过闭环仿真+贝叶斯调参通关 28–30 类模拟电路。",
-    limit: "CircuitNet 为静态预测数据集而非 Agent 交互优化；AnalogCoder 属模拟电路赛道，与数字大规模 P&R 互补。"
+    tags: [["多模态物理预测", "green"], ["模拟电路 SPICE", "blue"], ["NVIDIA 领域模型", ""]],
+    what: "CircuitNet 是物理拥塞/IR Drop/DRC 多模态预测标杆；AnalogCoder-Pro 测模拟电路拓扑与 SPICE+贝叶斯尺寸优化；ChipNeMo 是英伟达内部芯片大模型范式。",
+    sota: "CircuitNet 扩散模型 IR Drop Pearson 达 0.95；AnalogCoder-Pro 通关 28–30 类模拟电路。",
+    limit: "CircuitNet 为静态预测数据集而非 Agent 优化；AnalogCoder 属模拟专项；ChipNeMo 评测集未开源。"
   }
 ];
 
-function renderSurvey(cat) {
-  document.querySelectorAll("#surveyCats .tab-btn").forEach(b => b.classList.toggle("active", b.dataset.cat === cat));
-  document.getElementById("catBanner").textContent = surveyCatInfo[cat] || "";
-  const list = cat === "all" ? surveyBenches : surveyBenches.filter(b => b.cat === cat);
+let curSurveyCat = "all";
+
+function renderSurvey() {
+  const q = (document.getElementById("surveySearch").value || "").trim().toLowerCase();
+  const topOnly = document.getElementById("surveyTopOnly").checked;
+  document.querySelectorAll("#surveyCats .tab-btn").forEach(b => b.classList.toggle("active", b.dataset.cat === curSurveyCat));
+  document.getElementById("catBanner").textContent = surveyCatInfo[curSurveyCat] || "";
+
+  const list = surveyBenches.filter(b => {
+    if (curSurveyCat !== "all" && b.cat !== curSurveyCat) return false;
+    if (topOnly && !b.topPick) return false;
+    if (q) {
+      const hay = (b.name + " " + b.org + " " + b.what + " " + b.sota + " " + b.limit + " " + b.tags.map(t => t[0]).join(" ")).toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  document.getElementById("surveyCount").textContent = `显示 ${list.length} / ${surveyBenches.length} 项`;
+  if (list.length === 0) {
+    document.getElementById("benchGrid").innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center;color:var(--text-muted)">没有匹配“${q}”的基准，请清空搜索或切换“全部类别”查看。</div>`;
+    return;
+  }
   document.getElementById("benchGrid").innerHTML = list.map(b => `
     <div class="bench-card ${b.topPick ? "top-pick" : ""}">
       <div class="bench-top">
@@ -1668,9 +1866,11 @@ function renderSurvey(cat) {
 }
 
 document.querySelectorAll("#surveyCats .tab-btn").forEach(btn => {
-  btn.addEventListener("click", () => renderSurvey(btn.dataset.cat));
+  btn.addEventListener("click", () => { curSurveyCat = btn.dataset.cat; renderSurvey(); });
 });
-renderSurvey("all");
+document.getElementById("surveySearch").addEventListener("input", renderSurvey);
+document.getElementById("surveyTopOnly").addEventListener("change", renderSurvey);
+renderSurvey();
 
 // ===== 2. Generic Tabs =====
 document.querySelectorAll(".tabs[data-tabgroup]").forEach(group => {
