@@ -633,19 +633,94 @@
     .pipe-meta { border-left: none; border-top: 1px solid var(--border); padding-left: 0; padding-top: 14px; }
     .rsi-left { border-right: none; border-bottom: 1px solid var(--border); }
   }
+
+  /* Survey Explorer */
+  .nv-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 16px 0 22px; }
+  .nv-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .nv-card.featured {
+    border-color: var(--accent);
+    background: linear-gradient(180deg, #eff6ff 0%, #ffffff 42%);
+  }
+  .nv-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .stars { color: #f59e0b; font-size: 12.5px; letter-spacing: 0.5px; white-space: nowrap; }
+  .score-chip {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 6px;
+    background: var(--bg-muted);
+    color: var(--text);
+    width: fit-content;
+  }
+  .score-chip.sat { background: #f1f5f9; color: var(--text-muted); }
+  .score-chip.mid { background: var(--amber-soft); color: var(--amber); }
+  .score-chip.hard { background: var(--red-soft); color: var(--red); }
+
+  .cat-banner {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    margin: 10px 0 14px;
+    font-size: 13.5px;
+    color: var(--text-secondary);
+  }
+  .bench-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 12px 0 20px; }
+  .bench-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .bench-card.top-pick { border-color: var(--accent-border); box-shadow: 0 1px 4px rgba(37, 99, 235, 0.06); }
+  .bench-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .bench-name { font-size: 15px; font-weight: 700; color: var(--text); }
+  .bench-org { font-size: 12px; color: var(--text-muted); }
+  .bench-meta-row { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+  .bench-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+  .mini-tag {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--bg-muted);
+    color: var(--text-secondary);
+  }
+  .mini-tag.blue { background: var(--accent-soft); color: var(--accent); }
+  .mini-tag.green { background: var(--green-soft); color: var(--green); }
+  .mini-tag.amber { background: var(--amber-soft); color: var(--amber); }
+  .mini-tag.red { background: var(--red-soft); color: var(--red); }
+  tr.ours-row td { background: var(--accent-soft); color: var(--text); font-weight: 600; }
+  @media (max-width: 980px) {
+    .nv-grid, .bench-grid { grid-template-columns: 1fr; }
+  }
 </style>
 </head>
 <body>
 
 <div class="mobile-bar" id="mobileNav">
   <a href="#intro" class="active">01 背景科普</a>
-  <a href="#data">02 数据与合成</a>
-  <a href="#agent">03 Agent执行</a>
-  <a href="#artifacts">04 产物样本</a>
-  <a href="#eval">05 评测防作弊</a>
-  <a href="#tools">06 开源vs商用</a>
-  <a href="#roadmap">07 演进规划</a>
-  <a href="#discuss">08 讨论清单</a>
+  <a href="#survey">02 行业调研</a>
+  <a href="#data">03 数据与合成</a>
+  <a href="#agent">04 Agent执行</a>
+  <a href="#artifacts">05 产物样本</a>
+  <a href="#eval">06 评测防作弊</a>
+  <a href="#tools">07 开源vs商用</a>
+  <a href="#roadmap">08 演进规划</a>
+  <a href="#discuss">09 讨论清单</a>
 </div>
 
 <div class="layout">
@@ -653,17 +728,18 @@
     <div class="brand">
       <span class="brand-tag">Benchmark Proposal</span>
       <h1>ChipRSI-Bench</h1>
-      <p>面向 AI Agent 的芯片设计评测基准 · 团队讨论版</p>
+      <p>面向 AI Agent 的芯片设计评测基准 · 学术调研与讨论版</p>
     </div>
     <nav class="nav" id="sideNav">
       <a href="#intro" class="active"><span class="nav-num">01</span>一分钟听懂我们在造什么</a>
-      <a href="#data"><span class="nav-num">02</span>用什么数据 &amp; 怎么合成</a>
-      <a href="#agent"><span class="nav-num">03</span>Codex / CC 怎么执行</a>
-      <a href="#artifacts"><span class="nav-num">04</span>产物长什么样（真实实测）</a>
-      <a href="#eval"><span class="nav-num">05</span>评测体系 &amp; 防作弊机制</a>
-      <a href="#tools"><span class="nav-num">06</span>行业软件 &amp; 开源 vs 商用</a>
-      <a href="#roadmap"><span class="nav-num">07</span>从初步到端到端的规划</a>
-      <a href="#discuss"><span class="nav-num">08</span>需要一起拍板的 5 个问题</a>
+      <a href="#survey"><span class="nav-num">02</span>行业 Benchmark 全景调研</a>
+      <a href="#data"><span class="nav-num">03</span>用什么数据 &amp; 怎么合成</a>
+      <a href="#agent"><span class="nav-num">04</span>Codex / CC 怎么执行</a>
+      <a href="#artifacts"><span class="nav-num">05</span>产物长什么样（真实实测）</a>
+      <a href="#eval"><span class="nav-num">06</span>评测体系 &amp; 防作弊机制</a>
+      <a href="#tools"><span class="nav-num">07</span>行业软件 &amp; 开源 vs 商用</a>
+      <a href="#roadmap"><span class="nav-num">08</span>从初步到端到端的规划</a>
+      <a href="#discuss"><span class="nav-num">09</span>需要一起拍板的 5 个问题</a>
     </nav>
     <div class="sidebar-footer">
       <strong>核心切入点</strong>：Track A 后端布局布线优化（对标 DSO.ai）<br/>
@@ -716,15 +792,109 @@
       <div class="pipe-detail" id="pipeDetail"></div>
     </section>
 
-    <!-- SECTION 2: DATA & SYNTHESIS -->
+    <!-- SECTION 2: RELATED WORK & BENCHMARK LANDSCAPE -->
+    <section id="survey">
+      <div class="eyebrow">02 · Industry &amp; Academic Benchmark Survey (2023–2026)</div>
+      <h2>行业里已有芯片 Bench 全景调研：按环节分类、英伟达基准审计与发 Paper 立意</h2>
+      <p class="lead">
+        为了发高水平学术论文（NeurIPS / ICLR / DAC / ICCAD），我们系统梳理了 2023–2026 年全球最具代表性的 <strong>15+ 个芯片设计 AI Benchmark</strong>，按芯片设计环节分为 <strong>6 大类</strong>，并重点拆解了<strong>英伟达（NVIDIA）下场打造的三代标杆</strong>究竟质量如何、现有模型做到了哪一步、以及留给我们的精准学术空白（Research Gap）。
+      </p>
+
+      <h3>2.1 重点深挖：英伟达（NVIDIA）下场打造的三代标杆质量审计</h3>
+      <div class="nv-grid">
+        <div class="nv-card">
+          <div class="nv-head">
+            <span class="mini-tag">第 1 代 · 2023–24</span>
+            <span class="stars">★★★★☆</span>
+          </div>
+          <div class="bench-name">VerilogEval v1 / v2</div>
+          <div class="bench-org">NVIDIA Research (ICCAD'23 / 2024)</div>
+          <span class="score-chip sat">SOTA: 94%–97%（已饱和）</span>
+          <p style="font-size:13px;margin:0"><strong>做什么</strong>：156 道 HDLBits 单模块 RTL 代码生成，只测功能仿真通过率。</p>
+          <p style="font-size:13px;margin:0"><strong>质量点评</strong>：开山奠基作、开源规范极好，但如今已被前沿模型打穿，完全脱离多文件层次与真实物理 PPA。</p>
+        </div>
+
+        <div class="nv-card">
+          <div class="nv-head">
+            <span class="mini-tag blue">第 2 代 · 2025</span>
+            <span class="stars">★★★★★</span>
+          </div>
+          <div class="bench-name">CVDP（前端天花板）</div>
+          <div class="bench-org">NVIDIA &amp; Turing (arXiv:2506.14074)</div>
+          <span class="score-chip mid">SOTA pass@1: ~34% (Agentic ~21%)</span>
+          <p style="font-size:13px;margin:0"><strong>做什么</strong>：<strong>783 题 × 13 大类</strong>（代码生成/修改/IP 复用/Testbench 激励与检查器/SVA 断言/Debug），首次拆出 Agentic 子集。</p>
+          <p style="font-size:13px;margin:0"><strong>质量点评</strong>：<strong>目前前端综合质量最高的开源 Bench</strong>！Claude 3.7 仅 34%，GPT-4.1 仅 29%，验证断言题跌至个位数。<strong>短板</strong>：仍止步仿真，无布局布线与真实 PPA。</p>
+        </div>
+
+        <div class="nv-card featured">
+          <div class="nv-head">
+            <span class="mini-tag red">第 3 代 · Oct 2026 最新</span>
+            <span class="stars">★★★★★</span>
+          </div>
+          <div class="bench-name">Build-A-Chip-Bench</div>
+          <div class="bench-org">ChipAgents &amp; NVIDIA</div>
+          <span class="score-chip hard">SOTA 综合分: 16.6% / 8.7%</span>
+          <p style="font-size:13px;margin:0"><strong>做什么</strong>：跨越 <strong>12 步端到端全流程</strong>（Spec → 架构 → RTL → 验证 → <strong>OpenROAD + Nangate45</strong> → GDS）；典型大题如从 0 造 Qwen3-0.6B INT4 推理加速器（400MHz, &lt;6mm², &lt;10W）。</p>
+          <p style="font-size:13px;margin:0"><strong>质量与我们的机会</strong>：立意极高且<strong>权威背书了 OpenROAD+Nangate45 底座</strong>！但存在<strong>半封闭滚动榜</strong>与严重<strong>“零分断层”</strong>（Claude Fable 5.1 仅 16.6%、GPT-6 Astra 仅 8.7%，无法精细诊断前端还是后端瓶颈）。</p>
+        </div>
+      </div>
+
+      <h3>2.2 按芯片设计 6 大类别交互式浏览（点击切换类别，看各领域谁质量最高、模型做到哪一步）</h3>
+      <div class="tabs" id="surveyCats">
+        <button class="tab-btn active" data-cat="all">全部核心基准 (15)</button>
+        <button class="tab-btn" data-cat="frontend">① 前端 RTL 生成</button>
+        <button class="tab-btn" data-cat="verif">② 验证、调试与形式化</button>
+        <button class="tab-btn" data-cat="synth">③ 综合与 RTL-PPA 优化</button>
+        <button class="tab-btn" data-cat="backend">④ 后端 P&amp;R 与脚本（主战场）</button>
+        <button class="tab-btn" data-cat="e2e">⑤ 端到端 RTL-to-GDS</button>
+        <button class="tab-btn" data-cat="analog">⑥ 模拟电路与物理预测</button>
+      </div>
+      <div class="cat-banner" id="catBanner"></div>
+      <div class="bench-grid" id="benchGrid"></div>
+
+      <h3>2.3 学术论文立意对比矩阵（Paper Positioning：审稿人一眼看懂我们的不可替代性）</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>代表性 Benchmark</th>
+              <th>覆盖阶段</th>
+              <th>100% 开源可复现</th>
+              <th>真实 P&amp;R 物理 PPA</th>
+              <th>Agent 多轮 RSI 评估</th>
+              <th>分层梯度防 0 分断层</th>
+              <th>跨工艺×权重合成</th>
+              <th>多模态版图支持</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>VerilogEval v2</strong> (NVIDIA)</td><td>前端生成</td><td>✅</td><td>❌</td><td>❌</td><td>—</td><td>❌</td><td>❌</td></tr>
+            <tr><td><strong>CVDP</strong> (NVIDIA, 2025)</td><td>前端+验证</td><td>✅</td><td>❌</td><td>✅</td><td>✅</td><td>❌</td><td>❌</td></tr>
+            <tr><td><strong>ChipBench</strong> (2025–26)</td><td>前端 CPU IP</td><td>✅</td><td>❌</td><td>部分</td><td>✅</td><td>❌</td><td>❌</td></tr>
+            <tr><td><strong>ChiPBench</strong> (NeurIPS'24)</td><td>后端宏摆放(RL)</td><td>✅</td><td>✅</td><td>❌(非LLM)</td><td>—</td><td>❌</td><td>❌</td></tr>
+            <tr><td><strong>RTL-OPT</strong> (HKUST, 2026)</td><td>RTL重构+综合</td><td>❌(Synopsys)</td><td>仅综合</td><td>部分</td><td>✅</td><td>❌</td><td>❌</td></tr>
+            <tr><td><strong>FluxBench</strong> (2026)</td><td>RTL-to-GDS</td><td>❌(商业55nm)</td><td>✅</td><td>✅</td><td>✅</td><td>❌(单电路)</td><td>❌</td></tr>
+            <tr><td><strong>SILICA-Bench</strong> (2026)</td><td>RTL-to-GDS优化</td><td>❌(商业流)</td><td>✅</td><td>✅</td><td>部分</td><td>❌</td><td>❌</td></tr>
+            <tr><td><strong>Build-A-Chip</strong> (NVIDIA, 2026)</td><td>端到端 12 步</td><td>⚠️(半封闭)</td><td>✅</td><td>✅</td><td>❌(仅16.6%)</td><td>❌(单工艺)</td><td>❌</td></tr>
+            <tr class="ours-row"><td><strong>ChipRSI-Bench (Ours)</strong></td><td><strong>分层 Track A→C</strong></td><td><strong>✅ (ORFS)</strong></td><td><strong>✅ (全签核)</strong></td><td><strong>✅ (收敛曲线)</strong></td><td><strong>✅ (4 阶段)</strong></td><td><strong>✅ (3工艺×4画像)</strong></td><td><strong>✅ (拥塞/时序图)</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout green">
+        <strong>发顶会 Paper 的核心故事线（Storyline）</strong>：最新一批物理级工作里，<code>RTL-OPT / FluxBench / SILICA-Bench</code> 强绑定闭源商业工具导致社区无法复现并发，英伟达 <code>Build-A-Chip-Bench</code> 则把 12 步全捆在一起产生严重零分断层（16.6%）；后端赛道里 <code>ChiPBench</code> 测专用 RL 算法而非大模型 Agent，<code>EDA-Corpus / ChatEDA</code> 又只测写语法不卷 PPA。<strong>我们精准填补“100% 开源可复现 + 分层渐进 + 跨工艺/多商业权重合成 + Coding Agent vs. 传统贝叶斯优化正面对决 + 多模态版图诊断”这一黄金空白！</strong>（完整论文级调研底稿见仓库 <code>docs/RELATED_WORK_SURVEY.md</code>）
+      </div>
+    </section>
+
+    <!-- SECTION 3: DATA & SYNTHESIS -->
     <section id="data">
-      <div class="eyebrow">02 · Datasets &amp; Task Synthesis</div>
+      <div class="eyebrow">03 · Datasets &amp; Task Synthesis</div>
       <h2>用哪里的数据集？怎么处理与合成题目？</h2>
       <p class="lead">
         全部题目源自经过全球学术界与真实流片验证的<strong>开源硬件 IP 与开源工艺库（PDK）</strong>，不涉及任何企业机密或商业 NDA。我们在本机 <code>openroad/orfs:latest</code> 容器内已核实全部首批模块开箱可用。
       </p>
 
-      <h3>2.1 开源题库分级来源（按单次 EDA 仿真耗时分层，控制迭代成本）</h3>
+      <h3>3.1 开源题库分级来源（按单次 EDA 仿真耗时分层，控制迭代成本）</h3>
       <div class="table-wrap">
         <table>
           <thead>
@@ -768,7 +938,7 @@
 
       <p><strong>配套三大开源工艺库（PDK）</strong>：<code>Nangate45</code>（45nm 学术标准，最快、做主力）、<code>Sky130HD</code>（Google 开源真实可流片 130nm）、<code>ASAP7</code>（7nm FinFET 预测先进工艺，自动处理 <code>ps</code>/<code>ns</code> 单位换算）。</p>
 
-      <h3>2.2 原始开源数据怎么加工成标准 Bench 题目？（防“死题”的 6 步流水线）</h3>
+      <h3>3.2 原始开源数据怎么加工成标准 Bench 题目？（防“死题”的 6 步流水线）</h3>
       <div class="grid-3">
         <div class="card white">
           <div class="card-title">① 清洗与参数化剥离</div>
@@ -784,7 +954,7 @@
         </div>
       </div>
 
-      <h3>2.3 怎么批量“合成/扩展”更多高质量题目？（点击切换 3 个阶段做法）</h3>
+      <h3>3.3 怎么批量“合成/扩展”更多高质量题目？（点击切换 3 个阶段做法）</h3>
       <div class="tabs" data-tabgroup="synth">
         <button class="tab-btn active" data-tab="synth-a">Track A：情境约束组合合成（当前）</button>
         <button class="tab-btn" data-tab="synth-b">Track B：逆向劣化 RTL 合成（中期）</button>
@@ -817,9 +987,9 @@
       </div>
     </section>
 
-    <!-- SECTION 3: AGENT EXECUTION -->
+    <!-- SECTION 4: AGENT EXECUTION -->
     <section id="agent">
-      <div class="eyebrow">03 · Agent Execution Harness</div>
+      <div class="eyebrow">04 · Agent Execution Harness</div>
       <h2>Codex 还是 Claude Code（CC）怎么去执行？</h2>
       <p class="lead">
         评测框架与具体 Agent 完全解耦——无论是 <strong>OpenAI Codex CLI</strong>、<strong>Claude Code (CC)</strong>、<strong>Gemini CLI</strong> 还是自研 RL Agent，全部跑在<strong>完全相同的断网隔离 Docker 沙箱</strong>里，通过统一的极简工具 <code>chip-agent</code> 与 EDA 引擎交互。
@@ -891,15 +1061,15 @@
       </div>
     </section>
 
-    <!-- SECTION 4: ARTIFACTS -->
+    <!-- SECTION 5: ARTIFACTS -->
     <section id="artifacts">
-      <div class="eyebrow">04 · Concrete Artifacts &amp; Live Run Sample</div>
+      <div class="eyebrow">05 · Concrete Artifacts &amp; Live Run Sample</div>
       <h2>产物具体长什么样子？（附本机真实跑出的芯片版图）</h2>
       <p class="lead">
         为了不纸上谈兵，我们刚才已经在当前服务器的 <code>openroad/orfs:latest</code> 容器内<strong>真实跑通了 <code>nangate45/gcd</code> 的全流程 RTL → GDSII</strong>（耗时约 1 分钟）。下方可以直接切换查看各个环节的真实文件与物理芯片渲染图。
       </p>
 
-      <h3>4.1 真实芯片物理版图画廊（本机 OpenROAD 刚刚渲染产出）</h3>
+      <h3>5.1 真实芯片物理版图画廊（本机 OpenROAD 刚刚渲染产出）</h3>
       <div class="gallery-box">
         <div class="gallery-stage">
           <div class="gallery-img-wrap">
@@ -922,7 +1092,7 @@
         </div>
       </div>
 
-      <h3>4.2 文件级产物一览（点击切换查看具体内容）</h3>
+      <h3>5.2 文件级产物一览（点击切换查看具体内容）</h3>
       <div class="tabs" data-tabgroup="files">
         <button class="tab-btn active" data-tab="f-knobs">Agent 提交：knobs.json</button>
         <button class="tab-btn" data-tab="f-report">真实 EDA 签核：6_report.json</button>
@@ -1000,15 +1170,15 @@
       </div>
     </section>
 
-    <!-- SECTION 5: EVALUATION & ANTI-CHEAT -->
+    <!-- SECTION 6: EVALUATION & ANTI-CHEAT -->
     <section id="eval">
-      <div class="eyebrow">05 · Evaluation System &amp; Anti-Cheating</div>
+      <div class="eyebrow">06 · Evaluation System &amp; Anti-Cheating</div>
       <h2>怎么评估？两层漏斗 + 六重防作弊机制</h2>
       <p class="lead">
         评测采用<strong>“一票否决硬门禁 + 连续无量纲几何平均 PPA Index”</strong>。Judge 永远不信任 Agent 沙箱里留下的任何日志，而是只提取 <code>knobs.json</code>，在另一台干净容器里<strong>从零独立重跑（Protected Post-Route Replay）</strong>。
       </p>
 
-      <h3>5.1 交互试算器：亲手拖一下滑块，3 秒懂我们的打分公式</h3>
+      <h3>6.1 交互试算器：亲手拖一下滑块，3 秒懂我们的打分公式</h3>
       <div class="calc-box">
         <div>
           <div style="margin-bottom:14px">
@@ -1054,7 +1224,7 @@
         ① 跨工艺无量纲，Baseline 永远是 100.0；② 防止极端偏科（试试把主频拖到 -30%，哪怕面积缩小 50% 也会重罚）；③ 取对数后天然就是平滑可加的 RL 奖励函数！除此之外，榜单还将同步展示<strong>硬门禁通过率</strong>、<strong>迭代收敛曲线（RSI 学习力）</strong>与 <strong>Token ROI（性价比）</strong>。
       </p>
 
-      <h3>5.2 六重反作弊（Reward Hacking）攻防矩阵</h3>
+      <h3>6.2 六重反作弊（Reward Hacking）攻防矩阵</h3>
       <div class="table-wrap">
         <table>
           <thead>
@@ -1072,9 +1242,9 @@
       </div>
     </section>
 
-    <!-- SECTION 6: OPEN-SOURCE VS COMMERCIAL -->
+    <!-- SECTION 7: OPEN-SOURCE VS COMMERCIAL -->
     <section id="tools">
-      <div class="eyebrow">06 · Industry Software &amp; Commercial Gap</div>
+      <div class="eyebrow">07 · Industry Software &amp; Commercial Gap</div>
       <h2>用哪些行业软件？与商业软件（Synopsys / Cadence）差异在哪？</h2>
       <p class="lead">
         工业界量产芯片主要用美国双巨头 <strong>Synopsys（新思科技）</strong> 和 <strong>Cadence（楷登电子）</strong> 的闭源软件。我们采用经过流片验证的开源全栈作为评测底座，同时在架构上保留商业引擎兼容接口。
@@ -1116,11 +1286,18 @@
           <p><strong>设计</strong>：我们把底层执行抽成 <code>EDABackendAdapter</code> 接口——公开榜单统一跑 OpenROAD；未来若有芯片企业内部商业 License（如中兴内部），<strong>换一个 Adapter 就能把同一套 Bench 无缝跑在 Synopsys DC/ICC2 上！</strong></p>
         </div>
       </div>
+
+      <div class="callout amber">
+        <strong>常见疑问解答：用新思（Synopsys）真不行吗？没有试用版吗？</strong><br/>
+        ① <strong>无个人免费试用版</strong>：新思合法获取仅限高校学术计划（SARA，如港科大校内集群，限非商业科研）、企业审核制 Synopsys Cloud 或芯片大厂内网，且 EULA 明确限制公开做竞品评测，商业 PDK 签有严苛 NDA（绝不可用网上盗版发论文）。<br/>
+        ② <strong>并发席位与复现死穴</strong>：商业 License 按席位计费极易抢爆，且 99% 的 AI 实验室跑不起（连英伟达造 Build-A-Chip-Bench 都选了 OpenROAD + Nangate45！）。<br/>
+        ③ <strong>最优发 Paper 策略（双轨交叉验证）</strong>：<strong>开源主榜用 OpenROAD</strong> 保证全球可复现；发顶会时借助<strong>高校合法 Synopsys 集群 + 开源教学库 SAED32/Nangate45</strong> 抽 3–5 题跑一组 Cross-EDA 相关性验证，证明开源榜单排名与商业引擎高度正相关，两全其美！
+      </div>
     </section>
 
-    <!-- SECTION 7: ROADMAP -->
+    <!-- SECTION 8: ROADMAP -->
     <section id="roadmap">
-      <div class="eyebrow">07 · Phased Roadmap to End-to-End</div>
+      <div class="eyebrow">08 · Phased Roadmap to End-to-End</div>
       <h2>演进规划：从初步（Track A）到终极端到端怎么一步步评估？</h2>
       <p class="lead">
         不一口吃成胖子，而是分 <strong>4 个清晰阶段</strong>推进：每个阶段都有独立的榜单发布价值，且底层容器、指标解析与防作弊框架 100% 复用。
@@ -1171,9 +1348,9 @@
       </div>
     </section>
 
-    <!-- SECTION 8: DISCUSSION CHECKLIST -->
+    <!-- SECTION 9: DISCUSSION CHECKLIST -->
     <section id="discuss">
-      <div class="eyebrow">08 · Team Discussion Checklist</div>
+      <div class="eyebrow">09 · Team Discussion Checklist</div>
       <h2>留给同学们一起讨论拍板的 5 个问题</h2>
       <p class="lead">
         开会或群里讨论时可以直接逐条勾选对齐（点击条目可切换已讨论状态）。
@@ -1287,6 +1464,213 @@ document.querySelectorAll("#pipeSteps .pipe-btn").forEach(btn => {
   btn.addEventListener("click", () => renderPipe(Number(btn.dataset.step)));
 });
 renderPipe(3);
+
+// ===== 1B. Interactive Industry Benchmark Survey Explorer =====
+const surveyCatInfo = {
+  all: "共收录 2023–2026 年 15 个最具代表性的芯片 AI Benchmark。总体演进规律：前端单模块写代码已卷穿（>95%），验证与复杂层次化 IP 跌至 20%–35%，而一旦跨入物理布局布线与 RTL-to-GDS 闭环，前沿模型骤降至 8%–17%！",
+  frontend: "【① 前端 RTL 代码生成】把自然语言需求翻译成可仿真通过的 Verilog/SV 代码。最高质量代表：NVIDIA CVDP（783题）、ChipBench、RealBench。模型现状：单文件已饱和，但层次化 CPU IP 生成断崖跌至 <22%。",
+  verif: "【② 硬件验证、调试与形式化】自动写 Testbench、生成 SVA 断言、定位修复 RTL Bug 与单测质量审计。最高质量代表：CVDP 验证子集、AssertLLM2、VeriDebug、GateTruth。模型现状：验证与形式化普遍远难于写代码。",
+  synth: "【③ 逻辑综合与 RTL 级 PPA 优化】把“功能正确但 PPA 很烂”的代码重构为专家级微架构，跑逻辑综合看 PPA。最高质量代表：港科大 HKUST 的 RTL-OPT（2026）。痛点：止步于逻辑综合，未做 P&R 且依赖闭源 Synopsys DC。",
+  backend: "【④ 后端物理实现、P&R 与 EDA 脚本 — Track A 主战场！】目前有测“专用 RL 宏摆放算法”的 ChiPBench（NeurIPS'24）和测“写脚本/问答”的 EDA-Corpus/ChatEDA，但极度缺少面向 Coding Agent 做多轮真实 PPA 迭代优化的开源标准 Bench！",
+  e2e: "【⑤ 端到端全流程自主芯片设计】跨越 RTL→综合→P&R→签核 GDSII 的长程 Agent 评测。最高质量代表：NVIDIA Build-A-Chip-Bench（Oct 2026）、SILICA-Bench、FluxBench。模型现状：物理签核与稳定提分极难，是 2026 年最前沿战场。",
+  analog: "【⑥ 模拟电路与物理预测】覆盖 SPICE 级模拟拓扑/尺寸自动设计（AnalogCoder-Pro）与大规模物理版图预测数据集（CircuitNet 3.0，非 Agent 交互评测）。"
+};
+
+const surveyBenches = [
+  {
+    name: "CVDP (Comprehensive Verilog Design Problems)",
+    org: "NVIDIA Research & Turing · arXiv:2506.14074 (2025)",
+    cat: "frontend",
+    stars: "★★★★★",
+    topPick: true,
+    tags: [["前端天花板", "blue"], ["783 题 × 13 类", "green"], ["开源", "green"]],
+    what: "生产级多文件 RTL 生成、修改、IP 复用、Testbench 激励/检查器、SVA 断言与 Debug，首次明确区分 Non-Agentic 与 Agentic。",
+    sota: "Claude 3.7 Sonnet pass@1 ~34%，GPT-4.1 ~29%（Agentic 子集直降 8% 至 21%），验证/断言题跌至个位数。",
+    limit: "完全停留在前端功能仿真，不含布局布线（P&R）与真实物理 PPA。"
+  },
+  {
+    name: "ChipBench",
+    org: "学术界 · arXiv (2025–2026)",
+    cat: "frontend",
+    stars: "★★★★☆",
+    topPick: true,
+    tags: [["层次化 CPU IP", "blue"], ["开源", "green"]],
+    what: "面向超越饱和点的新一代前端基准，涵盖多层级 CPU 组件（ALU/控制器/分支预测）、RTL 调试与 Python/SystemC 多语言参考模型生成。",
+    sota: "综合 ~37%；复杂 CPU IP 模块骤降至 <22%，多层嵌套模块从 0 生成趋近于 0%（揭示“层次化悬崖”）。",
+    limit: "专注前端结构化编码与调试，未涉及后端物理实现与 PPA 签核。"
+  },
+  {
+    name: "VerilogEval v1 / v2 & RTLLM v2.0",
+    org: "NVIDIA (ICCAD'23/24) · 学术界 (DAC'24)",
+    cat: "frontend",
+    stars: "★★★★☆",
+    topPick: false,
+    tags: [["奠基基准", ""], ["已饱和", "amber"]],
+    what: "早期标志性单模块 Spec-to-RTL 生成基准（VerilogEval 156 题 HDLBits 风格；RTLLM v2.0 50 题算术/控制模块）。",
+    sota: "VerilogEval v2 前沿模型+Agent 已达 94%–97%；RTLLM v2.0 达 55%–84%。",
+    limit: "基本饱和，扁平单文件模块离真实芯片工程与物理收敛差距过大。"
+  },
+  {
+    name: "RealBench",
+    org: "学术界 · arXiv (2025–2026)",
+    cat: "frontend",
+    stars: "★★★★☆",
+    topPick: false,
+    tags: [["工业长 Spec IP", "blue"], ["行覆盖率", "green"]],
+    what: "基于真实开源 IP 编写数十至数百行工业级详尽规格书，结合高覆盖率测试平台与形式化检查做严苛评测。",
+    sota: "前沿模型通过率跌至个位数至低两位数，暴露长上下文规格理解瓶颈。",
+    limit: "仍局限于前端功能正确性验证，不评估真实物理 PPA。"
+  },
+  {
+    name: "AssertLLM / AssertLLM2",
+    org: "港科大等 · arXiv (2024–2026)",
+    cat: "verif",
+    stars: "★★★★☆",
+    topPick: true,
+    tags: [["83 个真实设计", "blue"], ["变异捕虫", "green"]],
+    what: "从自然语言规格书与波形图自动生成 SystemVerilog 断言（SVA），v2 引入变异注错 RTL 的“防虫+捕虫”双评测。",
+    sota: "多 Agent 结构化管线大幅超越零样本 GPT-4o，但对复杂时序协议仍易出错。",
+    limit: "形式化证明环节依赖商业工具（如 JasperGold），且不涉及后端物理违例。"
+  },
+  {
+    name: "VeriDebug & FVEval",
+    org: "港城大 / 学术界 (2025–2026)",
+    cat: "verif",
+    stars: "★★★★☆",
+    topPick: false,
+    tags: [["Bug 定位修复", "blue"], ["形式化证明", "amber"]],
+    what: "VeriDebug 统一评估 RTL Bug 定位、分类与修复；FVEval 评估自然语言到形式化属性（SVA）证明。",
+    sota: "VeriDebug 定位 Acc@1 达 67.2%、修复 64.7%；FVEval 基础模型几乎为 0，迭代 ProofLoop 可翻倍至 ~21%。",
+    limit: "聚焦逻辑功能层 Bug 与属性，不涵盖时序违例（Setup/Hold）与 DRC 物理调试。"
+  },
+  {
+    name: "GateTruth",
+    org: "学术界 (2026)",
+    cat: "verif",
+    stars: "★★★★☆",
+    topPick: false,
+    tags: [["Testbench 审计", "green"], ["防漏检", "amber"]],
+    what: "利用变异测试（Mutation Testing）系统审计硬件 LLM 评测集自带 Testbench 的严密程度，确保功能评测真实可靠。",
+    sota: "揭露多个早期前端基准单测存在明显漏检漏洞（可作为我们 Track B/C 的隐藏单测质检标准）。",
+    limit: "属于验证质量元评测工具，不直接评估芯片物理优化。"
+  },
+  {
+    name: "RTL-OPT & Dr. RTL",
+    org: "香港科技大学 HKUST · arXiv:2601.01765 (2026)",
+    cat: "synth",
+    stars: "★★★★★",
+    topPick: true,
+    tags: [["36 对劣化/专家 RTL", "blue"], ["Synopsys DC + CEC", "red"]],
+    what: "手工构造 36 道“低效 RTL → 专家级优化 RTL”配对题（组合/流水线/FSM/存储），用工业级 Synopsys DC + 形式化等价检查评估综合后 PPA。",
+    sota: "通用大模型裸跑极难匹配人类专家 PPA，常引发时序恶化；需配合 Dr. RTL 类闭环技能自进化 Agent。",
+    limit: "① 只做到逻辑综合，未跑 P&R 物理布线与 DRC；② 强绑定闭源 Synopsys DC，社区复现难。"
+  },
+  {
+    name: "ChiPBench",
+    org: "北大 / 华为等 · NeurIPS 2024",
+    cat: "backend",
+    stars: "★★★★★",
+    topPick: true,
+    tags: [["NeurIPS'24 标杆", "blue"], ["OpenROAD 全流程", "green"], ["非 LLM 专用算法", "amber"]],
+    what: "20 个真实电路（CPU/GPU/NPU），用 OpenROAD 从头跑到布线签核，评测 AI 宏单元布局算法（MaskPlace/AutoDMP/ChiPFormer）的真实最终 PPA。",
+    sota: "核心发现震撼学术界：多数在 HPWL 代理指标上刷 SOTA 的 RL 宏摆放算法，跑完真实 OpenROAD 全流程后 PPA 反而不如传统解析法！",
+    limit: "评测对象是专用 RL/视觉布局算法而非 LLM/Coding Agent，且不含流程参数/时序综合联合调优。"
+  },
+  {
+    name: "EDA-Corpus / ORD-QA & ChatEDA-Bench",
+    org: "学术界 / 港中文等 (2023–2025)",
+    cat: "backend",
+    stars: "★★★☆☆",
+    topPick: false,
+    tags: [["OpenROAD 脚本/QA", "green"], ["不卷 PPA 上限", "amber"]],
+    what: "EDA-Corpus/ORD-QA 收录 1,000–1,500 条 OpenROAD 文档 QA 与脚本配对；ChatEDA-Bench 评测多 Agent（AutoMage）调用 EDA 完成常规流程任务。",
+    sota: "微调后的领域控制器在脚本语法与单步流程执行上远超早期通用模型。",
+    limit: "核心考的是“能不能把脚本写对跑通”，而非“多轮自我迭代压榨多目标物理 PPA 帕累托前沿”。"
+  },
+  {
+    name: "MCP4EDA",
+    org: "学术界 (2025–2026)",
+    cat: "backend",
+    stars: "★★★☆☆",
+    topPick: false,
+    tags: [["MCP + OpenROAD", "green"], ["闭环框架", "blue"]],
+    what: "通过 MCP 协议把 Claude/Cursor 等大模型客户端接到 OpenLane/OpenROAD/Yosys，验证读取物理后端报告反哺综合与参数调优的闭环模式。",
+    sota: "验证了工具闭环能显著改善后端感知 PPA，但偏工程框架演示。",
+    limit: "缺少跨多工艺节点、多权重画像与防作弊独立重跑的标准化评测基准榜单。"
+  },
+  {
+    name: "Build-A-Chip-Bench",
+    org: "ChipAgents & NVIDIA (Oct 2026)",
+    cat: "e2e",
+    stars: "★★★★★",
+    topPick: true,
+    tags: [["英伟达最新标杆", "red"], ["OpenROAD + Nangate45", "green"], ["12 步端到端", "blue"]],
+    what: "覆盖 Spec → 架构 → RTL → 验证 → 综合 → P&R → 签核 GDS 全流程，采用严苛硬门禁（隐藏 VIP + 0 DRC + 0 Hold）+ 相对 PPA 打分。",
+    sota: "最强模型 Claude Fable 5.1 仅 16.6%，GPT-6 Astra 仅 8.7%（约 40%–65% 过功能，但一进物理实现跌至 10%–16%）。",
+    limit: "半封闭滚动榜未全量开源即插即用沙箱；12 步全捆产生严重“零分断层”，难以分环节归因。"
+  },
+  {
+    name: "SILICA-Bench",
+    org: "学术界 · ICLR 2027 sub #56808 (2026)",
+    cat: "e2e",
+    stars: "★★★★★",
+    topPick: true,
+    tags: [["36 题跨 8 领域", "blue"], ["Protected Replay", "green"], ["商业闭源流", "red"]],
+    what: "评估长程 LLM Agent 在 RTL-to-GDS 全流程中的经验证物理 PPA 改进，首创受保护的布线后隔离重跑验证协议。",
+    sota: "合法运行率 ≥ 93%，但没有任何一个 Joint 系统能在超过 1/3 的设计上稳定实现 >5% 的真实 PPA 提升，大量尝试实为性能倒退！",
+    limit: "依赖闭源商业 RTL-to-GDS 流程，社区难以一键复现与高并发 RL；缺乏多工艺与多模态版图诊断。"
+  },
+  {
+    name: "FluxBench / FluxEDA",
+    org: "学术界 · arXiv:2607.17528 (Jul 2026)",
+    cat: "e2e",
+    stars: "★★★★☆",
+    topPick: true,
+    tags: [["Token ROI 指标", "blue"], ["商业 55nm", "red"]],
+    what: "在工业 55nm 流程上以 PicoRV32（350/700 MHz）评测工具交互式 RTL-to-GDS Agent，提出综合耗时与 Token 成本的 Token ROI。",
+    sota: "状态化专用 Agent FluxEDA 得分 96–98（100% 完成），比通用 Claude Code + EDA Skills 高 8.39×（CC 31.7% 死在 Tcl 报错，ECO 仅 2/8–3/8）。",
+    limit: "评测电路过于单一（仅 PicoRV32 一款核）且绑定商业闭源 EDA 与 55nm 商业工艺库。"
+  },
+  {
+    name: "CircuitNet 3.0 & AnalogCoder-Pro",
+    org: "北大等 (2022–26) · 学术界 (2024–26)",
+    cat: "analog",
+    stars: "★★★★★",
+    topPick: false,
+    tags: [["多模态物理预测", "green"], ["模拟电路 SPICE", "blue"]],
+    what: "CircuitNet 是物理设计多模态预测标杆数据集（拥塞/IR Drop/DRC 预测）；AnalogCoder-Pro 测 LLM 自动生成模拟电路拓扑与 SPICE 闭环器件尺寸优化。",
+    sota: "CircuitNet 扩散模型 IR Drop Pearson 达 0.95；AnalogCoder-Pro 通过闭环仿真+贝叶斯调参通关 28–30 类模拟电路。",
+    limit: "CircuitNet 为静态预测数据集而非 Agent 交互优化；AnalogCoder 属模拟电路赛道，与数字大规模 P&R 互补。"
+  }
+];
+
+function renderSurvey(cat) {
+  document.querySelectorAll("#surveyCats .tab-btn").forEach(b => b.classList.toggle("active", b.dataset.cat === cat));
+  document.getElementById("catBanner").textContent = surveyCatInfo[cat] || "";
+  const list = cat === "all" ? surveyBenches : surveyBenches.filter(b => b.cat === cat);
+  document.getElementById("benchGrid").innerHTML = list.map(b => `
+    <div class="bench-card ${b.topPick ? "top-pick" : ""}">
+      <div class="bench-top">
+        <div>
+          <div class="bench-name">${b.name}</div>
+          <div class="bench-org">${b.org}</div>
+        </div>
+        <span class="stars" title="推荐质量评级">${b.stars}</span>
+      </div>
+      <div class="bench-tags">
+        ${b.tags.map(([t, cls]) => `<span class="mini-tag ${cls}">${t}</span>`).join("")}
+      </div>
+      <div class="bench-meta-row"><strong>做什么：</strong>${b.what}</div>
+      <div class="bench-meta-row"><strong>现有模型水平：</strong>${b.sota}</div>
+      <div class="bench-meta-row" style="color:var(--text-muted)"><strong>局限/空白：</strong>${b.limit}</div>
+    </div>
+  `).join("");
+}
+
+document.querySelectorAll("#surveyCats .tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => renderSurvey(btn.dataset.cat));
+});
+renderSurvey("all");
 
 // ===== 2. Generic Tabs =====
 document.querySelectorAll(".tabs[data-tabgroup]").forEach(group => {
