@@ -741,8 +741,164 @@
   }
   .toggle-pill input { accent-color: var(--accent); cursor: pointer; }
   .survey-count { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); }
+
+  /* Cross-Reference & External Links */
+  .xref {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    padding: 1px 8px;
+    border-radius: 999px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    vertical-align: baseline;
+    line-height: 1.5;
+  }
+  .xref:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .xref-inline {
+    color: var(--accent);
+    text-decoration: none;
+    border-bottom: 1px dashed var(--accent-border);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .xref-inline:hover { border-bottom-style: solid; color: #1d4ed8; }
+  .ext-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    padding: 2px 8px;
+    border-radius: 6px;
+    text-decoration: none;
+    transition: all 0.14s ease;
+  }
+  .ext-link:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+  .bench-footer {
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .link-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+  .rel-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--accent);
+    background: var(--bg-subtle);
+    border: 1px dashed var(--accent-border);
+    padding: 2px 7px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.14s ease;
+  }
+  .rel-chip:hover { background: var(--accent-soft); border-style: solid; color: #1d4ed8; }
+  .rel-chip.sec { color: var(--green); border-color: #a7f3d0; background: var(--green-soft); }
+  .rel-chip.sec:hover { background: #d1fae5; border-style: solid; }
+
+  .sidebar-links {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-top: 10px;
+  }
+  .sidebar-links a {
+    font-size: 12px;
+    color: var(--accent);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .sidebar-links a:hover { text-decoration: underline; }
+
+  .rm-links {
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  @keyframes flashRing {
+    0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.45); border-color: var(--accent); }
+    40% { box-shadow: 0 0 0 6px rgba(37, 99, 235, 0.18); border-color: var(--accent); background: #eff6ff; }
+    100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+  }
+  .flash-highlight { animation: flashRing 1.8s ease-out; }
+
+  .jump-back-bar {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 60;
+    display: none;
+    align-items: center;
+    gap: 8px;
+    background: #0f172a;
+    color: #fff;
+    padding: 9px 14px;
+    border-radius: 999px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.24);
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .jump-back-bar.show { display: inline-flex; }
+  .jump-back-btn {
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    color: #fff;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .jump-back-btn:hover { color: #93c5fd; }
+  .jump-back-close {
+    cursor: pointer;
+    border: none;
+    background: rgba(255,255,255,0.14);
+    color: #cbd5e1;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    font-size: 12px;
+    line-height: 20px;
+    text-align: center;
+  }
+  .jump-back-close:hover { background: rgba(255,255,255,0.28); color: #fff; }
   @media (max-width: 980px) {
     .nv-grid, .bench-grid { grid-template-columns: 1fr; }
+    .jump-back-bar { right: 14px; bottom: 14px; font-size: 12px; padding: 8px 12px; }
   }
 </style>
 </head>
@@ -781,6 +937,11 @@
     <div class="sidebar-footer">
       <strong>核心切入点</strong>：Track A 后端布局布线优化（对标 DSO.ai）<br/>
       <strong>验证底座</strong>：OpenROAD + Yosys + Docker（零昂贵硬件）
+      <div class="sidebar-links">
+        <a href="https://github.com/LYMDLUT/ChipRSI-Bench" target="_blank" rel="noopener noreferrer">GitHub 仓库首页 ↗</a>
+        <a href="https://github.com/LYMDLUT/ChipRSI-Bench/blob/main/docs/BENCHMARK_DESIGN.md" target="_blank" rel="noopener noreferrer">完整设计方案 MD ↗</a>
+        <a href="https://github.com/LYMDLUT/ChipRSI-Bench/blob/main/docs/RELATED_WORK_SURVEY.md" target="_blank" rel="noopener noreferrer">30+ 篇学术调研底稿 ↗</a>
+      </div>
     </div>
   </aside>
 
@@ -805,15 +966,15 @@
       <div class="grid-3">
         <div class="card">
           <div class="card-title">为什么不造“写 Verilog 题”？</div>
-          <p>前端单模块代码题（VerilogEval / RTLLM）前沿模型已超 95% 饱和；而只评代码功能、不管物理面积与时序，离真实芯片工程还差十万八千里。</p>
+          <p>前端单模块代码题（<a class="xref-inline" data-jump-bench="verilogeval">VerilogEval / RTLLM</a>）前沿模型已超 95% 饱和；而只评代码功能、不管物理面积与时序，离真实芯片工程还差十万八千里。<br/><span style="display:inline-block;margin-top:6px"><a class="xref" data-jump-cat="frontend">看前端 Bench 调研 →</a></span></p>
         </div>
         <div class="card">
           <div class="card-title">为什么先切后端 Track A？</div>
-          <p>锁定高质量开源 RTL 不变，专门考 AI 调综合、布图、布局布线与时序收敛。<strong>零功能歧义、100% 确定性物理打分</strong>，且直接对标新思科技王牌 AI 产品 DSO.ai。</p>
+          <p>锁定高质量开源 RTL 不变，专门考 AI 调综合、布图、布局布线与时序收敛。<strong>零功能歧义、100% 确定性物理打分</strong>，且直接对标新思科技王牌 AI 产品 DSO.ai。<br/><span style="display:inline-block;margin-top:6px"><a class="xref" data-jump-cat="backend">看后端竞品 ORFS-Agent →</a></span></p>
         </div>
         <div class="card">
           <div class="card-title">天然契合多轮自我迭代（RSI）</div>
-          <p>AI 改参数 → 调 EDA 仿真 → 读时序瓶颈与拥塞报告 → 下一轮优化。每轮都有客观物理反馈，能清晰区分“瞎蒙”和“真懂工程权衡”。</p>
+          <p>AI 改参数 → 调 EDA 仿真 → 读时序瓶颈与拥塞报告 → 下一轮优化。每轮都有客观物理反馈，能清晰区分“瞎蒙”和“真懂工程权衡”。<br/><span style="display:inline-block;margin-top:6px"><a class="xref" data-jump-sec="agent">看 5 轮 RSI 演示 →</a></span></p>
         </div>
       </div>
 
@@ -844,11 +1005,18 @@
             <span class="mini-tag">第 1 代 · 2023–24</span>
             <span class="stars">★★★★☆</span>
           </div>
-          <div class="bench-name">VerilogEval v1 / v2</div>
+          <div class="bench-name"><a class="xref-inline" data-jump-bench="verilogeval">VerilogEval v1 / v2</a></div>
           <div class="bench-org">NVIDIA Research (ICCAD'23 / 2024)</div>
           <span class="score-chip sat">SOTA: 94%–97%（已饱和）</span>
           <p style="font-size:13px;margin:0"><strong>做什么</strong>：156 道 HDLBits 单模块 RTL 代码生成，只测功能仿真通过率。</p>
           <p style="font-size:13px;margin:0"><strong>质量点评</strong>：开山奠基作、开源规范极好，但如今已被前沿模型打穿，完全脱离多文件层次与真实物理 PPA。</p>
+          <div class="bench-footer">
+            <div class="link-row">
+              <a class="ext-link" href="https://arxiv.org/abs/2408.11053" target="_blank" rel="noopener noreferrer">arXiv v2 ↗</a>
+              <a class="ext-link" href="https://github.com/NVlabs/verilog-eval" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+              <button class="rel-chip" data-jump-bench="verilogeval">定位卡片 ↓</button>
+            </div>
+          </div>
         </div>
 
         <div class="nv-card">
@@ -856,11 +1024,18 @@
             <span class="mini-tag blue">第 2 代 · 2025</span>
             <span class="stars">★★★★★</span>
           </div>
-          <div class="bench-name">CVDP（前端天花板）</div>
+          <div class="bench-name"><a class="xref-inline" data-jump-bench="cvdp">CVDP（前端天花板）</a></div>
           <div class="bench-org">NVIDIA &amp; Turing (arXiv:2506.14074)</div>
           <span class="score-chip mid">SOTA pass@1: ~34% (Agentic ~21%)</span>
           <p style="font-size:13px;margin:0"><strong>做什么</strong>：<strong>783 题 × 13 大类</strong>（代码生成/修改/IP 复用/Testbench 激励与检查器/SVA 断言/Debug），首次拆出 Agentic 子集。</p>
           <p style="font-size:13px;margin:0"><strong>质量点评</strong>：<strong>目前前端综合质量最高的开源 Bench</strong>！Claude 3.7 仅 34%，GPT-4.1 仅 29%，验证断言题跌至个位数。<strong>短板</strong>：仍止步仿真，无布局布线与真实 PPA。</p>
+          <div class="bench-footer">
+            <div class="link-row">
+              <a class="ext-link" href="https://arxiv.org/abs/2506.14074" target="_blank" rel="noopener noreferrer">arXiv ↗</a>
+              <a class="ext-link" href="https://github.com/NVlabs/cvdp_benchmark" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+              <button class="rel-chip" data-jump-bench="cvdp">定位卡片 ↓</button>
+            </div>
+          </div>
         </div>
 
         <div class="nv-card featured">
@@ -868,18 +1043,27 @@
             <span class="mini-tag red">第 3 代 · Oct 2026 最新</span>
             <span class="stars">★★★★★</span>
           </div>
-          <div class="bench-name">Build-A-Chip-Bench</div>
+          <div class="bench-name"><a class="xref-inline" data-jump-bench="buildachip">Build-A-Chip-Bench</a></div>
           <div class="bench-org">ChipAgents &amp; NVIDIA</div>
           <span class="score-chip hard">SOTA 综合分: 16.6% / 8.7%</span>
           <p style="font-size:13px;margin:0"><strong>做什么</strong>：跨越 <strong>12 步端到端全流程</strong>（Spec → 架构 → RTL → 验证 → <strong>OpenROAD + Nangate45</strong> → GDS）；典型大题如从 0 造 Qwen3-0.6B INT4 推理加速器（400MHz, &lt;6mm², &lt;10W）。</p>
           <p style="font-size:13px;margin:0"><strong>质量与我们的机会</strong>：立意极高且<strong>权威背书了 OpenROAD+Nangate45 底座</strong>！但存在<strong>半封闭滚动榜</strong>与严重<strong>“零分断层”</strong>（Claude Fable 5.1 仅 16.6%、GPT-6 Astra 仅 8.7%，无法精细诊断前端还是后端瓶颈）。</p>
+          <div class="bench-footer">
+            <div class="link-row">
+              <a class="ext-link" href="https://chipagents.ai/blog/introducing-build-a-chip-bench-from-workload-specification-to-gds" target="_blank" rel="noopener noreferrer">官方发布 ↗</a>
+              <button class="rel-chip" data-jump-bench="buildachip">定位卡片 ↓</button>
+              <button class="rel-chip sec" data-jump-sec="roadmap">对标 Stage 4 →</button>
+            </div>
+          </div>
         </div>
       </div>
 
       <div class="callout amber">
-        <strong>发 Paper 必须重点对比的 Track A 最直接前身：<code>ORFS-Agent</code> (Ghose et al., <code>arXiv:2506.08332</code>, 2025–2026)</strong><br/>
-        该工作首次用 LLM 迭代调 OpenROAD-flow-scripts 参数（测 ASAP7/SKY130HD 上 6 个设计），证明现代思考模型（Claude Sonnet 4.6 / Kimi K2.5）比官方贝叶斯调参 <strong>OR-AutoTuner 少用 40% 迭代</strong>即可实现更优时钟（+1.3%）、线长（+1.0%）与联合目标（+2.7%）。<br/>
-        <strong>它留给我们的精确学术空白</strong>：① 它仅是 6 题方法论文，<strong>缺少标准化防作弊隔离 Judge（SHA-256 + Protected Post-Route Replay + 0 DRC/0 Hold 硬门禁）</strong>；② 缺完整的 <strong>Power + Area + Perf 三维商业权重画像</strong>（仅以线长代面积）；③ 无宏单元摆放、无多模态版图视觉诊断，也未串联向 Track B/C 的分层演进。
+        <strong>发 Paper 必须重点对比的 Track A 最直接前身：<a class="xref-inline" data-jump-bench="orfs-agent"><code>ORFS-Agent</code></a> (UCSD ABKGroup, <code>arXiv:2506.08332</code>, 2025–2026)</strong>
+        <a class="ext-link" style="margin-left:6px" href="https://arxiv.org/abs/2506.08332" target="_blank" rel="noopener noreferrer">arXiv ↗</a>
+        <a class="ext-link" href="https://github.com/ABKGroup/ORFS-Agent" target="_blank" rel="noopener noreferrer">GitHub ↗</a><br/>
+        该工作首次用 LLM 迭代调 OpenROAD-flow-scripts 参数（测 ASAP7/SKY130HD 上 6 个设计），证明现代思考模型（Claude Sonnet 4.6 / Kimi K2.5）比官方贝叶斯调参 <a class="xref-inline" data-jump-bench="or-autotuner">OR-AutoTuner</a> <strong>少用 40% 迭代</strong>即可实现更优时钟（+1.3%）、线长（+1.0%）与联合目标（+2.7%）。<br/>
+        <strong>它留给我们的精确学术空白</strong>：① 它仅是 6 题方法论文，<strong>缺少标准化防作弊隔离 Judge</strong>（<a class="xref-inline" data-jump-sec="eval">见 06 节 6 重防作弊 →</a>）；② 缺完整的 <strong>Power + Area + Perf 三维商业权重画像</strong>（<a class="xref-inline" data-jump-sec="data" data-jump-tab="synth-a">见 03 节情境合成 →</a>）；③ 无宏单元摆放（对比 <a class="xref-inline" data-jump-bench="chipbench-place">ChiPBench</a>）、无多模态版图视觉诊断，也未串联向 Track B/C 的分层演进。
       </div>
 
       <h3>2.2 按芯片全流程 8 大类别交互式图谱（支持关键词搜索 + 五星必读筛选）</h3>
@@ -919,16 +1103,16 @@
             </tr>
           </thead>
           <tbody>
-            <tr><td><strong>CVDP</strong> (NVIDIA, 2025)</td><td>前端+验证</td><td>✅</td><td>✅</td><td>❌</td><td>✅</td><td>✅</td><td>❌</td><td>❌</td></tr>
-            <tr><td><strong>TuRTLe</strong> (BSC, 2025)</td><td>前端统一框</td><td>✅</td><td>部分</td><td>仅综合</td><td>✅</td><td>✅</td><td>❌</td><td>❌</td></tr>
-            <tr><td><strong>HardSecBench</strong> (IJCAI'26)</td><td>硬件安全 CWE</td><td>✅</td><td>✅</td><td>❌</td><td>✅</td><td>✅</td><td>❌</td><td>❌</td></tr>
-            <tr><td><strong>ChiPBench</strong> (NeurIPS'24)</td><td>后端宏摆放</td><td>✅</td><td>❌(RL算法)</td><td>✅</td><td>✅</td><td>—</td><td>❌</td><td>❌</td></tr>
-            <tr><td><strong>RTL-OPT</strong> (HKUST, 2026)</td><td>RTL重构+综合</td><td>❌(Synopsys)</td><td>✅</td><td>仅综合</td><td>✅(CEC)</td><td>✅</td><td>❌</td><td>❌</td></tr>
-            <tr><td><strong>ORFS-Agent</strong> (2506.08332)</td><td>后端 ORFS 调参</td><td>✅</td><td>✅</td><td>缺总功耗/面积画像</td><td>❌</td><td>单层(6题)</td><td>❌</td><td>❌</td></tr>
-            <tr><td><strong>FluxBench</strong> (2607.17528)</td><td>RTL-to-GDS</td><td>❌(商业55nm)</td><td>✅</td><td>✅</td><td>✅</td><td>单电路</td><td>❌</td><td>❌</td></tr>
-            <tr><td><strong>SILICA-Bench</strong> (ICLR'27 sub)</td><td>RTL-to-GDS优化</td><td>❌(商业流)</td><td>✅</td><td>✅</td><td>✅</td><td>部分</td><td>❌</td><td>❌</td></tr>
-            <tr><td><strong>Build-A-Chip</strong> (NVIDIA, 2026)</td><td>端到端 12 步</td><td>⚠️(半封闭)</td><td>✅</td><td>✅</td><td>✅</td><td>❌(仅16.6%)</td><td>❌</td><td>❌</td></tr>
-            <tr class="ours-row"><td><strong>ChipRSI-Bench (Ours)</strong></td><td><strong>分层 Track A→C</strong></td><td><strong>✅ (ORFS)</strong></td><td><strong>✅ (Codex/CC/BO)</strong></td><td><strong>✅ (Fmax+P+A)</strong></td><td><strong>✅ (6重门禁)</strong></td><td><strong>✅ (4 阶段)</strong></td><td><strong>✅ (3工艺×4画像)</strong></td><td><strong>✅ (拥塞/路径图)</strong></td></tr>
+            <tr><td><a class="xref-inline" data-jump-bench="cvdp">CVDP</a> (NVIDIA, 2025)</td><td>前端+验证</td><td>✅</td><td>✅</td><td>❌</td><td>✅</td><td>✅</td><td>❌</td><td>❌</td></tr>
+            <tr><td><a class="xref-inline" data-jump-bench="turtle">TuRTLe</a> (BSC, 2025)</td><td>前端统一框</td><td>✅</td><td>部分</td><td>仅综合</td><td>✅</td><td>✅</td><td>❌</td><td>❌</td></tr>
+            <tr><td><a class="xref-inline" data-jump-bench="hardsecbench">HardSecBench</a> (IJCAI'26)</td><td>硬件安全 CWE</td><td>✅</td><td>✅</td><td>❌</td><td>✅</td><td>✅</td><td>❌</td><td>❌</td></tr>
+            <tr><td><a class="xref-inline" data-jump-bench="chipbench-place">ChiPBench</a> (NeurIPS'24)</td><td>后端宏摆放</td><td>✅</td><td>❌(RL算法)</td><td>✅</td><td>✅</td><td>—</td><td>❌</td><td>❌</td></tr>
+            <tr><td><a class="xref-inline" data-jump-bench="rtl-opt">RTL-OPT</a> (HKUST, 2026)</td><td>RTL重构+综合</td><td>❌(Synopsys)</td><td>✅</td><td>仅综合</td><td>✅(CEC)</td><td>✅</td><td>❌</td><td>❌</td></tr>
+            <tr><td><a class="xref-inline" data-jump-bench="orfs-agent">ORFS-Agent</a> (2506.08332)</td><td>后端 ORFS 调参</td><td>✅</td><td>✅</td><td>缺总功耗/面积画像</td><td>❌</td><td>单层(6题)</td><td>❌</td><td>❌</td></tr>
+            <tr><td><a class="xref-inline" data-jump-bench="fluxbench">FluxBench</a> (2607.17528)</td><td>RTL-to-GDS</td><td>❌(商业55nm)</td><td>✅</td><td>✅</td><td>✅</td><td>单电路</td><td>❌</td><td>❌</td></tr>
+            <tr><td><a class="xref-inline" data-jump-bench="silica-bench">SILICA-Bench</a> (ICLR'27 sub)</td><td>RTL-to-GDS优化</td><td>❌(商业流)</td><td>✅</td><td>✅</td><td>✅</td><td>部分</td><td>❌</td><td>❌</td></tr>
+            <tr><td><a class="xref-inline" data-jump-bench="buildachip">Build-A-Chip</a> (NVIDIA, 2026)</td><td>端到端 12 步</td><td>⚠️(半封闭)</td><td>✅</td><td>✅</td><td>✅</td><td>❌(仅16.6%)</td><td>❌</td><td>❌</td></tr>
+            <tr class="ours-row"><td><a class="xref-inline" data-jump-sec="roadmap">ChipRSI-Bench (Ours)</a></td><td><strong>分层 Track A→C</strong></td><td><strong>✅ (ORFS)</strong></td><td><strong>✅ (Codex/CC/BO)</strong></td><td><strong>✅ (Fmax+P+A)</strong></td><td><strong>✅ (6重门禁)</strong></td><td><strong>✅ (4 阶段)</strong></td><td><strong>✅ (3工艺×4画像)</strong></td><td><strong>✅ (拥塞/路径图)</strong></td></tr>
           </tbody>
         </table>
       </div>
@@ -966,7 +1150,7 @@
               <td>算术运算 / 加密 / 通信接口</td>
               <td>1K – 20K</td>
               <td><strong>30 秒 – 2 分钟</strong></td>
-              <td>OpenROAD-flow-scripts、PULP CVFPU</td>
+              <td><a class="ext-link" href="https://github.com/The-OpenROAD-Project/OpenROAD-flow-scripts" target="_blank" rel="noopener noreferrer">ORFS ↗</a> <a class="ext-link" href="https://github.com/openhwgroup/cvfpu" target="_blank" rel="noopener noreferrer">CVFPU ↗</a></td>
             </tr>
             <tr>
               <td><strong>Tier 2</strong><br/>核心主力</td>
@@ -974,7 +1158,7 @@
               <td>经典 CPU 核 / AI 加速器 / 图像编码</td>
               <td>20K – 100K</td>
               <td><strong>3 – 12 分钟</strong></td>
-              <td>YosysHQ、lowRISC、OpenROAD 官方集</td>
+              <td><a class="ext-link" href="https://github.com/YosysHQ/picorv32" target="_blank" rel="noopener noreferrer">PicoRV32 ↗</a> <a class="ext-link" href="https://github.com/lowRISC/ibex" target="_blank" rel="noopener noreferrer">Ibex ↗</a></td>
             </tr>
             <tr>
               <td><strong>Tier 3</strong><br/>极限压测</td>
@@ -982,7 +1166,7 @@
               <td>含 SRAM 宏单元的大规模处理器</td>
               <td>100K – 500K+</td>
               <td><strong>20 – 60 分钟</strong></td>
-              <td>OpenHW Group、BlackParrot、ISPD 基准</td>
+              <td><a class="ext-link" href="https://github.com/openhwgroup/cva6" target="_blank" rel="noopener noreferrer">CVA6 ↗</a> <a class="xref" data-jump-bench="chipbench-place">对照 ChiPBench</a></td>
             </tr>
           </tbody>
         </table>
@@ -1022,6 +1206,11 @@
             <li><strong>IoT 超低功耗画像</strong>（权重 性能 0.2 / 功耗 0.6 / 面积 0.2）：考察 Power Recovery 降尺寸与减少翻转电容。</li>
             <li><strong>均衡帕累托画像</strong>（权重 0.4 / 0.3 / 0.3）：综合考验三目标协同优化。</li>
           </ul>
+          <div class="link-row" style="margin-top:12px">
+            <span>延伸跳转：</span>
+            <button class="rel-chip sec" data-jump-sec="eval">去 06 节试算 4 种权重画像 →</button>
+            <button class="rel-chip" data-jump-bench="orfs-agent">对比 ORFS-Agent 缺多目标画像 →</button>
+          </div>
         </div>
       </div>
       <div class="tab-panel" id="synth-b">
@@ -1029,12 +1218,22 @@
           <div class="card-title">从专家开源 IP 出发做“等价逆向劣化” + Yosys EQY 数学质检</div>
           <p style="margin-bottom:8px">要考大模型“把烂代码改成高 PPA 硬件架构”，最大难题是没有现成配对数据。我们的合成方案是<strong>反向构造</strong>：</p>
           <p>以成熟高质量开源模块（如优化好的浮点除法器、AES、MAC）为专家上限（Oracle），通过脚本或受控 LLM 做<strong>功能等价的逆向劣化</strong>（去掉流水线寄存器、拆掉资源共享、移除时钟门控、降级串行加法器），然后<strong>强制过 Yosys EQY 形式化等价证明</strong>——只有数学上 100% 等价且综合后 PPA 劣于原版 ≥ 25% 的样本才入库！</p>
+          <div class="link-row" style="margin-top:10px">
+            <span>延伸跳转：</span>
+            <button class="rel-chip" data-jump-bench="rtl-opt">对标港科大 RTL-OPT →</button>
+            <button class="rel-chip sec" data-jump-sec="roadmap">查看 Stage 3 规划 →</button>
+          </div>
         </div>
       </div>
       <div class="tab-panel" id="synth-c">
         <div class="card">
           <div class="card-title">逆向提炼 Spec 规格书 + Python 参考模型 + 变异测试（Mutation Testing）兜底</div>
           <p>面向端到端从 0 到 1 造模块：基于经典开源 IP 编写清晰无歧义的端口与行为规格书 <code>spec.md</code>，配套独立 Python/C++ Golden Model 与高强度 <code>cocotb</code> 随机/边界隐藏测试向量。所有隐藏单测必须通过<strong>变异测试（人为往参考 RTL 注入 Bug，要求单测抓出率 ≥ 95%）</strong>，防止模型写死输出骗过验证。</p>
+          <div class="link-row" style="margin-top:10px">
+            <span>延伸跳转：</span>
+            <button class="rel-chip" data-jump-bench="gatetruth">参考 GateTruth 单测审计 →</button>
+            <button class="rel-chip" data-jump-bench="buildachip">对标英伟达 Build-A-Chip →</button>
+          </div>
         </div>
       </div>
     </section>
@@ -1071,7 +1270,11 @@
 
       <div class="callout">
         <strong>为什么不让 Codex/CC 直接裸敲原生 OpenROAD <code>make</code>，而要封装一层 <code>chip-agent</code>？</strong><br/>
-        原生 EDA 跑一次会吐出 20,000+ 行日志，2 轮就把大模型上下文塞爆，而且模型容易卡死在修 Makefile 语法或借机注入作弊命令。封装 5 个干净子命令（<code>status</code> / <code>run</code> / <code>report</code> / <code>history</code> / <code>submit</code>）后，模型每次都能拿到<strong>精简 40 行的关键时序路径、拥塞热点和结构化 PPA JSON</strong>，把全部智力花在真正的芯片物理优化上。
+        原生 EDA 跑一次会吐出 20,000+ 行日志，2 轮就把大模型上下文塞爆（<a class="xref-inline" data-jump-bench="fluxbench">FluxBench</a> 实测通用 Claude Code 高达 <strong>31.7% 死于底层 Tcl 工具报错</strong>，而 <a class="xref-inline" data-jump-bench="edatracer">EDATracer</a> 同样印证日志摘要是核心瓶颈）。封装 5 个干净子命令（<code>status</code> / <code>run</code> / <code>report</code> / <code>history</code> / <code>submit</code>）后，模型每次都能拿到<strong>精简 40 行的关键时序路径、拥塞热点和结构化 PPA JSON</strong>，把全部智力花在真正的芯片物理优化上。
+        <div class="link-row" style="margin-top:8px">
+          <button class="rel-chip sec" data-jump-sec="artifacts" data-jump-tab="f-knobs">查看 Agent 编辑的 knobs.json →</button>
+          <button class="rel-chip sec" data-jump-sec="eval">查看如何封死作弊漏洞 →</button>
+        </div>
       </div>
 
       <h3>交互演示：看 Codex / Claude Code 如何做 5 轮 RSI 递归迭代优化</h3>
@@ -1132,6 +1335,7 @@
             <h3 id="galTitle" style="margin-top:4px">完整芯片物理版图 (final_all.webp)</h3>
             <p id="galDesc" style="margin-top:8px"></p>
             <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font-size:12.5px;color:var(--text-muted);font-family:var(--font-mono)" id="galStats"></div>
+            <div class="link-row" id="galLinks" style="margin-top:10px"></div>
           </div>
         </div>
         <div class="gallery-thumbs" id="galThumbs">
@@ -1227,7 +1431,7 @@
       <div class="eyebrow">06 · Evaluation System &amp; Anti-Cheating</div>
       <h2>怎么评估？两层漏斗 + 六重防作弊机制</h2>
       <p class="lead">
-        评测采用<strong>“一票否决硬门禁 + 连续无量纲几何平均 PPA Index”</strong>。Judge 永远不信任 Agent 沙箱里留下的任何日志，而是只提取 <code>knobs.json</code>，在另一台干净容器里<strong>从零独立重跑（Protected Post-Route Replay）</strong>。
+        评测采用<strong>“一票否决硬门禁 + 连续无量纲几何平均 PPA Index”</strong>。Judge 永远不信任 Agent 沙箱里留下的任何日志，而是只提取 <a class="xref-inline" data-jump-sec="artifacts" data-jump-tab="f-knobs"><code>knobs.json</code></a>，在另一台干净容器里<strong>从零独立重跑（Protected Post-Route Replay</strong>，灵感源自 <a class="xref-inline" data-jump-bench="silica-bench">SILICA-Bench</a><strong>）</strong>。
       </p>
 
       <h3>6.1 交互试算器：亲手拖一下滑块，3 秒懂我们的打分公式</h3>
@@ -1342,7 +1546,7 @@
       <div class="callout amber">
         <strong>常见疑问解答：用新思（Synopsys）真不行吗？没有试用版吗？</strong><br/>
         ① <strong>无个人免费试用版</strong>：新思合法获取仅限高校学术计划（SARA，如港科大校内集群，限非商业科研）、企业审核制 Synopsys Cloud 或芯片大厂内网，且 EULA 明确限制公开做竞品评测，商业 PDK 签有严苛 NDA（绝不可用网上盗版发论文）。<br/>
-        ② <strong>并发席位与复现死穴</strong>：商业 License 按席位计费极易抢爆，且 99% 的 AI 实验室跑不起（连英伟达造 Build-A-Chip-Bench 都选了 OpenROAD + Nangate45！）。<br/>
+        ② <strong>并发席位与复现死穴</strong>：商业 License 按席位计费极易抢爆，且 99% 的 AI 实验室跑不起（对比 <a class="xref-inline" data-jump-bench="rtl-opt">RTL-OPT</a> / <a class="xref-inline" data-jump-bench="fluxbench">FluxBench</a> / <a class="xref-inline" data-jump-bench="silica-bench">SILICA-Bench</a> 的复现壁垒——连英伟达造 <a class="xref-inline" data-jump-bench="buildachip">Build-A-Chip-Bench</a> 都选了 OpenROAD + Nangate45！）。<br/>
         ③ <strong>最优发 Paper 策略（双轨交叉验证）</strong>：<strong>开源主榜用 OpenROAD</strong> 保证全球可复现；发顶会时借助<strong>高校合法 Synopsys 集群 + 开源教学库 SAED32/Nangate45</strong> 抽 3–5 题跑一组 Cross-EDA 相关性验证，证明开源榜单排名与商业引擎高度正相关，两全其美！
       </div>
     </section>
@@ -1365,6 +1569,10 @@
             <li><strong>题库</strong>：10–20 题（AES / Ibex / PicoRV32 / TPU / JPEG / CVFPU）</li>
             <li><strong>产出</strong>：首发 Codex/CC/Gemini/贝叶斯调参对比榜</li>
           </ul>
+          <div class="rm-links">
+            <button class="rel-chip" data-jump-bench="orfs-agent">对标 ORFS-Agent</button>
+            <button class="rel-chip sec" data-jump-sec="agent">看 5 轮演示 →</button>
+          </div>
         </div>
         <div class="rm-card">
           <span class="rm-stage">STAGE 2 · Month 2</span>
@@ -1374,6 +1582,10 @@
             <li><strong>Judge</strong>：新增 Tcl 安全白名单扫描防作弊</li>
             <li><strong>题库</strong>：30–40 题，引入 64 位 RISC-V <code>CVA6</code> / <code>BlackParrot</code></li>
           </ul>
+          <div class="rm-links">
+            <button class="rel-chip" data-jump-bench="chipbench-place">对标 ChiPBench</button>
+            <button class="rel-chip" data-jump-bench="or-autotuner">AutoDMP</button>
+          </div>
         </div>
         <div class="rm-card">
           <span class="rm-stage">STAGE 3 · Month 3–4</span>
@@ -1383,6 +1595,10 @@
             <li><strong>Judge</strong>：新增 <strong>Verilator+cocotb 隐藏测试 + Yosys EQY 形式化等价证明</strong></li>
             <li><strong>题库</strong>：合成 25–30 道劣化-专家配对题</li>
           </ul>
+          <div class="rm-links">
+            <button class="rel-chip" data-jump-bench="rtl-opt">对标 RTL-OPT</button>
+            <button class="rel-chip sec" data-jump-sec="data" data-jump-tab="synth-b">看劣化合成 →</button>
+          </div>
         </div>
         <div class="rm-card">
           <span class="rm-stage">STAGE 4 · Month 5–6+</span>
@@ -1392,11 +1608,20 @@
             <li><strong>Judge</strong>：隐藏容器高覆盖验证 IP + 0 DRC/LVS/Hold + 相对参考 PPA</li>
             <li><strong>定位</strong>：对标并超越 NVIDIA Build-A-Chip-Bench</li>
           </ul>
+          <div class="rm-links">
+            <button class="rel-chip" data-jump-bench="buildachip">Build-A-Chip</button>
+            <button class="rel-chip" data-jump-bench="silica-bench">SILICA-Bench</button>
+          </div>
         </div>
       </div>
 
       <div class="callout green">
         <strong>一个顺手就能做的前沿创新加分项（多模态芯片 Agent）</strong>：前面看到 OpenROAD 每次跑完都会自动渲染出<strong>布线拥塞热力图（<code>final_congestion.webp</code>）</strong>和<strong>最差关键路径图（<code>final_worst_path.webp</code>）</strong>。我们后续可以直接开一个子设置：对比“只看纯文本日志” vs. “看懂版图拥塞图的多模态 Agent”，看看视觉理解在芯片物理设计里到底有没有真实增益！
+        <div class="link-row" style="margin-top:8px">
+          <button class="rel-chip sec" data-jump-sec="artifacts" data-jump-gal="5">直接看真实拥塞热力图 →</button>
+          <button class="rel-chip sec" data-jump-sec="artifacts" data-jump-gal="3">看最差关键路径图 →</button>
+          <button class="rel-chip" data-jump-bench="circuitnet">对比 CircuitNet 3.0 →</button>
+        </div>
       </div>
     </section>
 
@@ -1405,42 +1630,42 @@
       <div class="eyebrow">09 · Team Discussion Checklist</div>
       <h2>留给同学们一起讨论拍板的 5 个问题</h2>
       <p class="lead">
-        开会或群里讨论时可以直接逐条勾选对齐（点击条目可切换已讨论状态）。
+        开会或群里讨论时可以直接逐条勾选对齐（点击条目可切换已讨论状态；点击右侧胶囊可直达对应依据，点右下角浮条可一键返回本页）。
       </p>
 
       <div class="discuss-list" id="discussList">
         <div class="discuss-item">
           <input type="checkbox" />
           <div>
-            <h4>1. 首批 10 道 Track A 种子题清单是否需要增减？</h4>
+            <h4>1. 首批 10 道 Track A 种子题清单是否需要增减？ <a class="xref" data-jump-sec="data">看题库表 →</a></h4>
             <p>拟定：<code>gcd</code>(冒烟)、<code>aes</code>(130nm &amp; 7nm)、<code>picorv32</code>(45nm)、<code>ibex</code>(45nm &amp; 130nm)、<code>tpu</code>(45nm)、<code>jpeg</code>(45nm)、<code>uart</code>(7nm)、外部引入 <code>cvfpu</code> 浮点除法器。请芯片背景同学（子初）把关代表性。</p>
           </div>
         </div>
         <div class="discuss-item">
           <input type="checkbox" />
           <div>
-            <h4>2. Setup 时序门禁选“有效主频+红线”还是“强制 Setup WNS ≥ 0”？</h4>
+            <h4>2. Setup 时序门禁选“有效主频+红线”还是“强制 Setup WNS ≥ 0”？ <a class="xref" data-jump-sec="eval">试玩计分器 →</a></h4>
             <p>推荐先用有效主频 <code>F_eff = 1 / (T_clk - WNS)</code> + 不低于 Baseline 90% 的红线（避免早期模型因差 0.01ns 全军覆没拿 0 分），高难子榜再开严格 <code>WNS ≥ 0</code> 闭合模式。</p>
           </div>
         </div>
         <div class="discuss-item">
           <input type="checkbox" />
           <div>
-            <h4>3. 每道题的迭代预算上限怎么定才公平？</h4>
+            <h4>3. 每道题的迭代预算上限怎么定才公平？ <a class="xref" data-jump-sec="agent">看 5 轮演示 →</a></h4>
             <p>建议：Tier 1 题目限 15 次 EDA 调用 / 30 分钟；Tier 2 限 12 次调用 / 90 分钟；同步输出不同迭代步数（Iter 1 / 5 / 10 / 15）的收敛曲线。</p>
           </div>
         </div>
         <div class="discuss-item">
           <input type="checkbox" />
           <div>
-            <h4>4. 首发对比基线要不要加“非大模型传统调参算法”？</h4>
-            <p>强烈建议加一条 <strong>Random Search / 贝叶斯优化（Optuna）</strong> 同预算基线！这样能一眼看出 Codex / Claude Code 的芯片领域推理到底有没有真正打赢传统黑盒调参算法。</p>
+            <h4>4. 首发对比基线要不要加“非大模型传统调参算法”？ <a class="xref" data-jump-bench="orfs-agent">看 ORFS-Agent 结论 →</a></h4>
+            <p>强烈建议加一条 <strong>Random Search / 贝叶斯优化（<a class="xref-inline" data-jump-bench="or-autotuner">OR-AutoTuner</a>）</strong> 同预算基线！这样能一眼看出 Codex / Claude Code 的芯片领域推理到底有没有真正打赢传统黑盒调参算法。</p>
           </div>
         </div>
         <div class="discuss-item">
           <input type="checkbox" />
           <div>
-            <h4>5. 团队三方协作边界如何划分？</h4>
+            <h4>5. 团队三方协作边界如何划分？ <a class="xref" data-jump-sec="roadmap">看 4 阶段规划 →</a></h4>
             <p>建议：<strong>LYM</strong> 主导评测框架/Docker沙箱/Judge工程与多模型跑分；<strong>刘嘉顺</strong> 主导后端参数空间、宏观布局（DREAMPlace）与 RL/RSI 协议对接基模团队；<strong>刘子初</strong> 担任领域顾问审校题目约束、优化合理性与签核规则。</p>
           </div>
         </div>
@@ -1450,7 +1675,117 @@
   </main>
 </div>
 
+<div class="jump-back-bar" id="jumpBackBar">
+  <button class="jump-back-btn" id="jumpBackBtn">← 返回刚才位置</button>
+  <button class="jump-back-close" id="jumpBackClose" title="关闭">×</button>
+</div>
+
 <script>
+// ===== 0. Unified Cross-Reference Navigation & Jump-Back History =====
+const sectionLabels = {
+  intro: "01 背景科普",
+  survey: "02 行业 Benchmark 调研",
+  data: "03 数据集与合成",
+  agent: "04 Codex / CC 执行",
+  artifacts: "05 产物与真实版图",
+  eval: "06 评测与防作弊",
+  tools: "07 开源 vs 商用",
+  roadmap: "08 演进规划",
+  discuss: "09 讨论清单"
+};
+
+const jumpHistory = [];
+let activeSectionId = "intro";
+
+function updateJumpBackBar() {
+  const bar = document.getElementById("jumpBackBar");
+  const btn = document.getElementById("jumpBackBtn");
+  if (!jumpHistory.length) {
+    bar.classList.remove("show");
+    return;
+  }
+  const top = jumpHistory[jumpHistory.length - 1];
+  btn.textContent = `← 返回：${top.label}${jumpHistory.length > 1 ? ` (${jumpHistory.length})` : ""}`;
+  bar.classList.add("show");
+}
+
+function pushJumpOrigin(originLabel) {
+  jumpHistory.push({
+    y: window.scrollY,
+    label: originLabel || sectionLabels[activeSectionId] || "上一位置"
+  });
+  if (jumpHistory.length > 12) jumpHistory.shift();
+  updateJumpBackBar();
+}
+
+function flashElement(el) {
+  if (!el) return;
+  el.classList.remove("flash-highlight");
+  void el.offsetWidth;
+  el.classList.add("flash-highlight");
+  setTimeout(() => el.classList.remove("flash-highlight"), 1900);
+}
+
+function activateTab(tabId) {
+  const btn = document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
+  if (btn) btn.click();
+}
+
+function jumpToSection(secId, opts = {}) {
+  if (!opts.skipHistory) pushJumpOrigin(opts.originLabel);
+  if (opts.tab) activateTab(opts.tab);
+  if (opts.gal !== undefined && typeof renderGal === "function") renderGal(Number(opts.gal));
+  const el = document.getElementById(secId);
+  if (!el) return;
+  el.scrollIntoView({ behavior: "smooth", block: "start" });
+  setTimeout(() => flashElement(opts.tab ? document.getElementById(opts.tab) : el), 260);
+}
+
+function jumpToSurveyCat(cat, originLabel) {
+  pushJumpOrigin(originLabel);
+  curSurveyCat = cat;
+  document.getElementById("surveySearch").value = "";
+  document.getElementById("surveyTopOnly").checked = false;
+  renderSurvey();
+  const anchor = document.getElementById("surveyCats");
+  if (anchor) anchor.scrollIntoView({ behavior: "smooth", block: "center" });
+  setTimeout(() => flashElement(document.getElementById("catBanner")), 260);
+}
+
+function jumpToBench(benchId, opts = {}) {
+  const item = surveyBenches.find(b => b.id === benchId);
+  if (!item) return;
+  if (!opts.skipHistory) pushJumpOrigin(opts.originLabel);
+
+  // Ensure card is visible regardless of current filters
+  const searchEl = document.getElementById("surveySearch");
+  const topEl = document.getElementById("surveyTopOnly");
+  if (searchEl.value.trim()) searchEl.value = "";
+  if (topEl.checked && !item.topPick) topEl.checked = false;
+  if (curSurveyCat !== "all" && curSurveyCat !== item.cat) {
+    curSurveyCat = item.cat;
+  }
+  renderSurvey();
+
+  const card = document.getElementById("bench-" + benchId);
+  if (card) {
+    card.scrollIntoView({ behavior: "smooth", block: "center" });
+    setTimeout(() => flashElement(card), 260);
+  }
+  try { history.replaceState(null, "", "#bench-" + benchId); } catch (_) {}
+}
+
+document.getElementById("jumpBackBtn").addEventListener("click", () => {
+  if (!jumpHistory.length) return;
+  const prev = jumpHistory.pop();
+  updateJumpBackBar();
+  window.scrollTo({ top: prev.y, behavior: "smooth" });
+});
+document.getElementById("jumpBackClose").addEventListener("click", () => {
+  jumpHistory.length = 0;
+  updateJumpBackBar();
+});
+
 // ===== 1. Interactive 6-Stage Chip Pipeline =====
 const pipeData = [
   {
@@ -1458,53 +1793,89 @@ const pipeData = [
     analogy: "就像软件开发写 PRD 产品需求文档：规定这颗芯片要实现什么计算功能（如支持哪些 RISC-V 指令）、输入输出接口、目标频率与功耗预算。",
     commercial: "系统架构师 + SystemC / 行为级 C++ 建模",
     opensource: "Markdown Spec + Python/C++ Golden Reference Model",
-    agentRole: "在 Track A/B 中作为只读背景提供；在终极 Track C 中是 Agent 拿到的唯一输入。"
+    agentRole: "在 Track A/B 中作为只读背景提供；在终极 Track C 中是 Agent 拿到的唯一输入。",
+    jumps: [
+      { type: "bench", id: "buildachip", label: "对标 Build-A-Chip 端到端 →" },
+      { type: "sec", id: "roadmap", label: "查看 Stage 4 规划 →" }
+    ]
   },
   {
     title: "Step 2 · 前端 RTL 编码（Verilog / SystemVerilog）",
     analogy: "就像写业务源代码，但写的不是串行指令，而是描述硬件电路里寄存器、加法器、状态机在每个时钟周期如何并行流动。",
     commercial: "人工编写 + VCS / SpyGlass 静态代码检查",
     opensource: "Verilog / SystemVerilog + Verilator Lint",
-    agentRole: "Track A 锁死不可改；Track B 允许重构流水线/状态机提 PPA；Track C 从 0 编写。"
+    agentRole: "Track A 锁死不可改；Track B 允许重构流水线/状态机提 PPA；Track C 从 0 编写。",
+    jumps: [
+      { type: "cat", id: "frontend", label: "看前端 RTL 调研 →" },
+      { type: "bench", id: "cvdp", label: "英伟达 CVDP (783题) →" },
+      { type: "bench", id: "rtl-opt", label: "港科大 RTL-OPT →" }
+    ]
   },
   {
     title: "Step 3 · 功能验证（Verification / Testbench）",
     analogy: "就像写高覆盖率的单元测试和压力测试，往电路灌成千上万组随机和边界输入，确保逻辑 100% 正确、无死锁、不丢数据。",
     commercial: "Synopsys VCS / Cadence Xcelium + UVM + Formality",
     opensource: "Verilator + cocotb (Python) + Yosys EQY 形式化等价证明",
-    agentRole: "Track B/C 的核心防作弊门禁：Judge 隐藏容器运行完备测试集与数学等价检查。"
+    agentRole: "Track B/C 的核心防作弊门禁：Judge 隐藏容器运行完备测试集与数学等价检查。",
+    jumps: [
+      { type: "cat", id: "verif", label: "看验证/形式化调研 →" },
+      { type: "bench", id: "gatetruth", label: "GateTruth 单测审计 →" },
+      { type: "sec", id: "eval", label: "看 6 重防作弊门禁 →" }
+    ]
   },
   {
     title: "Step 4 · 逻辑综合（Synthesis）— Track A 起点",
     analogy: "芯片界的“编译器”：把抽象的 Verilog 代码翻译成晶圆厂工艺库里具体的一个个标准逻辑门（与非门、反相器、触发器）。",
     commercial: "Synopsys Design Compiler (DC NXT) / Cadence Genus",
     opensource: "Yosys + ABC（支持 Slang SystemVerilog 前端）",
-    agentRole: "Track A 中 Agent 可调速度/面积优先（ABC_AREA）、展平层次、算术结构优化等，几秒即可快速试探反馈！"
+    agentRole: "Track A 中 Agent 可调速度/面积优先（ABC_AREA）、展平层次、算术结构优化等，几秒即可快速试探反馈！",
+    jumps: [
+      { type: "cat", id: "synth", label: "看综合优化调研 →" },
+      { type: "sec", id: "artifacts", tab: "f-knobs", label: "看可调 knobs.json →" },
+      { type: "sec", id: "tools", label: "对比 DC vs Yosys →" }
+    ]
   },
   {
     title: "Step 5 · 布局布线（Place & Route，后端）— Track A 核心战场",
     analogy: "在几平方毫米的硅片上做超高密度城市规划：先划定地皮大小（Floorplan），摆放几万个逻辑门和内存块（Placement），铺设同步时钟网络（CTS），再用多层金属线把所有引脚连起来不短路、不堵车（Routing）。",
     commercial: "Synopsys ICC2 / Fusion Compiler + DSO.ai · Cadence Innovus",
     opensource: "OpenROAD (ORFS / LibreLane) + 可选 DREAMPlace",
-    agentRole: "Track A 核心舞台：Agent 通过多轮迭代权衡利用率、密度、单元间距、时钟树、功耗回收与布线拥塞，冲击最优 PPA！"
+    agentRole: "Track A 核心舞台：Agent 通过多轮迭代权衡利用率、密度、单元间距、时钟树、功耗回收与布线拥塞，冲击最优 PPA！",
+    jumps: [
+      { type: "cat", id: "backend", label: "看后端 P&R 调研 →" },
+      { type: "bench", id: "orfs-agent", label: "最直接前身 ORFS-Agent →" },
+      { type: "sec", id: "agent", label: "看 Codex/CC 5 轮演示 →" },
+      { type: "sec", id: "artifacts", label: "看本机真实芯片版图 →" }
+    ]
   },
   {
     title: "Step 6 · 物理签核与版图交付（Signoff & GDSII）— Judge 终审",
     analogy: "大楼盖好后的终极验收：检查所有物理间距零短路（0 DRC）、电路一致性（0 LVS）、信号到达时间全达标（OpenSTA 静态时序与功耗），最后导出给光刻机生产的 .gds 文件。",
     commercial: "Synopsys PrimeTime + StarRC + IC Validator",
     opensource: "OpenSTA + KLayout / Magic + Kepler-Formal LEC",
-    agentRole: "由隔离 Judge 容器独立重跑并提取客观指标（Fmax / Power / Area / DRC / Hold），产出不可作弊的最终得分。"
+    agentRole: "由隔离 Judge 容器独立重跑并提取客观指标（Fmax / Power / Area / DRC / Hold），产出不可作弊的最终得分。",
+    jumps: [
+      { type: "sec", id: "eval", label: "体验 PPA 打分试算器 →" },
+      { type: "sec", id: "artifacts", tab: "f-report", label: "看本机真实 6_report.json →" },
+      { type: "bench", id: "silica-bench", label: "SILICA-Bench 隔离重跑 →" }
+    ]
   }
 ];
 
 function renderPipe(idx) {
   const d = pipeData[idx];
   document.querySelectorAll("#pipeSteps .pipe-btn").forEach((b, i) => b.classList.toggle("active", i === idx));
+  const jumpHtml = (d.jumps || []).map(j => {
+    if (j.type === "bench") return `<button class="rel-chip" data-jump-bench="${j.id}">${j.label}</button>`;
+    if (j.type === "cat") return `<button class="rel-chip" data-jump-cat="${j.id}">${j.label}</button>`;
+    return `<button class="rel-chip sec" data-jump-sec="${j.id}" ${j.tab ? `data-jump-tab="${j.tab}"` : ""}>${j.label}</button>`;
+  }).join("");
   document.getElementById("pipeDetail").innerHTML = `
     <div>
       <div style="font-size:16px;font-weight:700;margin-bottom:8px;color:var(--text)">${d.title}</div>
       <p style="margin-bottom:10px"><strong>大白话类比：</strong>${d.analogy}</p>
-      <p style="margin-bottom:0"><strong>在 Bench 中 AI 干什么：</strong>${d.agentRole}</p>
+      <p style="margin-bottom:10px"><strong>在 Bench 中 AI 干什么：</strong>${d.agentRole}</p>
+      <div class="link-row">${jumpHtml}</div>
     </div>
     <div class="pipe-meta">
       <div class="meta-row"><span class="label">工业界商业软件</span>${d.commercial}</div>
@@ -1533,6 +1904,8 @@ const surveyCatInfo = {
 const surveyBenches = [
   // ① Frontend RTL
   {
+    id: "cvdp",
+    short: "CVDP",
     name: "CVDP (Comprehensive Verilog Design Problems)",
     org: "NVIDIA Research & Turing · arXiv:2506.14074 (2025)",
     cat: "frontend",
@@ -1541,9 +1914,17 @@ const surveyBenches = [
     tags: [["前端天花板", "blue"], ["783 题 × 13 类", "green"], ["开源", "green"]],
     what: "生产级多文件 RTL 生成、修改、IP 复用、Testbench 激励/检查器、SVA 断言与 Debug，首次明确区分 Non-Agentic 与 Agentic。",
     sota: "Claude 3.7 Sonnet pass@1 ~34%，GPT-4.1 ~29%（Agentic 子集直降 8% 至 21%），验证/断言题跌至个位数。",
-    limit: "完全停留在前端功能仿真，不含布局布线（P&R）与真实物理 PPA。"
+    limit: "完全停留在前端功能仿真，不含布局布线（P&R）与真实物理 PPA。",
+    links: [
+      ["arXiv 2506.14074", "https://arxiv.org/abs/2506.14074"],
+      ["GitHub", "https://github.com/NVlabs/cvdp_benchmark"],
+      ["HuggingFace", "https://huggingface.co/datasets/nvidia/cvdp-benchmark-dataset"]
+    ],
+    related: ["verilogeval", "chipbench-rtl", "buildachip", "correctbench"]
   },
   {
+    id: "turtle",
+    short: "TuRTLe",
     name: "TuRTLe (Unified RTL Evaluation)",
     org: "Barcelona Supercomputing Center · arXiv:2504.01986 (2025)",
     cat: "frontend",
@@ -1552,9 +1933,16 @@ const surveyBenches = [
     tags: [["统一 Docker 评测框", "green"], ["含综合 PPA", "blue"]],
     what: "整合 VerilogEval v2 + RTLLM v1.1/2.0 + VGen + RTL-Repo + NotSoTiny，用 Verilator + Yosys + OpenLane/LibreLane 自动测语法/功能/综合 PPA。",
     sota: "DeepSeek-R1 等推理模型领跑功能与综合；发现 Base 模型强于代码补全，Instruct 模型强于 Spec-to-RTL。",
-    limit: "侧重单次生成后综合评估，不含多轮后端物理调优闭环与防作弊重跑。"
+    limit: "侧重单次生成后综合评估，不含多轮后端物理调优闭环与防作弊重跑。",
+    links: [
+      ["arXiv 2504.01986", "https://arxiv.org/abs/2504.01986"],
+      ["GitHub", "https://github.com/HPAI-BSC/TuRTLe"]
+    ],
+    related: ["verilogeval", "notsotiny", "rtl-opt", "orfs-agent"]
   },
   {
+    id: "notsotiny",
+    short: "NotSoTiny",
     name: "NotSoTiny",
     org: "BSC / Tiny Tapeout · arXiv:2512.20823 (Dec 2025)",
     cat: "frontend",
@@ -1563,44 +1951,70 @@ const surveyBenches = [
     tags: [["真实流片设计", "green"], ["活体防数据污染", "blue"]],
     what: "收集数百个 Tiny Tapeout 真实社区流片开源设计，内置自动时间去重防数据污染，测试上下文感知的模块补全。",
     sota: "显著难于传统 VerilogEval，暴露出大模型对真实流片级层次结构理解不足。",
-    limit: "以模块代码补全为主，不覆盖后端物理布局布线优化。"
+    limit: "以模块代码补全为主，不覆盖后端物理布局布线优化。",
+    links: [["arXiv 2512.20823", "https://arxiv.org/abs/2512.20823"]],
+    related: ["turtle", "verilogeval", "realbench"]
   },
   {
+    id: "chipbench-rtl",
+    short: "ChipBench",
     name: "ChipBench",
-    org: "学术界 · arXiv (2025–2026)",
+    org: "学术界 · arXiv:2601.21448 (Jan 2026)",
     cat: "frontend",
     stars: "★★★★☆",
     topPick: true,
     tags: [["层次化 CPU IP", "blue"], ["多语言参考模型", "green"]],
     what: "涵盖多层级 CPU 组件（ALU/控制器/分支预测）、注错 RTL 调试与 Python/SystemC/CXXRTL 行为级参考模型生成。",
     sota: "综合 ~37%；复杂 CPU IP 模块骤降至 <22%，多层嵌套模块从 0 生成趋近于 0%（揭示“层次化悬崖”）。",
-    limit: "专注前端结构化编码与调试，未涉及后端物理实现与 PPA 签核。"
+    limit: "专注前端结构化编码与调试，未涉及后端物理实现与 PPA 签核。",
+    links: [
+      ["arXiv 2601.21448", "https://arxiv.org/abs/2601.21448"],
+      ["GitHub", "https://github.com/zhongkaiyu/ChipBench"]
+    ],
+    related: ["cvdp", "realbench", "chipbench-place", "veridebug"]
   },
   {
+    id: "realbench",
+    short: "RealBench",
     name: "RealBench & ChipVerilog",
-    org: "学术界 · MLCAD / ICLR / arXiv (2025–2026)",
+    org: "IPRC-DIP · arXiv:2507.16200 / MLCAD (2025–2026)",
     cat: "frontend",
     stars: "★★★★☆",
     topPick: false,
     tags: [["1000+ 行工业 IP", "blue"], ["行覆盖率+形式化", "green"]],
     what: "RealBench 引入超长规格工业 IP 与严格行覆盖率测试；ChipVerilog 基于 OpenCores 1,000+ 行跨模块设计（RISC-V/FPU/I2C）。",
     sota: "RealBench 前沿模型仅个位数至低两位数；ChipVerilog 暴露多模块优化中的“握手协议漂移（handshake drift）”。",
-    limit: "聚焦前端多文件逻辑正确性，缺乏后端物理布线闭环。"
+    limit: "聚焦前端多文件逻辑正确性，缺乏后端物理布线闭环。",
+    links: [
+      ["arXiv 2507.16200", "https://arxiv.org/abs/2507.16200"],
+      ["GitHub", "https://github.com/IPRC-DIP/RealBench"]
+    ],
+    related: ["chipbench-rtl", "cvdp", "notsotiny"]
   },
   {
+    id: "verilogeval",
+    short: "VerilogEval",
     name: "VerilogEval v1/v2 & RTLLM v2.0 & RTL-Repo",
-    org: "NVIDIA (ICCAD'23/24) · DAC'24 · arXiv (2024)",
+    org: "NVIDIA (ICCAD'23/24) · HKUST (DAC'24)",
     cat: "frontend",
     stars: "★★★★☆",
     topPick: false,
     tags: [["奠基基准", ""], ["已基本饱和", "amber"]],
     what: "早期标志性单模块与仓库级补全基准（VerilogEval 156 题；RTLLM v2.0 50 题算术/控制模块；RTL-Repo GitHub 仓库补全）。",
     sota: "VerilogEval v2 前沿模型+Agent 已达 94%–97%；RTLLM v2.0 达 55%–84%。",
-    limit: "单模块已饱和，无法区分现代前沿模型在真实物理芯片工程中的能力差距。"
+    limit: "单模块已饱和，无法区分现代前沿模型在真实物理芯片工程中的能力差距。",
+    links: [
+      ["VerilogEval v2", "https://arxiv.org/abs/2408.11053"],
+      ["NVlabs GitHub", "https://github.com/NVlabs/verilog-eval"],
+      ["RTLLM GitHub", "https://github.com/hkust-zhiyao/RTLLM"]
+    ],
+    related: ["cvdp", "turtle", "buildachip"]
   },
 
   // ② HLS & Python DSL
   {
+    id: "bench4hls",
+    short: "Bench4HLS",
     name: "Bench4HLS",
     org: "学术界 · arXiv:2601.19941 (Jan 2026)",
     cat: "hls",
@@ -1609,9 +2023,13 @@ const surveyBenches = [
     tags: [["170 个人工案例", "blue"], ["Vitis HLS + PPA", "green"]],
     what: "端到端高层次综合（HLS）基准，覆盖从基础算子到复杂加速器的 170 个验证案例，测编译、仿真、综合可行性与 PPA（pass@1/5/10）。",
     sota: "大模型在合理运用 HLS pragma（流水/展开/数组分区）权衡真实 PPA 上仍明显弱于专家。",
-    limit: "面向 C/C++ HLS 与 FPGA 综合，而非 ASIC 后端物理布局布线。"
+    limit: "面向 C/C++ HLS 与 FPGA 综合，而非 ASIC 后端物理布局布线。",
+    links: [["arXiv 2601.19941", "https://arxiv.org/abs/2601.19941"]],
+    related: ["hlseval", "pyhdl", "rtl-opt"]
   },
   {
+    id: "hlseval",
+    short: "HLS-Eval / C2HLSC",
     name: "HLS-Eval & C2HLSC",
     org: "学术界 · arXiv:2504.12268 / ACM TODAES (2024–2025)",
     cat: "hls",
@@ -1620,9 +2038,16 @@ const surveyBenches = [
     tags: [["4 阶段硬件门禁", "blue"], ["软件C→硬件HLS", "green"]],
     what: "HLS-Eval 提供模块化 4 阶段评估（解析→编译→运行→综合）；C2HLSC 测用工具闭环将普通软件 C/C++ 重构为可综合 HLS 代码。",
     sota: "pass@1 随硬件门禁逐级衰减；工具反馈闭环可显著提升 C-to-HLS 可综合率。",
-    limit: "侧重高层次综合前端转换，不评估门级之后的物理实现。"
+    limit: "侧重高层次综合前端转换，不评估门级之后的物理实现。",
+    links: [
+      ["HLS-Eval arXiv", "https://arxiv.org/abs/2504.12268"],
+      ["C2HLSC arXiv", "https://arxiv.org/abs/2406.09233"]
+    ],
+    related: ["bench4hls", "pyhdl"]
   },
   {
+    id: "pyhdl",
+    short: "PyHDL-Eval",
     name: "PyHDL-Eval",
     org: "Cornell University · cornell-brg/pyhdl-eval (2024–2025)",
     cat: "hls",
@@ -1631,44 +2056,69 @@ const surveyBenches = [
     tags: [["168 题", "blue"], ["5 大 Python 硬件 DSL", "green"]],
     what: "横向评测 LLM 在 Verilog 与 5 种 Python 嵌入式硬件语言（PyMTL3/PyRTL/MyHDL/Migen/Amaranth）上的 Spec-to-RTL 能力。",
     sota: "因小众硬件 DSL 预训练语料稀缺，大模型在 Python HDL 上的 pass@1 显著低于 Verilog。",
-    limit: "聚焦前端 DSL 语法与功能仿真，不含后端物理指标。"
+    limit: "聚焦前端 DSL 语法与功能仿真，不含后端物理指标。",
+    links: [["GitHub", "https://github.com/cornell-brg/pyhdl-eval"]],
+    related: ["verilogeval", "bench4hls"]
   },
 
   // ③ Verification, Debug & Formal
   {
+    id: "correctbench",
+    short: "CorrectBench",
     name: "CorrectBench (AutoBench 2.0)",
-    org: "TUM / 学术界 · ICCAD'24 / arXiv (2024–2025)",
+    org: "TUM / 学术界 · arXiv:2411.08510 (2024–2025)",
     cat: "verif",
     stars: "★★★★☆",
     topPick: true,
     tags: [["自纠错 Testbench", "blue"], ["变异体 Eval2", "green"]],
     what: "从自然语言 Spec 自动生成自检测试平台（Testbench），引入仿真报错反馈驱动的自验证与自修复闭环。",
     sota: "在复杂时序电路的 Testbench 有效率上大幅超越早期 AutoBench 与单轮生成。",
-    limit: "专注功能验证平台生成，不涉及综合与物理布局布线。"
+    limit: "专注功能验证平台生成，不涉及综合与物理布局布线。",
+    links: [
+      ["arXiv 2411.08510", "https://arxiv.org/abs/2411.08510"],
+      ["GitHub", "https://github.com/AutoBench/CorrectBench"]
+    ],
+    related: ["cvdp", "assertllm", "gatetruth"]
   },
   {
+    id: "assertllm",
+    short: "AssertLLM2",
     name: "AssertLLM2 & AssertEval (OpenLLM-RTL)",
-    org: "港科大等 · arXiv:2503.15112 (2024–2026)",
+    org: "港科大等 · arXiv:2605.27472 / 2503.15112 (2024–2026)",
     cat: "verif",
     stars: "★★★★☆",
     topPick: true,
     tags: [["83 设计变异捕虫", "blue"], ["SVA 形式化断言", "amber"]],
     what: "AssertLLM2 含 83 个真实设计并用变异注错 RTL 考“防虫+捕虫”；AssertEval 开源密码/CPU/协议的 SVA 形式化属性生成基准。",
     sota: "结构化多 Agent 管线大幅领先零样本 GPT-4o，但“语法对但形式化语义错”依然高发。",
-    limit: "形式化证明依赖商业工具（如 JasperGold），不涵盖后端物理违例。"
+    limit: "形式化证明依赖商业工具（如 JasperGold），不涵盖后端物理违例。",
+    links: [
+      ["AssertLLM2 arXiv", "https://arxiv.org/abs/2605.27472"],
+      ["AssertEval arXiv", "https://arxiv.org/abs/2503.15112"]
+    ],
+    related: ["veridebug", "correctbench", "hardsecbench"]
   },
   {
+    id: "veridebug",
+    short: "VeriDebug / FVEval",
     name: "VeriDebug & FVEval",
-    org: "港城大 / 学术界 (2025–2026)",
+    org: "港城大 / 学术界 · arXiv:2504.19099 / 2410.23299",
     cat: "verif",
     stars: "★★★★☆",
     topPick: false,
     tags: [["Bug 定位 67.2%", "blue"], ["形式化 ProofLoop", "amber"]],
     what: "VeriDebug 统一评测 RTL Bug 定位、分类与修复；FVEval 评测自然语言到 SVA 及直接 RTL 形式化属性证明。",
     sota: "VeriDebug 定位 Acc@1 达 67.2%、修复 64.7%；FVEval 零样本近乎 0%，迭代 ProofLoop 可翻倍至 ~21% pass@10。",
-    limit: "仅聚焦功能逻辑层 Bug 与形式化属性，不涉及 Setup/Hold 时序或 DRC 物理调试。"
+    limit: "仅聚焦功能逻辑层 Bug 与形式化属性，不涉及 Setup/Hold 时序或 DRC 物理调试。",
+    links: [
+      ["VeriDebug arXiv", "https://arxiv.org/abs/2504.19099"],
+      ["FVEval arXiv", "https://arxiv.org/abs/2410.23299"]
+    ],
+    related: ["assertllm", "chipbench-rtl", "edatracer"]
   },
   {
+    id: "gatetruth",
+    short: "GateTruth",
     name: "GateTruth",
     org: "学术界 (2026)",
     cat: "verif",
@@ -1677,11 +2127,16 @@ const surveyBenches = [
     tags: [["单测质量审计", "green"], ["变异测试", "amber"]],
     what: "专门用变异测试（Mutation Testing）反查现有硬件 LLM Benchmark 自带 Testbench 是否严谨，防止模型蒙混过关。",
     sota: "揭露多个早期前端基准单测存在明显漏检漏洞（可直接作为我们 Track B/C 隐藏单测的质检标准）。",
-    limit: "属于验证严谨度元审计工具，不直接评测芯片物理优化。"
+    limit: "属于验证严谨度元审计工具，不直接评测芯片物理优化。",
+    links: [],
+    related: ["correctbench", "cvdp"],
+    sections: [["data", "synth-c", "看 Track C 变异测试应用"]]
   },
 
   // ④ Hardware Security
   {
+    id: "hardsecbench",
+    short: "HardSecBench",
     name: "HardSecBench",
     org: "IJCAI 2026 · arXiv:2601.13864 (2026)",
     cat: "security",
@@ -1690,9 +2145,13 @@ const surveyBenches = [
     tags: [["924 任务 × 76 CWE", "red"], ["执行证据评估", "blue"]],
     what: "当前规模最大、最规范的 LLM 硬件与固件安全编码基准，覆盖 Verilog RTL 与底层 C 的 76 类硬件 CWE（权限/隔离/调试接口等）。",
     sota: "前沿模型在硬件安全编码上漏洞率居高不下，多 Agent 执行证据框架显著提升检测置信度。",
-    limit: "聚焦安全弱点而非芯片性能/功耗/面积（PPA）物理优化。"
+    limit: "聚焦安全弱点而非芯片性能/功耗/面积（PPA）物理优化。",
+    links: [["arXiv 2601.13864", "https://arxiv.org/abs/2601.13864"]],
+    related: ["harmchip", "assertllm", "cvdp"]
   },
   {
+    id: "harmchip",
+    short: "HarmChip / LAVD",
     name: "HarmChip & VerilogLAVD & BugWhisperer",
     org: "ACL (2508.13092) · VTS'25 · arXiv:2604.17093 (2025–2026)",
     cat: "security",
@@ -1701,11 +2160,18 @@ const surveyBenches = [
     tags: [["硬件木马越狱", "red"], ["并发属性图 CWE", "blue"]],
     what: "HarmChip 评测语义伪装诱导模型植入硬件木马/侧信道；VerilogLAVD 构建统一并发属性图（VeriPG）检测 HDL 并发漏洞；BugWhisperer 测 SoC 漏洞定位。",
     sota: "前沿模型在硬件语义伪装下极易失守安全护栏；纯线性代码阅读极易漏检并发硬件漏洞。",
-    limit: "属于硬件安全与信任专项，与我们的物理 PPA 评测正交互补。"
+    limit: "属于硬件安全与信任专项，与我们的物理 PPA 评测正交互补。",
+    links: [
+      ["HarmChip arXiv", "https://arxiv.org/abs/2604.17093"],
+      ["VerilogLAVD arXiv", "https://arxiv.org/abs/2508.13092"]
+    ],
+    related: ["hardsecbench", "veridebug"]
   },
 
   // ⑤ Synthesis & RTL-PPA
   {
+    id: "rtl-opt",
+    short: "RTL-OPT",
     name: "RTL-OPT & Dr. RTL",
     org: "香港科技大学 HKUST · arXiv:2601.01765 (Jan 2026)",
     cat: "synth",
@@ -1714,33 +2180,51 @@ const surveyBenches = [
     tags: [["36 对劣化/专家 RTL", "blue"], ["Synopsys DC + CEC", "red"]],
     what: "手工构造 36 道“低效 RTL → 专家级优化 RTL”配对题（组合/流水线/FSM/存储），用工业级 Synopsys DC + 形式化等价检查评估综合后 PPA。",
     sota: "通用大模型裸跑极难匹配人类专家 PPA，常引发时序恶化；需配合 Dr. RTL 类闭环技能自进化 Agent。",
-    limit: "① 只做到逻辑综合，未跑 P&R 物理布线与 DRC；② 强绑定闭源 Synopsys DC，社区难以复现。"
+    limit: "① 只做到逻辑综合，未跑 P&R 物理布线与 DRC；② 强绑定闭源 Synopsys DC，社区难以复现。",
+    links: [["arXiv 2601.01765", "https://arxiv.org/abs/2601.01765"]],
+    related: ["orfs-agent", "silica-bench", "turtle"],
+    sections: [["data", "synth-b", "看 Track B 劣化合成"], ["tools", null, "看新思局限分析"]]
   },
 
   // ⑥ Backend P&R, DSE & Artifact Analysis
   {
+    id: "orfs-agent",
+    short: "ORFS-Agent",
     name: "ORFS-Agent（Track A 最直接前身！）",
-    org: "Ghose et al. · arXiv:2506.08332 (2025–2026)",
+    org: "UCSD ABKGroup · arXiv:2506.08332 (2025–2026)",
     cat: "backend",
     stars: "★★★★★",
     topPick: true,
     tags: [["OpenROAD 调参", "green"], ["对比贝叶斯优化 BO", "blue"], ["仅 6 题方法论文", "amber"]],
     what: "用 LLM Agent 迭代优化 OpenROAD-flow-scripts 参数，测 ASAP7 & SKY130HD 上 6 个设计（AES/IBEX/JPEG 等），直接对比官方 OR-AutoTuner。",
     sota: "思考模型（Sonnet 4.6 / Kimi K2.5）少用 40% 迭代打赢 BO（线长 +1.0%, 有效时钟 +1.3%, 联合 +2.7%）；开源 Kimi K2.5 距闭源旗舰仅差 0.24%。",
-    limit: "仅 6 题方法验证而非标准化防作弊 Bench：缺隔离重跑 Judge、缺总功耗+核心面积完整三维权重画像、无宏摆放与多模态版图诊断。"
+    limit: "仅 6 题方法验证而非标准化防作弊 Bench：缺隔离重跑 Judge、缺总功耗+核心面积完整三维权重画像、无宏摆放与多模态版图诊断。",
+    links: [
+      ["arXiv 2506.08332", "https://arxiv.org/abs/2506.08332"],
+      ["GitHub", "https://github.com/ABKGroup/ORFS-Agent"]
+    ],
+    related: ["chipbench-place", "or-autotuner", "silica-bench", "buildachip"],
+    sections: [["eval", null, "看我们的 6 重防作弊"], ["data", "synth-a", "看三维商业画像合成"]]
   },
   {
+    id: "chipbench-place",
+    short: "ChiPBench",
     name: "ChiPBench",
-    org: "北大 / 华为等 · NeurIPS 2024",
+    org: "中科大 MIRALab-USTC / 华为等 · NeurIPS 2024",
     cat: "backend",
     stars: "★★★★★",
     topPick: true,
     tags: [["NeurIPS'24 标杆", "blue"], ["OpenROAD 全流程", "green"], ["非 LLM 专用算法", "amber"]],
     what: "20 个真实电路（CPU/GPU/NPU），用 OpenROAD 从头跑到布线签核，评测 AI 宏单元布局算法（AlphaChip/MaskPlace/AutoDMP/ChiPFormer）的真实最终 PPA。",
     sota: "震撼发现：多数在 HPWL 代理指标上刷 SOTA 的 RL 宏摆放算法，跑完真实 OpenROAD 全流程后 PPA 反而不如传统解析法！",
-    limit: "评测对象是专用 RL/视觉布局算法而非 LLM/Coding Agent，不含综合/布图/时序全流程联合调优。"
+    limit: "评测对象是专用 RL/视觉布局算法而非 LLM/Coding Agent，不含综合/布图/时序全流程联合调优。",
+    links: [["GitHub", "https://github.com/MIRALab-USTC/ChiPBench"]],
+    related: ["orfs-agent", "or-autotuner", "circuitnet", "chipbench-rtl"],
+    sections: [["roadmap", null, "对标 Stage 2 (Track A+)"]]
   },
   {
+    id: "or-autotuner",
+    short: "OR-AutoTuner / AutoDMP",
     name: "OR-AutoTuner & AutoDMP & AlphaChip",
     org: "UCSD / NVIDIA (ISPD'23) / Google (Nature'21)",
     cat: "backend",
@@ -1749,20 +2233,33 @@ const surveyBenches = [
     tags: [["非 LLM 传统基线", "blue"], ["Ray BO / DREAMPlace", "green"]],
     what: "OR-AutoTuner 是 OpenROAD 官方基于 Ray/贝叶斯优化的自动调参框架；AutoDMP 基于 GPU DREAMPlace 做宏+标准单元协同 DSE。",
     sota: "工业与学术界最硬核的非 LLM 传统黑盒优化参照系（我们首发榜单必选的对照 Baseline！）。",
-    limit: "属于黑盒数值优化器，无法读懂电路语义、报错日志或跨层修改 RTL 架构。"
+    limit: "属于黑盒数值优化器，无法读懂电路语义、报错日志或跨层修改 RTL 架构。",
+    links: [
+      ["ORFS GitHub", "https://github.com/The-OpenROAD-Project/OpenROAD-flow-scripts"],
+      ["AutoDMP GitHub", "https://github.com/NVlabs/AutoDMP"]
+    ],
+    related: ["orfs-agent", "chipbench-place"],
+    sections: [["discuss", null, "见讨论议题 4"]]
   },
   {
+    id: "edatracer",
+    short: "EDATracer",
     name: "EDATracer",
-    org: "Tieu et al. · arXiv:2608.xxxxx (Aug 2026)",
+    org: "Tieu et al. · arXiv (Aug 2026)",
     cat: "backend",
     stars: "★★★★☆",
     topPick: false,
     tags: [["90 题 EDA 日志诊断", "blue"], ["知识图谱检索", "green"]],
     what: "专门针对超大规模 EDA 异构日志、时序报告与网表分析的 90 题知识图谱诊断 Benchmark。",
     sota: "知识图谱 + 语义向量索引大幅提升长日志定位与归因效率，证明日志摘要基础设施至关重要。",
-    limit: "只测“看懂报告答题”，不执行物理修改与重跑 PPA 闭环。"
+    limit: "只测“看懂报告答题”，不执行物理修改与重跑 PPA 闭环。",
+    links: [],
+    related: ["fluxbench", "orfs-agent", "edacorpus"],
+    sections: [["agent", null, "看 chip-agent 日志封装"]]
   },
   {
+    id: "edacorpus",
+    short: "EDA-Corpus / ChatEDA",
     name: "EDA-Corpus / ORD-QA & ChatEDA & MCP4EDA & AuDoPEDA",
     org: "港中文 / 学术界 (2023–2026)",
     cat: "backend",
@@ -1771,11 +2268,15 @@ const surveyBenches = [
     tags: [["OpenROAD 脚本/MCP", "green"], ["源码级 QoR 优化", "blue"]],
     what: "EDA-Corpus/ORD-QA 收录 1,500 条文档 QA 与脚本对；ChatEDA 测流程规划执行；MCP4EDA 用 MCP 接 OpenROAD；AuDoPEDA 让 Coding Agent 改 OpenROAD 源码提 QoR。",
     sota: "微调控制器或 MCP 闭环能跑通流程并带来 QoR 改进。",
-    limit: "偏单点脚本语法、QA 或框架演示，缺少统一防作弊题库与多模型标准化 PPA 排行榜。"
+    limit: "偏单点脚本语法、QA 或框架演示，缺少统一防作弊题库与多模型标准化 PPA 排行榜。",
+    links: [],
+    related: ["orfs-agent", "fluxbench", "edatracer"]
   },
 
   // ⑦ End-to-End RTL-to-GDS
   {
+    id: "buildachip",
+    short: "Build-A-Chip",
     name: "Build-A-Chip-Bench",
     org: "ChipAgents & NVIDIA (Oct 2026)",
     cat: "e2e",
@@ -1784,9 +2285,14 @@ const surveyBenches = [
     tags: [["英伟达最新标杆", "red"], ["OpenROAD + Nangate45", "green"], ["12 步端到端", "blue"]],
     what: "覆盖 Spec → 架构 → RTL → 验证 → 综合 → P&R → 签核 GDS 全流程，采用严苛硬门禁（隐藏 VIP + 0 DRC + 0 Hold）+ 相对 PPA 打分。",
     sota: "最强模型 Claude Fable 5.1 仅 16.6%，GPT-6 Astra 仅 8.7%（约 40%–65% 过功能，但一进物理实现跌至 10%–16%）。",
-    limit: "半封闭滚动榜未全量开源即插即用沙箱；12 步全捆产生严重“零分断层”，难以分环节归因。"
+    limit: "半封闭滚动榜未全量开源即插即用沙箱；12 步全捆产生严重“零分断层”，难以分环节归因。",
+    links: [["官方发布 Blog", "https://chipagents.ai/blog/introducing-build-a-chip-bench-from-workload-specification-to-gds"]],
+    related: ["cvdp", "silica-bench", "fluxbench", "orfs-agent"],
+    sections: [["tools", null, "OpenROAD 底座佐证"], ["roadmap", null, "对标 Stage 4"]]
   },
   {
+    id: "silica-bench",
+    short: "SILICA-Bench",
     name: "SILICA-Bench",
     org: "学术界 · ICLR 2027 sub #56808 (2026)",
     cat: "e2e",
@@ -1795,9 +2301,14 @@ const surveyBenches = [
     tags: [["36 题跨 8 领域", "blue"], ["Protected Replay", "green"], ["商业闭源流", "red"]],
     what: "评估长程 LLM Agent 在 RTL-to-GDS 全流程中的经验证物理 PPA 改进，首创受保护的布线后隔离重跑验证协议。",
     sota: "合法运行率 ≥ 93%，但没有任何一个 Joint 系统能在超过 1/3 的设计上稳定实现 >5% 的真实 PPA 提升，大量尝试实为性能倒退！",
-    limit: "依赖闭源商业 RTL-to-GDS 流程，社区难以一键复现与高并发 RL；缺乏多工艺与多模态版图诊断。"
+    limit: "依赖闭源商业 RTL-to-GDS 流程，社区难以一键复现与高并发 RL；缺乏多工艺与多模态版图诊断。",
+    links: [],
+    related: ["buildachip", "fluxbench", "orfs-agent", "rtl-opt"],
+    sections: [["eval", null, "借鉴其隔离重跑机制"]]
   },
   {
+    id: "fluxbench",
+    short: "FluxBench",
     name: "FluxBench / FluxEDA & Agentic EDA Survey",
     org: "Chen et al. (arXiv:2607.17528) · Zang et al. (arXiv:2512.23189)",
     cat: "e2e",
@@ -1806,11 +2317,19 @@ const surveyBenches = [
     tags: [["Token ROI 141× 差距", "blue"], ["L0–L4 权威综述", "green"], ["商业 55nm", "red"]],
     what: "FluxBench 在 55nm 商业流用 PicoRV32 测工具交互式 RTL-to-GDS 与 Token ROI；Dawn of Agentic EDA 综述系统定义 L0–L4 自主等级与认知栈。",
     sota: "状态化 FluxEDA 得分 96–98，比通用 Claude Code + EDA Skills 高 8.39×（CC 31.7% 死于 Tcl 报错，ECO 仅 2/8–3/8）。",
-    limit: "FluxBench 评测电路过于单一（仅 PicoRV32 一款核）且绑定闭源商业工具，无法开源复现。"
+    limit: "FluxBench 评测电路过于单一（仅 PicoRV32 一款核）且绑定闭源商业工具，无法开源复现。",
+    links: [
+      ["FluxBench arXiv", "https://arxiv.org/abs/2607.17528"],
+      ["Agentic EDA Survey", "https://arxiv.org/abs/2512.23189"]
+    ],
+    related: ["silica-bench", "buildachip", "edatracer"],
+    sections: [["agent", null, "为什么必须封装 chip-agent"]]
   },
 
   // ⑧ Analog & Physical Prediction
   {
+    id: "circuitnet",
+    short: "CircuitNet / AnalogCoder",
     name: "CircuitNet 3.0 & AnalogCoder-Pro & ChipNeMo",
     org: "北大 (2022–26) · 学术界 (2024–26) · NVIDIA (2023–24)",
     cat: "analog",
@@ -1819,10 +2338,17 @@ const surveyBenches = [
     tags: [["多模态物理预测", "green"], ["模拟电路 SPICE", "blue"], ["NVIDIA 领域模型", ""]],
     what: "CircuitNet 是物理拥塞/IR Drop/DRC 多模态预测标杆；AnalogCoder-Pro 测模拟电路拓扑与 SPICE+贝叶斯尺寸优化；ChipNeMo 是英伟达内部芯片大模型范式。",
     sota: "CircuitNet 扩散模型 IR Drop Pearson 达 0.95；AnalogCoder-Pro 通关 28–30 类模拟电路。",
-    limit: "CircuitNet 为静态预测数据集而非 Agent 优化；AnalogCoder 属模拟专项；ChipNeMo 评测集未开源。"
+    limit: "CircuitNet 为静态预测数据集而非 Agent 优化；AnalogCoder 属模拟专项；ChipNeMo 评测集未开源。",
+    links: [
+      ["CircuitNet GitHub", "https://github.com/circuitnet"],
+      ["AnalogCoder-Pro arXiv", "https://arxiv.org/abs/2508.02518"]
+    ],
+    related: ["chipbench-place", "orfs-agent"],
+    sections: [["artifacts", null, "看本机真实拥塞热力图"]]
   }
 ];
 
+const benchById = Object.fromEntries(surveyBenches.map(b => [b.id, b]));
 let curSurveyCat = "all";
 
 function renderSurvey() {
@@ -1846,8 +2372,19 @@ function renderSurvey() {
     document.getElementById("benchGrid").innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center;color:var(--text-muted)">没有匹配“${q}”的基准，请清空搜索或切换“全部类别”查看。</div>`;
     return;
   }
-  document.getElementById("benchGrid").innerHTML = list.map(b => `
-    <div class="bench-card ${b.topPick ? "top-pick" : ""}">
+  document.getElementById("benchGrid").innerHTML = list.map(b => {
+    const extHtml = (b.links || []).map(([lbl, url]) =>
+      `<a class="ext-link" href="${url}" target="_blank" rel="noopener noreferrer">${lbl} ↗</a>`
+    ).join("");
+    const relHtml = (b.related || []).filter(rid => benchById[rid]).map(rid =>
+      `<button class="rel-chip" data-jump-bench="${rid}" data-origin="${b.short}">⇄ ${benchById[rid].short}</button>`
+    ).join("");
+    const secHtml = (b.sections || []).map(([sid, tabId, lbl]) =>
+      `<button class="rel-chip sec" data-jump-sec="${sid}" ${tabId ? `data-jump-tab="${tabId}"` : ""} data-origin="${b.short}">§ ${lbl}</button>`
+    ).join("");
+
+    return `
+    <div class="bench-card ${b.topPick ? "top-pick" : ""}" id="bench-${b.id}">
       <div class="bench-top">
         <div>
           <div class="bench-name">${b.name}</div>
@@ -1861,8 +2398,12 @@ function renderSurvey() {
       <div class="bench-meta-row"><strong>做什么：</strong>${b.what}</div>
       <div class="bench-meta-row"><strong>现有模型水平：</strong>${b.sota}</div>
       <div class="bench-meta-row" style="color:var(--text-muted)"><strong>局限/空白：</strong>${b.limit}</div>
-    </div>
-  `).join("");
+      <div class="bench-footer">
+        ${extHtml ? `<div class="link-row"><span>原文/仓库：</span>${extHtml}</div>` : ""}
+        ${(relHtml || secHtml) ? `<div class="link-row"><span>关联跳转：</span>${relHtml}${secHtml}</div>` : ""}
+      </div>
+    </div>`;
+  }).join("");
 }
 
 document.querySelectorAll("#surveyCats .tab-btn").forEach(btn => {
@@ -2022,42 +2563,65 @@ const galData = [
     tag: "最终签核全貌",
     title: "完整芯片物理版图 (final_all.webp)",
     desc: "这就是软件代码最终变成的真实物理硅片蓝图！图中横竖交错的彩色网格是不同金属层的供电网与信号线，密密麻麻的色块是 948 个标准逻辑单元，可直接交付晶圆厂制造。",
-    stats: "Design: nangate45/gcd · Die: 1,278.4 μm² · Core: 1,076.8 μm² · DRC: 0"
+    stats: "Design: nangate45/gcd · Die: 1,278.4 μm² · Core: 1,076.8 μm² · DRC: 0",
+    jumps: [
+      { type: "sec", id: "eval", label: "看 PPA 打分公式 →" },
+      { type: "sec", id: "tools", label: "看 OpenROAD 开源栈 →" }
+    ]
   },
   {
     src: "./assets/final_placement.webp",
     tag: "Stage 3 · Placement",
     title: "标准逻辑单元布局视图 (final_placement.webp)",
     desc: "展示每个逻辑门（与非门、触发器、缓冲器）被摆放在哪一行、哪一列。布局越紧凑面积越小，但摆得太挤会让下一步金属布线堵死。",
-    stats: "StdCell Area: 918.2 μm² · Utilization: 85.3% · Sequential Cells: 35"
+    stats: "StdCell Area: 918.2 μm² · Utilization: 85.3% · Sequential Cells: 35",
+    jumps: [
+      { type: "bench", id: "chipbench-place", label: "对比 ChiPBench 布局评测 →" },
+      { type: "sec", id: "artifacts", tab: "f-knobs", label: "看密度/间距参数 →" }
+    ]
   },
   {
     src: "./assets/final_routing.webp",
     tag: "Stage 5 · Routing",
     title: "多层纳米级金属布线图 (final_routing.webp)",
     desc: "类似多层高架桥立交系统：不同颜色代表不同高度的金属层（M1–M7），把 746 条信号网络全部连通，经过 3 轮细布线迭代将 109 个初始间距冲突清零。",
-    stats: "Total Wirelength: 4,907 μm · Nets: 746 · DRC: 0 · Antenna: 0"
+    stats: "Total Wirelength: 4,907 μm · Nets: 746 · DRC: 0 · Antenna: 0",
+    jumps: [
+      { type: "bench", id: "orfs-agent", label: "ORFS-Agent 线长优化 →" },
+      { type: "sec", id: "eval", label: "0 DRC 硬门禁规则 →" }
+    ]
   },
   {
     src: "./assets/final_worst_path.webp",
     tag: "Stage 6 · STA 时序诊断",
     title: "最差关键时序路径可视化 (final_worst_path.webp)",
     desc: "决定芯片最高主频的“木桶最短板”！高亮连线直观标出了信号走得最慢的那一条路径——AI Agent 读取它之后就能精准决定该拉近哪几个逻辑门或换大驱动单元。",
-    stats: "Effective Fmax: 2,382.57 MHz (2.38 GHz) · Hold WNS: +0.091 ns"
+    stats: "Effective Fmax: 2,382.57 MHz (2.38 GHz) · Hold WNS: +0.091 ns",
+    jumps: [
+      { type: "sec", id: "roadmap", label: "看多模态视觉诊断创新点 →" },
+      { type: "sec", id: "agent", label: "看 Agent 如何读时序调参 →" }
+    ]
   },
   {
     src: "./assets/final_clocks.webp",
     tag: "Stage 4 · CTS 时钟树",
     title: "全局时钟树网络分布 (final_clocks.webp)",
     desc: "芯片里所有触发器必须像乐队一样听同一个节拍器工作。图中的树状连线保证时钟信号到达每个角落的时间差（Clock Skew）控制在 1.5 皮秒以内。",
-    stats: "Clock Buffers: 5 · Clock Inverters: 2 · Setup Skew: 0.0015 ns"
+    stats: "Clock Buffers: 5 · Clock Inverters: 2 · Setup Skew: 0.0015 ns",
+    jumps: [
+      { type: "sec", id: "artifacts", tab: "f-knobs", label: "看 CTS_CLUSTER_SIZE 参数 →" }
+    ]
   },
   {
     src: "./assets/final_congestion.webp",
     tag: "多模态诊断潜力",
     title: "布线拥塞热力图 (final_congestion.webp)",
     desc: "颜色越暖代表金属走线通道越拥堵、越容易爆 DRC 短路。未来我们可以直接把这张图喂给多模态大模型，测试 AI 能不能“看图调芯片”！",
-    stats: "Power Total: 3.941 mW (Internal 2.19 + Switching 1.72 + Leakage 0.024)"
+    stats: "Power Total: 3.941 mW (Internal 2.19 + Switching 1.72 + Leakage 0.024)",
+    jumps: [
+      { type: "sec", id: "roadmap", label: "看多模态 Agent 子赛道 →" },
+      { type: "bench", id: "circuitnet", label: "对比 CircuitNet 3.0 拥塞预测 →" }
+    ]
   }
 ];
 
@@ -2069,6 +2633,10 @@ function renderGal(idx) {
   document.getElementById("galTitle").textContent = g.title;
   document.getElementById("galDesc").textContent = g.desc;
   document.getElementById("galStats").textContent = g.stats;
+  document.getElementById("galLinks").innerHTML = (g.jumps || []).map(j => {
+    if (j.type === "bench") return `<button class="rel-chip" data-jump-bench="${j.id}">${j.label}</button>`;
+    return `<button class="rel-chip sec" data-jump-sec="${j.id}" ${j.tab ? `data-jump-tab="${j.tab}"` : ""}>${j.label}</button>`;
+  }).join("");
 }
 document.querySelectorAll("#galThumbs .tab-btn").forEach(btn => {
   btn.addEventListener("click", () => renderGal(Number(btn.dataset.gal)));
@@ -2141,12 +2709,40 @@ updateCalc();
 document.querySelectorAll("#discussList .discuss-item").forEach(item => {
   const cb = item.querySelector("input");
   item.addEventListener("click", e => {
+    if (e.target.closest("a, button")) return;
     if (e.target !== cb) cb.checked = !cb.checked;
     item.classList.toggle("done", cb.checked);
   });
 });
 
-// ===== 7. Scroll Spy =====
+// ===== 7. Global Delegated Cross-Reference Jump Handler =====
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-jump-bench], [data-jump-sec], [data-jump-cat]");
+  if (!el) return;
+  e.preventDefault();
+  const originLabel = el.dataset.origin || undefined;
+  if (el.dataset.jumpBench) {
+    jumpToBench(el.dataset.jumpBench, { originLabel });
+  } else if (el.dataset.jumpCat) {
+    jumpToSurveyCat(el.dataset.jumpCat, originLabel);
+  } else if (el.dataset.jumpSec) {
+    jumpToSection(el.dataset.jumpSec, {
+      originLabel,
+      tab: el.dataset.jumpTab,
+      gal: el.dataset.jumpGal
+    });
+  }
+});
+
+// Support direct deep link via URL hash (e.g. #bench-orfs-agent)
+window.addEventListener("DOMContentLoaded", () => {
+  if (location.hash && location.hash.startsWith("#bench-")) {
+    const id = location.hash.slice("#bench-".length);
+    setTimeout(() => jumpToBench(id, { skipHistory: true }), 150);
+  }
+});
+
+// ===== 8. Scroll Spy =====
 const sections = document.querySelectorAll("main section");
 const sideLinks = document.querySelectorAll("#sideNav a");
 const mobileLinks = document.querySelectorAll("#mobileNav a");
@@ -2155,6 +2751,7 @@ const observer = new IntersectionObserver(entries => {
   entries.forEach(entry => {
     if (entry.isIntersecting) {
       const id = entry.target.id;
+      activeSectionId = id;
       sideLinks.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + id));
       mobileLinks.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + id));
     }
