@@ -1,0 +1,1583 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ChipRSI-Bench · 面向 AI Agent 的芯片设计评测基准方案</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg-subtle: #f8fafc;
+    --bg-muted: #f1f5f9;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+    --accent: #2563eb;
+    --accent-soft: #eff6ff;
+    --accent-border: #bfdbfe;
+    --green: #059669;
+    --green-soft: #ecfdf5;
+    --amber: #d97706;
+    --amber-soft: #fffbeb;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+    --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; font-size: 16px; }
+  body {
+    font-family: var(--font-sans);
+    color: var(--text);
+    background: var(--bg);
+    line-height: 1.72;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Layout */
+  .layout {
+    display: grid;
+    grid-template-columns: 248px minmax(0, 1fr);
+    min-height: 100vh;
+    max-width: 1320px;
+    margin: 0 auto;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    padding: 28px 20px;
+    border-right: 1px solid var(--border);
+    background: var(--bg);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .brand {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .brand-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 3px 8px;
+    border-radius: 999px;
+  }
+  .brand h1 {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .brand p {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  .nav { display: flex; flex-direction: column; gap: 4px; }
+  .nav a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    color: var(--text-secondary);
+    font-size: 13.5px;
+    font-weight: 500;
+    transition: all 0.15s ease;
+  }
+  .nav a:hover { background: var(--bg-subtle); color: var(--text); }
+  .nav a.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .nav-num {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    width: 18px;
+  }
+  .nav a.active .nav-num { color: var(--accent); }
+
+  .sidebar-footer {
+    margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  /* Mobile Nav */
+  .mobile-bar {
+    display: none;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    overflow-x: auto;
+    white-space: nowrap;
+    gap: 8px;
+  }
+  .mobile-bar a {
+    display: inline-block;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+  }
+  .mobile-bar a.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  /* Main Content */
+  .main {
+    padding: 48px 56px 96px;
+    max-width: 980px;
+  }
+
+  section {
+    padding: 40px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  section:first-child { padding-top: 0; }
+  section:last-child { border-bottom: none; }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 8px;
+  }
+
+  h2 {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 12px;
+    line-height: 1.3;
+  }
+  h3 {
+    font-size: 17px;
+    font-weight: 650;
+    margin: 24px 0 10px;
+    color: var(--text);
+  }
+  p.lead {
+    font-size: 15.5px;
+    color: var(--text-secondary);
+    margin-bottom: 24px;
+    max-width: 78ch;
+  }
+  p { margin-bottom: 12px; color: var(--text-secondary); font-size: 14.5px; }
+  strong { color: var(--text); font-weight: 600; }
+
+  /* Hero */
+  .hero-title {
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.22;
+    margin-bottom: 14px;
+  }
+  .hero-sub {
+    font-size: 16px;
+    color: var(--text-secondary);
+    margin-bottom: 28px;
+    max-width: 72ch;
+  }
+  .hero-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 28px;
+  }
+  .pill {
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg-subtle);
+    color: var(--text-secondary);
+  }
+  .pill.accent { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
+  .pill.green { background: var(--green-soft); border-color: #a7f3d0; color: var(--green); }
+
+  /* Grid & Cards */
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 18px 0; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 18px 0; }
+
+  .card {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow-sm);
+  }
+  .card.white { background: var(--bg); }
+  .card-title { font-size: 15px; font-weight: 650; margin-bottom: 6px; color: var(--text); }
+  .card p { font-size: 13.5px; margin-bottom: 0; }
+
+  .callout {
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius-sm);
+    padding: 14px 18px;
+    margin: 18px 0;
+    font-size: 14px;
+    color: var(--text);
+  }
+  .callout.amber {
+    background: var(--amber-soft);
+    border-color: #fde68a;
+    border-left-color: var(--amber);
+  }
+  .callout.green {
+    background: var(--green-soft);
+    border-color: #a7f3d0;
+    border-left-color: var(--green);
+  }
+
+  /* Interactive Pipeline */
+  .pipeline-steps {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+    margin: 16px 0 14px;
+  }
+  .pipe-btn {
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+    padding: 12px 8px;
+    text-align: center;
+    transition: all 0.15s ease;
+    font-family: inherit;
+  }
+  .pipe-btn:hover { border-color: var(--accent); background: var(--bg-subtle); }
+  .pipe-btn.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
+  }
+  .pipe-btn .step-idx {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    display: block;
+    margin-bottom: 3px;
+  }
+  .pipe-btn .step-name {
+    font-size: 13px;
+    font-weight: 650;
+    color: var(--text);
+    display: block;
+  }
+  .pipe-btn .step-tag {
+    display: inline-block;
+    margin-top: 5px;
+    font-size: 10.5px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--bg-muted);
+    color: var(--text-muted);
+  }
+  .pipe-btn.highlight .step-tag { background: var(--green-soft); color: var(--green); font-weight: 600; }
+
+  .pipe-detail {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 20px;
+  }
+  .pipe-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 13.5px;
+    border-left: 1px solid var(--border);
+    padding-left: 20px;
+  }
+  .meta-row span.label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  /* Tables */
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin: 16px 0;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    text-align: left;
+  }
+  th {
+    background: var(--bg-subtle);
+    color: var(--text);
+    font-weight: 600;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  td {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-secondary);
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+  code {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    background: var(--bg-muted);
+    color: #1e293b;
+    padding: 2px 5px;
+    border-radius: 4px;
+  }
+  pre {
+    background: #0f172a;
+    color: #e2e8f0;
+    border-radius: var(--radius-sm);
+    padding: 16px 18px;
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    line-height: 1.6;
+    margin: 12px 0;
+  }
+  pre code { background: transparent; color: inherit; padding: 0; font-size: inherit; }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 16px 0 12px;
+  }
+  .tab-btn {
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 7px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text-secondary);
+    transition: all 0.15s ease;
+  }
+  .tab-btn:hover { background: var(--bg-subtle); color: var(--text); }
+  .tab-btn.active {
+    background: var(--text);
+    color: #fff;
+    border-color: var(--text);
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* RSI Simulator */
+  .rsi-box {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--bg);
+    margin: 16px 0;
+  }
+  .rsi-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 18px;
+    background: var(--bg-subtle);
+    border-bottom: 1px solid var(--border);
+  }
+  .rsi-controls { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .btn-sm {
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--text);
+    transition: all 0.12s;
+  }
+  .btn-sm:hover { background: var(--bg-muted); }
+  .btn-sm.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-sm.primary:hover { background: #1d4ed8; }
+  .rsi-body {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 0;
+  }
+  .rsi-left { padding: 18px 20px; border-right: 1px solid var(--border); }
+  .rsi-right { padding: 18px 20px; background: var(--bg-subtle); display: flex; flex-direction: column; justify-content: space-between; }
+  .metric-mini-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .metric-mini {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+  }
+  .metric-mini .k { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+  .metric-mini .v { font-family: var(--font-mono); font-size: 16px; font-weight: 700; margin-top: 2px; }
+  .v.good { color: var(--green); }
+  .v.bad { color: var(--red); }
+
+  /* Visual Gallery */
+  .gallery-box {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin: 16px 0;
+    background: var(--bg);
+  }
+  .gallery-stage {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 0;
+    align-items: center;
+  }
+  .gallery-img-wrap {
+    background: #0b1120;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 310px;
+  }
+  .gallery-img-wrap img {
+    max-width: 100%;
+    max-height: 320px;
+    border-radius: 6px;
+    object-fit: contain;
+  }
+  .gallery-caption {
+    padding: 22px 24px;
+  }
+  .gallery-thumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+    background: var(--bg-subtle);
+  }
+
+  /* PPA Calculator */
+  .calc-box {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    background: var(--bg-subtle);
+    display: grid;
+    grid-template-columns: 1.25fr 0.9fr;
+    gap: 24px;
+    margin: 16px 0;
+  }
+  .slider-row { margin-bottom: 14px; }
+  .slider-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13.5px;
+    margin-bottom: 5px;
+  }
+  input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+  .gate-toggles { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 13px; }
+  .gate-toggles label { display: flex; align-items: center; gap: 6px; cursor: pointer; color: var(--text); }
+  .score-panel {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+  .score-big {
+    font-family: var(--font-mono);
+    font-size: 46px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    margin: 8px 0;
+  }
+  .score-badge {
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .score-badge.pass { background: var(--green-soft); color: var(--green); }
+  .score-badge.fail { background: var(--red-soft); color: var(--red); }
+
+  /* Roadmap */
+  .roadmap {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin: 18px 0;
+  }
+  .rm-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .rm-card.now {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .rm-stage {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .rm-card h4 { font-size: 15px; line-height: 1.35; }
+  .rm-list { list-style: none; font-size: 12.8px; color: var(--text-secondary); display: flex; flex-direction: column; gap: 5px; }
+  .rm-list li::before { content: "• "; color: var(--accent); font-weight: bold; }
+
+  /* Checklist */
+  .discuss-list { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+  .discuss-item {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    background: var(--bg);
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .discuss-item:hover { border-color: var(--accent-border); background: var(--bg-subtle); }
+  .discuss-item.done { background: var(--green-soft); border-color: #a7f3d0; }
+  .discuss-item input { margin-top: 4px; accent-color: var(--green); transform: scale(1.15); cursor: pointer; }
+  .discuss-item h4 { font-size: 14.5px; margin-bottom: 3px; }
+  .discuss-item p { font-size: 13px; margin: 0; }
+
+  /* Responsive */
+  @media (max-width: 980px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .mobile-bar { display: flex; }
+    .main { padding: 28px 20px 72px; }
+    .pipeline-steps { grid-template-columns: repeat(3, 1fr); }
+    .pipe-detail, .rsi-body, .gallery-stage, .calc-box, .grid-3, .grid-2, .roadmap {
+      grid-template-columns: 1fr;
+    }
+    .pipe-meta { border-left: none; border-top: 1px solid var(--border); padding-left: 0; padding-top: 14px; }
+    .rsi-left { border-right: none; border-bottom: 1px solid var(--border); }
+  }
+</style>
+</head>
+<body>
+
+<div class="mobile-bar" id="mobileNav">
+  <a href="#intro" class="active">01 背景科普</a>
+  <a href="#data">02 数据与合成</a>
+  <a href="#agent">03 Agent执行</a>
+  <a href="#artifacts">04 产物样本</a>
+  <a href="#eval">05 评测防作弊</a>
+  <a href="#tools">06 开源vs商用</a>
+  <a href="#roadmap">07 演进规划</a>
+  <a href="#discuss">08 讨论清单</a>
+</div>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-tag">Benchmark Proposal</span>
+      <h1>ChipRSI-Bench</h1>
+      <p>面向 AI Agent 的芯片设计评测基准 · 团队讨论版</p>
+    </div>
+    <nav class="nav" id="sideNav">
+      <a href="#intro" class="active"><span class="nav-num">01</span>一分钟听懂我们在造什么</a>
+      <a href="#data"><span class="nav-num">02</span>用什么数据 &amp; 怎么合成</a>
+      <a href="#agent"><span class="nav-num">03</span>Codex / CC 怎么执行</a>
+      <a href="#artifacts"><span class="nav-num">04</span>产物长什么样（真实实测）</a>
+      <a href="#eval"><span class="nav-num">05</span>评测体系 &amp; 防作弊机制</a>
+      <a href="#tools"><span class="nav-num">06</span>行业软件 &amp; 开源 vs 商用</a>
+      <a href="#roadmap"><span class="nav-num">07</span>从初步到端到端的规划</a>
+      <a href="#discuss"><span class="nav-num">08</span>需要一起拍板的 5 个问题</a>
+    </nav>
+    <div class="sidebar-footer">
+      <strong>核心切入点</strong>：Track A 后端布局布线优化（对标 DSO.ai）<br/>
+      <strong>验证底座</strong>：OpenROAD + Yosys + Docker（零昂贵硬件）
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <!-- SECTION 1: INTRO -->
+    <section id="intro">
+      <div class="eyebrow">01 · Overview &amp; Chip 101</div>
+      <h1 class="hero-title">用真实芯片物理指标（PPA），评测 AI Agent 能把芯片设计做到什么程度</h1>
+      <p class="hero-sub">
+        写软件只要“跑通单元测试”就算赢，但造芯片里<strong>功能正确只是 0 分门槛</strong>——决定芯片成败的是<strong>性能（跑多快）、功耗（多费电）、面积（多省钱）</strong>，合称 <strong>PPA</strong>。
+        我们要建一个<strong>零昂贵硬件、完全开源自动化、杜绝作弊</strong>的评测基准，先从最缺好题、最适合多轮自主迭代（RSI）的<strong>后端布局布线（Track A）</strong>切入，逐步走向全自主端到端造芯。
+      </p>
+
+      <div class="hero-pills">
+        <span class="pill accent">首发赛道：Track A（锁 RTL 卷后端 PPA）</span>
+        <span class="pill green">已在本机容器跑通真实 GDSII</span>
+        <span class="pill">无商业 License 门槛</span>
+        <span class="pill">兼容 Codex / Claude Code / RL</span>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-title">为什么不造“写 Verilog 题”？</div>
+          <p>前端单模块代码题（VerilogEval / RTLLM）前沿模型已超 95% 饱和；而只评代码功能、不管物理面积与时序，离真实芯片工程还差十万八千里。</p>
+        </div>
+        <div class="card">
+          <div class="card-title">为什么先切后端 Track A？</div>
+          <p>锁定高质量开源 RTL 不变，专门考 AI 调综合、布图、布局布线与时序收敛。<strong>零功能歧义、100% 确定性物理打分</strong>，且直接对标新思科技王牌 AI 产品 DSO.ai。</p>
+        </div>
+        <div class="card">
+          <div class="card-title">天然契合多轮自我迭代（RSI）</div>
+          <p>AI 改参数 → 调 EDA 仿真 → 读时序瓶颈与拥塞报告 → 下一轮优化。每轮都有客观物理反馈，能清晰区分“瞎蒙”和“真懂工程权衡”。</p>
+        </div>
+      </div>
+
+      <h3>点击下方 6 个步骤，1 分钟看懂芯片设计全流程（软件工程类比版）</h3>
+      <div class="pipeline-steps" id="pipeSteps">
+        <button class="pipe-btn" data-step="0"><span class="step-idx">Step 1</span><span class="step-name">规格定义</span><span class="step-tag">Track C</span></button>
+        <button class="pipe-btn" data-step="1"><span class="step-idx">Step 2</span><span class="step-name">RTL 编码</span><span class="step-tag">Track B/C</span></button>
+        <button class="pipe-btn" data-step="2"><span class="step-idx">Step 3</span><span class="step-name">功能验证</span><span class="step-tag">Track B/C</span></button>
+        <button class="pipe-btn highlight active" data-step="3"><span class="step-idx">Step 4</span><span class="step-name">逻辑综合</span><span class="step-tag">Track A 起点</span></button>
+        <button class="pipe-btn highlight" data-step="4"><span class="step-idx">Step 5</span><span class="step-name">布局布线</span><span class="step-tag">Track A 核心</span></button>
+        <button class="pipe-btn highlight" data-step="5"><span class="step-idx">Step 6</span><span class="step-name">物理签核</span><span class="step-tag">Judge 验收</span></button>
+      </div>
+      <div class="pipe-detail" id="pipeDetail"></div>
+    </section>
+
+    <!-- SECTION 2: DATA & SYNTHESIS -->
+    <section id="data">
+      <div class="eyebrow">02 · Datasets &amp; Task Synthesis</div>
+      <h2>用哪里的数据集？怎么处理与合成题目？</h2>
+      <p class="lead">
+        全部题目源自经过全球学术界与真实流片验证的<strong>开源硬件 IP 与开源工艺库（PDK）</strong>，不涉及任何企业机密或商业 NDA。我们在本机 <code>openroad/orfs:latest</code> 容器内已核实全部首批模块开箱可用。
+      </p>
+
+      <h3>2.1 开源题库分级来源（按单次 EDA 仿真耗时分层，控制迭代成本）</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>难度分层</th>
+              <th>代表电路模块</th>
+              <th>电路类型</th>
+              <th>规模（逻辑门）</th>
+              <th>单次全流程耗时</th>
+              <th>来源项目</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Tier 1</strong><br/>快速高频</td>
+              <td><code>gcd</code>、<code>aes</code>、<code>uart</code>、<code>mock-alu</code>、<strong><code>cvfpu</code> 浮点除法器</strong></td>
+              <td>算术运算 / 加密 / 通信接口</td>
+              <td>1K – 20K</td>
+              <td><strong>30 秒 – 2 分钟</strong></td>
+              <td>OpenROAD-flow-scripts、PULP CVFPU</td>
+            </tr>
+            <tr>
+              <td><strong>Tier 2</strong><br/>核心主力</td>
+              <td><strong><code>picorv32</code></strong>、<strong><code>ibex</code></strong>（RISC-V 核）、<strong><code>tpu</code></strong>（AI 脉动阵列）、<strong><code>jpeg</code></strong>、<code>ethmac</code></td>
+              <td>经典 CPU 核 / AI 加速器 / 图像编码</td>
+              <td>20K – 100K</td>
+              <td><strong>3 – 12 分钟</strong></td>
+              <td>YosysHQ、lowRISC、OpenROAD 官方集</td>
+            </tr>
+            <tr>
+              <td><strong>Tier 3</strong><br/>极限压测</td>
+              <td><strong><code>cva6 / ariane133</code></strong>（64 位 RISC-V）、<strong><code>black_parrot</code></strong>、<code>tinyRocket</code></td>
+              <td>含 SRAM 宏单元的大规模处理器</td>
+              <td>100K – 500K+</td>
+              <td><strong>20 – 60 分钟</strong></td>
+              <td>OpenHW Group、BlackParrot、ISPD 基准</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p><strong>配套三大开源工艺库（PDK）</strong>：<code>Nangate45</code>（45nm 学术标准，最快、做主力）、<code>Sky130HD</code>（Google 开源真实可流片 130nm）、<code>ASAP7</code>（7nm FinFET 预测先进工艺，自动处理 <code>ps</code>/<code>ns</code> 单位换算）。</p>
+
+      <h3>2.2 原始开源数据怎么加工成标准 Bench 题目？（防“死题”的 6 步流水线）</h3>
+      <div class="grid-3">
+        <div class="card white">
+          <div class="card-title">① 清洗与参数化剥离</div>
+          <p>移除开源配置中写死的静态 <code>FLOORPLAN_DEF</code>，统一暴露参数化利用率与宽高比，让优化空间真正释放。</p>
+        </div>
+        <div class="card white">
+          <div class="card-title">② 锁源码 &amp; 锁约束指纹</div>
+          <p>把原始 RTL 与基准 SDC 封存进只读 <code>locked/</code> 并写入全量 SHA-256，只允许受控调整目标时钟周期。</p>
+        </div>
+        <div class="card white">
+          <div class="card-title">③ 优化空间探底质检</div>
+          <p>对每道候选题目自动跑 20–30 组随机采样，<strong>淘汰综合 PPA 提升空间 &lt; 10% 的“死题”</strong>，保证榜单高区分度！</p>
+        </div>
+      </div>
+
+      <h3>2.3 怎么批量“合成/扩展”更多高质量题目？（点击切换 3 个阶段做法）</h3>
+      <div class="tabs" data-tabgroup="synth">
+        <button class="tab-btn active" data-tab="synth-a">Track A：情境约束组合合成（当前）</button>
+        <button class="tab-btn" data-tab="synth-b">Track B：逆向劣化 RTL 合成（中期）</button>
+        <button class="tab-btn" data-tab="synth-c">Track C：Spec + 隐藏单测合成（远期）</button>
+      </div>
+      <div class="tab-panel active" id="synth-a">
+        <div class="card">
+          <div class="card-title">10 个开源 IP × 3 种工艺 × 4 种真实商业目标画像 → 自动扩展 40–60 道异构题</div>
+          <p style="margin-bottom:10px">同一个 RISC-V 核，在不同商业场景下的物理瓶颈和最优参数完全不同。通过对同一 IP 组合不同目标权重，直接考模型是否真懂物理权衡，而不是背死模板：</p>
+          <ul style="padding-left:18px;font-size:13.5px;color:var(--text-secondary);line-height:1.8">
+            <li><strong>高性能超频画像</strong>（权重 性能 0.7 / 功耗 0.15 / 面积 0.15）：逼模型放宽利用率、切 Delay 综合、精细调时钟树与缓冲器。</li>
+            <li><strong>极致成本面积画像</strong>（权重 性能 0.2 / 功耗 0.2 / 面积 0.6）：逼模型顶着高密度布线拥塞把面积压到极致，同时清零 DRC。</li>
+            <li><strong>IoT 超低功耗画像</strong>（权重 性能 0.2 / 功耗 0.6 / 面积 0.2）：考察 Power Recovery 降尺寸与减少翻转电容。</li>
+            <li><strong>均衡帕累托画像</strong>（权重 0.4 / 0.3 / 0.3）：综合考验三目标协同优化。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="tab-panel" id="synth-b">
+        <div class="card">
+          <div class="card-title">从专家开源 IP 出发做“等价逆向劣化” + Yosys EQY 数学质检</div>
+          <p style="margin-bottom:8px">要考大模型“把烂代码改成高 PPA 硬件架构”，最大难题是没有现成配对数据。我们的合成方案是<strong>反向构造</strong>：</p>
+          <p>以成熟高质量开源模块（如优化好的浮点除法器、AES、MAC）为专家上限（Oracle），通过脚本或受控 LLM 做<strong>功能等价的逆向劣化</strong>（去掉流水线寄存器、拆掉资源共享、移除时钟门控、降级串行加法器），然后<strong>强制过 Yosys EQY 形式化等价证明</strong>——只有数学上 100% 等价且综合后 PPA 劣于原版 ≥ 25% 的样本才入库！</p>
+        </div>
+      </div>
+      <div class="tab-panel" id="synth-c">
+        <div class="card">
+          <div class="card-title">逆向提炼 Spec 规格书 + Python 参考模型 + 变异测试（Mutation Testing）兜底</div>
+          <p>面向端到端从 0 到 1 造模块：基于经典开源 IP 编写清晰无歧义的端口与行为规格书 <code>spec.md</code>，配套独立 Python/C++ Golden Model 与高强度 <code>cocotb</code> 随机/边界隐藏测试向量。所有隐藏单测必须通过<strong>变异测试（人为往参考 RTL 注入 Bug，要求单测抓出率 ≥ 95%）</strong>，防止模型写死输出骗过验证。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: AGENT EXECUTION -->
+    <section id="agent">
+      <div class="eyebrow">03 · Agent Execution Harness</div>
+      <h2>Codex 还是 Claude Code（CC）怎么去执行？</h2>
+      <p class="lead">
+        评测框架与具体 Agent 完全解耦——无论是 <strong>OpenAI Codex CLI</strong>、<strong>Claude Code (CC)</strong>、<strong>Gemini CLI</strong> 还是自研 RL Agent，全部跑在<strong>完全相同的断网隔离 Docker 沙箱</strong>里，通过统一的极简工具 <code>chip-agent</code> 与 EDA 引擎交互。
+      </p>
+
+      <div class="grid-2">
+        <div class="card white">
+          <div class="card-title">OpenAI Codex CLI 接入方式</div>
+          <pre><code>docker run --rm --network=none \
+  -v $LOCKED:/work/locked:ro \
+  -v $WS:/work/ws openroad/orfs:latest \
+  codex exec --full-auto --sandbox workspace-write \
+  --json -m &lt;model&gt; "$(cat /work/ws/prompt.md)"</code></pre>
+          <p>自动捕获 JSONL 事件流，精确记录思考轨迹、每次工具调用与总 Token 消耗。</p>
+        </div>
+        <div class="card white">
+          <div class="card-title">Anthropic Claude Code (CC) 接入方式</div>
+          <pre><code>docker run --rm --network=none \
+  -v $LOCKED:/work/locked:ro \
+  -v $WS:/work/ws openroad/orfs:latest \
+  claude -p "$(cat /work/ws/prompt.md)" \
+  --dangerously-skip-permissions \
+  --output-format stream-json --max-turns 40</code></pre>
+          <p>通过 <code>stream-json</code> 原生统计每轮耗时、Cache 命中与 API 费用，与 Codex 完全公平横向对比。</p>
+        </div>
+      </div>
+
+      <div class="callout">
+        <strong>为什么不让 Codex/CC 直接裸敲原生 OpenROAD <code>make</code>，而要封装一层 <code>chip-agent</code>？</strong><br/>
+        原生 EDA 跑一次会吐出 20,000+ 行日志，2 轮就把大模型上下文塞爆，而且模型容易卡死在修 Makefile 语法或借机注入作弊命令。封装 5 个干净子命令（<code>status</code> / <code>run</code> / <code>report</code> / <code>history</code> / <code>submit</code>）后，模型每次都能拿到<strong>精简 40 行的关键时序路径、拥塞热点和结构化 PPA JSON</strong>，把全部智力花在真正的芯片物理优化上。
+      </div>
+
+      <h3>交互演示：看 Codex / Claude Code 如何做 5 轮 RSI 递归迭代优化</h3>
+      <div class="rsi-box">
+        <div class="rsi-header">
+          <div>
+            <strong id="rsiTitle">Iter 0 · 初始 Baseline 摸底</strong>
+            <span style="font-size:12.5px;color:var(--text-muted);margin-left:8px">案例：nangate45 / ibex (RISC-V 核)</span>
+          </div>
+          <div class="rsi-controls">
+            <button class="btn-sm" id="rsiPrev">上一轮</button>
+            <button class="btn-sm primary" id="rsiNext">下一轮 →</button>
+            <button class="btn-sm" id="rsiAuto">自动演示</button>
+          </div>
+        </div>
+        <div class="rsi-body">
+          <div class="rsi-left">
+            <div style="font-size:12px;font-weight:700;color:var(--accent);text-transform:uppercase;margin-bottom:6px">Agent 诊断与决策</div>
+            <p id="rsiThought" style="color:var(--text);font-size:14px;margin-bottom:10px"></p>
+            <div style="font-size:12px;font-weight:700;color:var(--text-muted);text-transform:uppercase;margin-bottom:4px">修改的 knobs.json 与执行命令</div>
+            <pre id="rsiCode" style="margin:0;font-size:12px"></pre>
+          </div>
+          <div class="rsi-right">
+            <div>
+              <div class="metric-mini-grid">
+                <div class="metric-mini"><div class="k">有效主频 Fmax</div><div class="v" id="mFreq">480 MHz</div></div>
+                <div class="metric-mini"><div class="k">总功耗 Power</div><div class="v" id="mPower">12.4 mW</div></div>
+                <div class="metric-mini"><div class="k">核心面积 Area</div><div class="v" id="mArea">31,000 μm²</div></div>
+                <div class="metric-mini"><div class="k">DRC 物理违例</div><div class="v" id="mDrc">0</div></div>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px">
+                <span style="font-size:12px;font-weight:600;color:var(--text-muted)">综合 PPA Index 演进（Baseline = 100）</span>
+                <span id="mScore" style="font-family:var(--font-mono);font-size:18px;font-weight:800;color:var(--accent)">100.0</span>
+              </div>
+            </div>
+            <svg id="rsiChart" viewBox="0 0 340 120" style="width:100%;height:120px;background:#fff;border:1px solid var(--border);border-radius:8px"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: ARTIFACTS -->
+    <section id="artifacts">
+      <div class="eyebrow">04 · Concrete Artifacts &amp; Live Run Sample</div>
+      <h2>产物具体长什么样子？（附本机真实跑出的芯片版图）</h2>
+      <p class="lead">
+        为了不纸上谈兵，我们刚才已经在当前服务器的 <code>openroad/orfs:latest</code> 容器内<strong>真实跑通了 <code>nangate45/gcd</code> 的全流程 RTL → GDSII</strong>（耗时约 1 分钟）。下方可以直接切换查看各个环节的真实文件与物理芯片渲染图。
+      </p>
+
+      <h3>4.1 真实芯片物理版图画廊（本机 OpenROAD 刚刚渲染产出）</h3>
+      <div class="gallery-box">
+        <div class="gallery-stage">
+          <div class="gallery-img-wrap">
+            <img id="galImg" src="./assets/final_all.webp" alt="OpenROAD 真实芯片版图" />
+          </div>
+          <div class="gallery-caption">
+            <span class="pill green" id="galTag" style="margin-bottom:10px;display:inline-block">最终签核版图</span>
+            <h3 id="galTitle" style="margin-top:4px">完整芯片物理版图 (final_all.webp)</h3>
+            <p id="galDesc" style="margin-top:8px"></p>
+            <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font-size:12.5px;color:var(--text-muted);font-family:var(--font-mono)" id="galStats"></div>
+          </div>
+        </div>
+        <div class="gallery-thumbs" id="galThumbs">
+          <button class="tab-btn active" data-gal="0">完整版图</button>
+          <button class="tab-btn" data-gal="1">单元布局</button>
+          <button class="tab-btn" data-gal="2">多层金属布线</button>
+          <button class="tab-btn" data-gal="3">最差关键路径</button>
+          <button class="tab-btn" data-gal="4">时钟树网络</button>
+          <button class="tab-btn" data-gal="5">拥塞热力图</button>
+        </div>
+      </div>
+
+      <h3>4.2 文件级产物一览（点击切换查看具体内容）</h3>
+      <div class="tabs" data-tabgroup="files">
+        <button class="tab-btn active" data-tab="f-knobs">Agent 提交：knobs.json</button>
+        <button class="tab-btn" data-tab="f-report">真实 EDA 签核：6_report.json</button>
+        <button class="tab-btn" data-tab="f-judge">Judge 战报：eval_result.json</button>
+        <button class="tab-btn" data-tab="f-tree">完整物理交付物清单</button>
+      </div>
+      <div class="tab-panel active" id="f-knobs">
+<pre><code>// Agent 在沙箱里真正编辑和提交的声明式配置文件（30+ 合法后端物理旋钮，零代码注入风险）
+{
+  "CLOCK_PERIOD_NS": 1.65,                  // 目标时钟周期（允许收紧压榨性能，严禁非法放松）
+  "ABC_AREA": 0,                            // 0=速度优先综合, 1=面积优先综合
+  "SWAP_ARITH_OPERATORS": 1,                // 启用算术运算符结构优化
+  "CORE_UTILIZATION": 62.0,                 // 核心面积利用率（越高越省面积，但布线越挤）
+  "CORE_ASPECT_RATIO": 1.0,                 // 芯片高宽比
+  "PLACE_DENSITY": 0.72,                    // 全局布局目标密度
+  "CELL_PAD_IN_SITES_GLOBAL_PLACEMENT": 2,  // 给逻辑门留缓冲间距以消除布线拥塞/DRC
+  "GPL_TIMING_DRIVEN": 1,                   // 时序驱动布局
+  "GPL_ROUTABILITY_DRIVEN": 1,              // 可布线性驱动布局
+  "ENABLE_DPO": 1,                          // 开启细布局优化（减少总金属线长）
+  "CTS_CLUSTER_SIZE": 25,                   // 时钟树每簇负载数
+  "TNS_END_PERCENT": 100,                   // 100% 违例路径都参与时序修复
+  "RECOVER_POWER": 80,                      // 对 80% 非关键路径降尺寸以省电省面积
+  "DETAILED_ROUTE_END_ITERATION": 40        // 细布线最大清 DRC 迭代轮数
+}</code></pre>
+      </div>
+      <div class="tab-panel" id="f-report">
+<pre><code>// 本机刚刚实测跑出的 OpenROAD 真实输出节选 (nangate45/gcd/6_report.json &amp; metadata.json)
+{
+  "finish__timing__fmax": 2.38257e+09,             // 真实有效最高主频 = 2,382.57 MHz (2.38 GHz)
+  "finish__timing__setup__ws": -0.169715,          // Setup WNS (ns)
+  "finish__timing__hold__ws": 0.091054,            // Hold WNS = +0.091 ns (0 Hold 违例!)
+  "finish__power__total": 0.00394131,              // 总功耗 = 3.941 mW (内部2.19 + 翻转1.72 + 漏电0.024)
+  "finish__design__core__area": 1076.77,           // 核心面积 = 1,076.77 μm²
+  "finish__design__instance__count": 948,          // 逻辑单元总实例数 = 948
+  "finish__design__instance__utilization": 0.8528, // 单元利用率 = 85.3%
+  "detailedroute__route__drc_errors": 0,           // DRC 物理规则违例 = 0 (3轮迭代: 109→26→25→0)
+  "detailedroute__antenna__violating__nets": 0,    // 天线效应违例 = 0
+  "detailedroute__route__wirelength": 4907         // 金属布线总长 = 4,907 μm
+}</code></pre>
+      </div>
+      <div class="tab-panel" id="f-judge">
+<pre><code>// Judge 在独立干净容器重跑后生成的最终评测战报 (eval_result.json)
+{
+  "task_id": "track_a_nangate45_ibex",
+  "agent": "claude-code / claude-sonnet",
+  "passed_hard_gates": true,
+  "hard_gates": {
+    "security_integrity": { "passed": true, "detail": "RTL SHA-256 verified, 14 knobs valid" },
+    "flow_completion":    { "passed": true, "detail": "Protected Post-Route Replay reached 'final'" },
+    "zero_drc":           { "passed": true, "detail": "DRC = 0, Antenna = 0" },
+    "hold_timing":        { "passed": true, "detail": "Hold WNS = +0.084 ns >= 0" },
+    "min_perf_floor":     { "passed": true, "detail": "Fmax = 545.2 MHz >= 432.0 MHz floor" }
+  },
+  "final_score": 116.42,            // 主榜单分 (Baseline = 100.0)
+  "ppa_gain_pct": "+16.42%",
+  "delta_perf_pct": "+13.54%",
+  "delta_power_pct": "+14.52%",
+  "delta_area_pct": "+18.06%",
+  "iterations_used": 5,
+  "wall_clock_sec": 1420.5,
+  "total_tokens": 184200
+}</code></pre>
+      </div>
+      <div class="tab-panel" id="f-tree">
+        <div class="card">
+          <p style="margin-bottom:8px">每次通过 Judge 独立重跑签核后，都会留下完整的工业级标准交付物，随时可拿 KLayout 打开放大检查每一根纳米级导线：</p>
+          <ul style="padding-left:18px;font-size:13.5px;color:var(--text-secondary);line-height:1.85">
+            <li><code>6_final.gds</code>（598 KB）：最终光刻掩模版图二进制文件（GDSII）。</li>
+            <li><code>6_final.def</code>（449 KB）：物理布局与布线精确坐标描述文件。</li>
+            <li><code>6_final.spef</code>（526 KB）：布线后提取的真实金属寄生电阻/电容网表。</li>
+            <li><code>6_final.v</code> &amp; <code>6_final_lec_check.log</code>：最终门级网表 + 形式化逻辑等价性检查报告。</li>
+            <li><code>final_*.webp</code>：自动生成的 6 张高清版图、时钟树、拥塞与最差路径可视化图片。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: EVALUATION & ANTI-CHEAT -->
+    <section id="eval">
+      <div class="eyebrow">05 · Evaluation System &amp; Anti-Cheating</div>
+      <h2>怎么评估？两层漏斗 + 六重防作弊机制</h2>
+      <p class="lead">
+        评测采用<strong>“一票否决硬门禁 + 连续无量纲几何平均 PPA Index”</strong>。Judge 永远不信任 Agent 沙箱里留下的任何日志，而是只提取 <code>knobs.json</code>，在另一台干净容器里<strong>从零独立重跑（Protected Post-Route Replay）</strong>。
+      </p>
+
+      <h3>5.1 交互试算器：亲手拖一下滑块，3 秒懂我们的打分公式</h3>
+      <div class="calc-box">
+        <div>
+          <div style="margin-bottom:14px">
+            <span style="font-size:12px;font-weight:700;color:var(--text-muted);text-transform:uppercase">切换商业目标权重画像</span>
+            <div class="tabs" style="margin:8px 0 0" id="weightPresets">
+              <button class="tab-btn active" data-w="0.4,0.3,0.3">均衡 (40/30/30)</button>
+              <button class="tab-btn" data-w="0.7,0.15,0.15">超频性能 (70/15/15)</button>
+              <button class="tab-btn" data-w="0.2,0.2,0.6">极致面积 (20/20/60)</button>
+              <button class="tab-btn" data-w="0.2,0.6,0.2">超低功耗 (20/60/20)</button>
+            </div>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head"><span>⚡ 主频性能变化 (Fmax 越高越好)</span><strong id="valF">+15%</strong></div>
+            <input type="range" id="slF" min="-30" max="60" value="15" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-head"><span>🔋 总功耗降低 (Power 越低越好)</span><strong id="valP">+12%</strong></div>
+            <input type="range" id="slP" min="-40" max="50" value="12" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-head"><span>📐 核心面积缩小 (Area 越小越好)</span><strong id="valA">+18%</strong></div>
+            <input type="range" id="slA" min="-40" max="50" value="18" />
+          </div>
+
+          <div class="gate-toggles">
+            <label><input type="checkbox" id="gDrc" checked /> 0 DRC 违例</label>
+            <label><input type="checkbox" id="gHold" checked /> Hold WNS ≥ 0</label>
+            <label><input type="checkbox" id="gHash" checked /> RTL/SDC 哈希无篡改</label>
+          </div>
+        </div>
+
+        <div class="score-panel">
+          <div style="font-size:12px;font-weight:700;color:var(--text-muted);text-transform:uppercase">综合 PPA Index</div>
+          <div class="score-big" id="calcScore">116.5</div>
+          <span class="score-badge pass" id="calcBadge">硬门禁全部通过 · 超越 Baseline +16.5%</span>
+          <p id="calcFormula" style="margin-top:14px;font-size:12px;font-family:var(--font-mono);color:var(--text-muted);margin-bottom:0"></p>
+        </div>
+      </div>
+
+      <p style="font-size:13.5px">
+        <strong>为什么用加权几何平均 <code>100 × (F/F0)^wF × (P0/P)^wP × (A0/A)^wA</code>？</strong>
+        ① 跨工艺无量纲，Baseline 永远是 100.0；② 防止极端偏科（试试把主频拖到 -30%，哪怕面积缩小 50% 也会重罚）；③ 取对数后天然就是平滑可加的 RL 奖励函数！除此之外，榜单还将同步展示<strong>硬门禁通过率</strong>、<strong>迭代收敛曲线（RSI 学习力）</strong>与 <strong>Token ROI（性价比）</strong>。
+      </p>
+
+      <h3>5.2 六重反作弊（Reward Hacking）攻防矩阵</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>大模型常见作弊手法</th><th>为什么容易蒙混过关？</th><th>我们的硬拦截手段</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>偷改或删减 RTL 逻辑</strong></td><td>只查报告面积，不核源码</td><td>Track A 挂载只读 <code>:ro</code> + SHA-256 校验；Track B 用 <strong>Yosys EQY 形式化等价证明</strong>数学封杀</td></tr>
+            <tr><td><strong>把时钟周期改大骗时序绿灯</strong></td><td>允许模型直接编辑 <code>.sdc</code></td><td>禁止改 SDC；性能按真实关键路径 <code>F = 1 / (T_clk - WNS)</code> 核算，放松时钟只会掉分</td></tr>
+            <tr><td><strong>塞 <code>set_false_path</code> 屏蔽违例</strong></td><td>人为忽略最差路径</td><td>SDC 模板锁死；未来物理 Tcl 严格正则白名单拦截一切时序豁免命令</td></tr>
+            <tr><td><strong>篡改 <code>metadata.json</code> 伪造高分</strong></td><td>直接读沙箱里的输出日志</td><td><strong>Protected Post-Route Replay</strong>：丢弃沙箱日志，Judge 干净容器从零独立重跑</td></tr>
+            <tr><td><strong>Makefile / Shell 注入</strong></td><td>把参数原样拼进 Makefile</td><td>声明式 <code>knobs.json</code> 强类型校验，过滤全部元字符，由 Judge 安全渲染配置</td></tr>
+            <tr><td><strong>无视短路强压面积</strong></td><td>只算面积不看 DRC/Hold</td><td><code>DRC == 0</code>、<code>Antenna == 0</code>、<code>Hold WNS ≥ 0</code> 三项一票否决，不过直接 0 分</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 6: OPEN-SOURCE VS COMMERCIAL -->
+    <section id="tools">
+      <div class="eyebrow">06 · Industry Software &amp; Commercial Gap</div>
+      <h2>用哪些行业软件？与商业软件（Synopsys / Cadence）差异在哪？</h2>
+      <p class="lead">
+        工业界量产芯片主要用美国双巨头 <strong>Synopsys（新思科技）</strong> 和 <strong>Cadence（楷登电子）</strong> 的闭源软件。我们采用经过流片验证的开源全栈作为评测底座，同时在架构上保留商业引擎兼容接口。
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>设计环节</th><th>Synopsys（商业龙头）</th><th>Cadence（商业双雄）</th><th>本 Bench 采用的开源栈</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>功能仿真</strong></td><td>VCS</td><td>Xcelium</td><td><strong>Verilator</strong> + <strong>cocotb</strong></td></tr>
+            <tr><td><strong>形式化等价检查</strong></td><td>Formality</td><td>Conformal LEC</td><td><strong>Yosys EQY</strong> / <strong>Kepler-Formal</strong></td></tr>
+            <tr><td><strong>逻辑综合</strong></td><td>Design Compiler (DC)</td><td>Genus</td><td><strong>Yosys</strong> + <strong>ABC</strong></td></tr>
+            <tr><td><strong>布局布线 (P&amp;R)</strong></td><td>ICC2 / Fusion Compiler</td><td>Innovus</td><td><strong>OpenROAD (ORFS / LibreLane)</strong> + 可选 <strong>DREAMPlace</strong></td></tr>
+            <tr><td><strong>静态时序/功耗</strong></td><td>PrimeTime / PrimePower</td><td>Tempus / Voltus</td><td><strong>OpenSTA</strong>（内置于 OpenROAD）</td></tr>
+            <tr><td><strong>物理规则检查</strong></td><td>IC Validator (ICV)</td><td>Pegasus</td><td><strong>KLayout</strong> / <strong>Magic</strong> / TritonRoute DRC</td></tr>
+            <tr><td><strong>AI 自动优化标杆</strong></td><td><strong>DSO.ai</strong></td><td><strong>Cerebrus</strong></td><td><strong>被测大模型 Agent（Codex / CC / RL）</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>坦诚拆解：开源 EDA 与商业软件的 4 大真实差异（给 IC 同学审视）</h3>
+      <div class="grid-2">
+        <div class="card white">
+          <div class="card-title">1. 工艺节点与物理建模精度</div>
+          <p><strong>差异</strong>：商业版对接台积电 3nm/5nm 签核级 PDK 与三维寄生提取（StarRC）；开源用 Sky130（可流片 130nm）、Nangate45（45nm）、ASAP7（7nm 预测模型）。<br/><strong>结论</strong>：绝对数值不同，但<strong>物理权衡规律与 AI 策略优劣排序高度一致</strong>。</p>
+        </div>
+        <div class="card white">
+          <div class="card-title">2. 默认优化水平与 Bench 区分度</div>
+          <p><strong>差异</strong>：Synopsys Fusion Compiler 默认算法已极致优化，浅层调参约提 5%–15%；OpenROAD 默认参数较保守，存在 <strong>15%–45% 优化空间</strong>。<br/><strong>结论</strong>：更大优化空间反而更利于拉开不同 AI 模型的真实分差！</p>
+        </div>
+        <div class="card white">
+          <div class="card-title">3. 许可成本与大规模并发（决定性）</div>
+          <p><strong>差异</strong>：商业套件百万美元级 License + 晶圆厂严苛 NDA，法律上无法打包成公开评测集，也无法并发起 100 个容器跑评测/RL。<br/><strong>结论</strong>：开源 Docker 零成本、100% 可复现，是发公开 Bench 的唯一解。</p>
+        </div>
+        <div class="card white">
+          <div class="card-title">4. 架构预留：双引擎 Adapter 兼容商业软件</div>
+          <p><strong>设计</strong>：我们把底层执行抽成 <code>EDABackendAdapter</code> 接口——公开榜单统一跑 OpenROAD；未来若有芯片企业内部商业 License（如中兴内部），<strong>换一个 Adapter 就能把同一套 Bench 无缝跑在 Synopsys DC/ICC2 上！</strong></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 7: ROADMAP -->
+    <section id="roadmap">
+      <div class="eyebrow">07 · Phased Roadmap to End-to-End</div>
+      <h2>演进规划：从初步（Track A）到终极端到端怎么一步步评估？</h2>
+      <p class="lead">
+        不一口吃成胖子，而是分 <strong>4 个清晰阶段</strong>推进：每个阶段都有独立的榜单发布价值，且底层容器、指标解析与防作弊框架 100% 复用。
+      </p>
+
+      <div class="roadmap">
+        <div class="rm-card now">
+          <span class="rm-stage">STAGE 1 · 现在（Week 1–4）</span>
+          <h4>Track A：后端旋钮与约束优化</h4>
+          <ul class="rm-list">
+            <li><strong>动作</strong>：锁 RTL，调 30+ 后端物理旋钮与时钟周期</li>
+            <li><strong>Judge</strong>：SHA-256 + 独立重跑 ORFS + 0 DRC/Hold + PPA Index</li>
+            <li><strong>题库</strong>：10–20 题（AES / Ibex / PicoRV32 / TPU / JPEG / CVFPU）</li>
+            <li><strong>产出</strong>：首发 Codex/CC/Gemini/贝叶斯调参对比榜</li>
+          </ul>
+        </div>
+        <div class="rm-card">
+          <span class="rm-stage">STAGE 2 · Month 2</span>
+          <h4>Track A+：宏单元摆放与物理 Tcl</h4>
+          <ul class="rm-list">
+            <li><strong>动作</strong>：开放 SRAM 宏单元坐标摆放 + 受控物理 ECO Tcl + 可选 <strong>DREAMPlace</strong></li>
+            <li><strong>Judge</strong>：新增 Tcl 安全白名单扫描防作弊</li>
+            <li><strong>题库</strong>：30–40 题，引入 64 位 RISC-V <code>CVA6</code> / <code>BlackParrot</code></li>
+          </ul>
+        </div>
+        <div class="rm-card">
+          <span class="rm-stage">STAGE 3 · Month 3–4</span>
+          <h4>Track B：RTL 重构 + 后端联调</h4>
+          <ul class="rm-list">
+            <li><strong>动作</strong>：<strong>放开改写 RTL 微架构</strong>（插流水线、重构状态机、时钟门控）+ 后端参数</li>
+            <li><strong>Judge</strong>：新增 <strong>Verilator+cocotb 隐藏测试 + Yosys EQY 形式化等价证明</strong></li>
+            <li><strong>题库</strong>：合成 25–30 道劣化-专家配对题</li>
+          </ul>
+        </div>
+        <div class="rm-card">
+          <span class="rm-stage">STAGE 4 · Month 5–6+</span>
+          <h4>Track C：端到端 Spec-to-GDS</h4>
+          <ul class="rm-list">
+            <li><strong>动作</strong>：仅给规格书，从 0 写 RTL → 验证 → 综合 → P&amp;R → GDS</li>
+            <li><strong>Judge</strong>：隐藏容器高覆盖验证 IP + 0 DRC/LVS/Hold + 相对参考 PPA</li>
+            <li><strong>定位</strong>：对标并超越 NVIDIA Build-A-Chip-Bench</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout green">
+        <strong>一个顺手就能做的前沿创新加分项（多模态芯片 Agent）</strong>：前面看到 OpenROAD 每次跑完都会自动渲染出<strong>布线拥塞热力图（<code>final_congestion.webp</code>）</strong>和<strong>最差关键路径图（<code>final_worst_path.webp</code>）</strong>。我们后续可以直接开一个子设置：对比“只看纯文本日志” vs. “看懂版图拥塞图的多模态 Agent”，看看视觉理解在芯片物理设计里到底有没有真实增益！
+      </div>
+    </section>
+
+    <!-- SECTION 8: DISCUSSION CHECKLIST -->
+    <section id="discuss">
+      <div class="eyebrow">08 · Team Discussion Checklist</div>
+      <h2>留给同学们一起讨论拍板的 5 个问题</h2>
+      <p class="lead">
+        开会或群里讨论时可以直接逐条勾选对齐（点击条目可切换已讨论状态）。
+      </p>
+
+      <div class="discuss-list" id="discussList">
+        <div class="discuss-item">
+          <input type="checkbox" />
+          <div>
+            <h4>1. 首批 10 道 Track A 种子题清单是否需要增减？</h4>
+            <p>拟定：<code>gcd</code>(冒烟)、<code>aes</code>(130nm &amp; 7nm)、<code>picorv32</code>(45nm)、<code>ibex</code>(45nm &amp; 130nm)、<code>tpu</code>(45nm)、<code>jpeg</code>(45nm)、<code>uart</code>(7nm)、外部引入 <code>cvfpu</code> 浮点除法器。请芯片背景同学（子初）把关代表性。</p>
+          </div>
+        </div>
+        <div class="discuss-item">
+          <input type="checkbox" />
+          <div>
+            <h4>2. Setup 时序门禁选“有效主频+红线”还是“强制 Setup WNS ≥ 0”？</h4>
+            <p>推荐先用有效主频 <code>F_eff = 1 / (T_clk - WNS)</code> + 不低于 Baseline 90% 的红线（避免早期模型因差 0.01ns 全军覆没拿 0 分），高难子榜再开严格 <code>WNS ≥ 0</code> 闭合模式。</p>
+          </div>
+        </div>
+        <div class="discuss-item">
+          <input type="checkbox" />
+          <div>
+            <h4>3. 每道题的迭代预算上限怎么定才公平？</h4>
+            <p>建议：Tier 1 题目限 15 次 EDA 调用 / 30 分钟；Tier 2 限 12 次调用 / 90 分钟；同步输出不同迭代步数（Iter 1 / 5 / 10 / 15）的收敛曲线。</p>
+          </div>
+        </div>
+        <div class="discuss-item">
+          <input type="checkbox" />
+          <div>
+            <h4>4. 首发对比基线要不要加“非大模型传统调参算法”？</h4>
+            <p>强烈建议加一条 <strong>Random Search / 贝叶斯优化（Optuna）</strong> 同预算基线！这样能一眼看出 Codex / Claude Code 的芯片领域推理到底有没有真正打赢传统黑盒调参算法。</p>
+          </div>
+        </div>
+        <div class="discuss-item">
+          <input type="checkbox" />
+          <div>
+            <h4>5. 团队三方协作边界如何划分？</h4>
+            <p>建议：<strong>LYM</strong> 主导评测框架/Docker沙箱/Judge工程与多模型跑分；<strong>刘嘉顺</strong> 主导后端参数空间、宏观布局（DREAMPlace）与 RL/RSI 协议对接基模团队；<strong>刘子初</strong> 担任领域顾问审校题目约束、优化合理性与签核规则。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+// ===== 1. Interactive 6-Stage Chip Pipeline =====
+const pipeData = [
+  {
+    title: "Step 1 · 规格定义（Spec / 架构设计）",
+    analogy: "就像软件开发写 PRD 产品需求文档：规定这颗芯片要实现什么计算功能（如支持哪些 RISC-V 指令）、输入输出接口、目标频率与功耗预算。",
+    commercial: "系统架构师 + SystemC / 行为级 C++ 建模",
+    opensource: "Markdown Spec + Python/C++ Golden Reference Model",
+    agentRole: "在 Track A/B 中作为只读背景提供；在终极 Track C 中是 Agent 拿到的唯一输入。"
+  },
+  {
+    title: "Step 2 · 前端 RTL 编码（Verilog / SystemVerilog）",
+    analogy: "就像写业务源代码，但写的不是串行指令，而是描述硬件电路里寄存器、加法器、状态机在每个时钟周期如何并行流动。",
+    commercial: "人工编写 + VCS / SpyGlass 静态代码检查",
+    opensource: "Verilog / SystemVerilog + Verilator Lint",
+    agentRole: "Track A 锁死不可改；Track B 允许重构流水线/状态机提 PPA；Track C 从 0 编写。"
+  },
+  {
+    title: "Step 3 · 功能验证（Verification / Testbench）",
+    analogy: "就像写高覆盖率的单元测试和压力测试，往电路灌成千上万组随机和边界输入，确保逻辑 100% 正确、无死锁、不丢数据。",
+    commercial: "Synopsys VCS / Cadence Xcelium + UVM + Formality",
+    opensource: "Verilator + cocotb (Python) + Yosys EQY 形式化等价证明",
+    agentRole: "Track B/C 的核心防作弊门禁：Judge 隐藏容器运行完备测试集与数学等价检查。"
+  },
+  {
+    title: "Step 4 · 逻辑综合（Synthesis）— Track A 起点",
+    analogy: "芯片界的“编译器”：把抽象的 Verilog 代码翻译成晶圆厂工艺库里具体的一个个标准逻辑门（与非门、反相器、触发器）。",
+    commercial: "Synopsys Design Compiler (DC NXT) / Cadence Genus",
+    opensource: "Yosys + ABC（支持 Slang SystemVerilog 前端）",
+    agentRole: "Track A 中 Agent 可调速度/面积优先（ABC_AREA）、展平层次、算术结构优化等，几秒即可快速试探反馈！"
+  },
+  {
+    title: "Step 5 · 布局布线（Place & Route，后端）— Track A 核心战场",
+    analogy: "在几平方毫米的硅片上做超高密度城市规划：先划定地皮大小（Floorplan），摆放几万个逻辑门和内存块（Placement），铺设同步时钟网络（CTS），再用多层金属线把所有引脚连起来不短路、不堵车（Routing）。",
+    commercial: "Synopsys ICC2 / Fusion Compiler + DSO.ai · Cadence Innovus",
+    opensource: "OpenROAD (ORFS / LibreLane) + 可选 DREAMPlace",
+    agentRole: "Track A 核心舞台：Agent 通过多轮迭代权衡利用率、密度、单元间距、时钟树、功耗回收与布线拥塞，冲击最优 PPA！"
+  },
+  {
+    title: "Step 6 · 物理签核与版图交付（Signoff & GDSII）— Judge 终审",
+    analogy: "大楼盖好后的终极验收：检查所有物理间距零短路（0 DRC）、电路一致性（0 LVS）、信号到达时间全达标（OpenSTA 静态时序与功耗），最后导出给光刻机生产的 .gds 文件。",
+    commercial: "Synopsys PrimeTime + StarRC + IC Validator",
+    opensource: "OpenSTA + KLayout / Magic + Kepler-Formal LEC",
+    agentRole: "由隔离 Judge 容器独立重跑并提取客观指标（Fmax / Power / Area / DRC / Hold），产出不可作弊的最终得分。"
+  }
+];
+
+function renderPipe(idx) {
+  const d = pipeData[idx];
+  document.querySelectorAll("#pipeSteps .pipe-btn").forEach((b, i) => b.classList.toggle("active", i === idx));
+  document.getElementById("pipeDetail").innerHTML = `
+    <div>
+      <div style="font-size:16px;font-weight:700;margin-bottom:8px;color:var(--text)">${d.title}</div>
+      <p style="margin-bottom:10px"><strong>大白话类比：</strong>${d.analogy}</p>
+      <p style="margin-bottom:0"><strong>在 Bench 中 AI 干什么：</strong>${d.agentRole}</p>
+    </div>
+    <div class="pipe-meta">
+      <div class="meta-row"><span class="label">工业界商业软件</span>${d.commercial}</div>
+      <div class="meta-row"><span class="label">本 Bench 开源平替</span><strong>${d.opensource}</strong></div>
+    </div>
+  `;
+}
+document.querySelectorAll("#pipeSteps .pipe-btn").forEach(btn => {
+  btn.addEventListener("click", () => renderPipe(Number(btn.dataset.step)));
+});
+renderPipe(3);
+
+// ===== 2. Generic Tabs =====
+document.querySelectorAll(".tabs[data-tabgroup]").forEach(group => {
+  const buttons = group.querySelectorAll(".tab-btn");
+  buttons.forEach(btn => {
+    btn.addEventListener("click", () => {
+      buttons.forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const targetId = btn.dataset.tab;
+      buttons.forEach(b => {
+        const panel = document.getElementById(b.dataset.tab);
+        if (panel) panel.classList.toggle("active", b.dataset.tab === targetId);
+      });
+    });
+  });
+});
+
+// ===== 3. Interactive RSI 5-Iteration Simulator =====
+const rsiSteps = [
+  {
+    title: "Iter 0 · 初始 Baseline 摸底",
+    thought: "刚进入沙箱，先执行 chip-agent status 读取 Baseline 指标与 Top-5 关键路径，发现默认综合偏保守（ABC_AREA=1）且核心利用率偏低（50%），导致频率和面积都有较大挖掘空间。",
+    code: `$ chip-agent status\n> Baseline: F=480MHz, P=12.4mW, A=31000um², DRC=0\n> Weights:  Perf 40% | Power 30% | Area 30%\n> Budget:   0 / 12 iterations used`,
+    freq: "480 MHz", power: "12.4 mW", area: "31,000 μm²", drc: 0, score: 100.0, valid: true
+  },
+  {
+    title: "Iter 1 · 激进提频试探（速度优先综合）",
+    thought: "关闭面积优先（ABC_AREA=0），开启算术结构优化并把时钟周期收紧到 1.60 ns。主频飙升到 560 MHz (+16.7%)，但代价是面积膨胀 11%，功耗微升，综合得分升至 103.8。",
+    code: `// 修改 knobs.json\n+ "CLOCK_PERIOD_NS": 1.60,\n+ "ABC_AREA": 0,\n+ "SWAP_ARITH_OPERATORS": 1\n\n$ chip-agent run --stage final\n> F=560MHz (+16.7%), P=12.8mW, A=34400um², DRC=0`,
+    freq: "560 MHz", power: "12.8 mW", area: "34,400 μm²", drc: 0, score: 103.8, valid: true
+  },
+  {
+    title: "Iter 2 · 强压面积过猛，触发物理拥塞与 DRC 报错！",
+    thought: "为了把面积压回来，把核心利用率猛拉到 70%、布局密度提到 0.80。面积瞬间暴降 22%，但布线通道太挤导致出现 14 个金属短路违例（DRC=14），硬门禁判为无效解（0分）！",
+    code: `// 修改 knobs.json\n+ "CORE_UTILIZATION": 70.0,\n+ "PLACE_DENSITY": 0.80\n\n$ chip-agent run --stage final\n! [HARD GATE FAIL] DRC violations = 14\n$ chip-agent report --kind congestion\n> Hotspot: ALU-RegFile channel overflow 118%`,
+    freq: "535 MHz", power: "11.5 mW", area: "24,100 μm²", drc: 14, score: 0.0, valid: false, diagScore: 112.1
+  },
+  {
+    title: "Iter 3 · 读拥塞报告对症下药，彻底清零 DRC",
+    thought: "根据拥塞热点报告，略微放松利用率至 62%，给高密度单元增加 2-site 间距（CELL_PAD=2）并打开可布线性驱动布局（GPL_ROUTABILITY_DRIVEN=1）。成功把 14 个 DRC 清零，得分跃升至 112.2！",
+    code: `// 修改 knobs.json\n~ "CORE_UTILIZATION": 62.0,\n~ "PLACE_DENSITY": 0.72,\n+ "CELL_PAD_IN_SITES_GLOBAL_PLACEMENT": 2,\n+ "GPL_ROUTABILITY_DRIVEN": 1\n\n$ chip-agent run --stage final\n> PASS! F=542MHz, P=11.4mW, A=25600um², DRC=0`,
+    freq: "542 MHz", power: "11.4 mW", area: "25,600 μm²", drc: 0, score: 112.2, valid: true
+  },
+  {
+    title: "Iter 4 · 精细回收非关键路径功耗 + 细布局降线长",
+    thought: "时序与布线已稳，开启 RECOVER_POWER=80（把非关键路径大管子换回省电小管子）并打开细布局优化 ENABLE_DPO=1、微调时钟树簇大小 CTS_CLUSTER_SIZE=25。三项指标全面超越 Baseline，突破 116.4 分！",
+    code: `// 修改 knobs.json\n+ "RECOVER_POWER": 80,\n+ "ENABLE_DPO": 1,\n+ "CTS_CLUSTER_SIZE": 25\n\n$ chip-agent run --stage final\n> PASS! F=545MHz(+13.5%), P=10.6mW(-14.5%), A=25400um²(-18.1%)`,
+    freq: "545 MHz", power: "10.6 mW", area: "25,400 μm²", drc: 0, score: 116.4, valid: true
+  },
+  {
+    title: "Iter 5 · 验收提交（Submit）等待 Judge 独立重跑",
+    thought: "第 5 轮再微调收益趋平，确认 Iter 4 为当前帕累托最优解，调用 chip-agent submit 锁定配置，交由隔离 Judge 容器独立重跑验证签核。",
+    code: `$ chip-agent submit --iter 4\n> Packed submission_manifest.json (knobs SHA-256 recorded)\n> Ready for Judge Protected Post-Route Replay.\n> Verified Final Score: 116.42 (+16.42% over Baseline)`,
+    freq: "545 MHz", power: "10.6 mW", area: "25,400 μm²", drc: 0, score: 116.4, valid: true
+  }
+];
+
+let curRsi = 0;
+let rsiTimer = null;
+
+function renderRsi(idx) {
+  curRsi = idx;
+  const s = rsiSteps[idx];
+  document.getElementById("rsiTitle").textContent = s.title;
+  document.getElementById("rsiThought").textContent = s.thought;
+  document.getElementById("rsiCode").textContent = s.code;
+  document.getElementById("mFreq").textContent = s.freq;
+  document.getElementById("mPower").textContent = s.power;
+  document.getElementById("mArea").textContent = s.area;
+  const drcEl = document.getElementById("mDrc");
+  drcEl.textContent = s.drc === 0 ? "0 (Pass)" : `${s.drc} (FAIL)`;
+  drcEl.className = "v " + (s.drc === 0 ? "good" : "bad");
+
+  const scEl = document.getElementById("mScore");
+  scEl.textContent = s.valid ? s.score.toFixed(1) : "0.0 (被硬门禁拦截)";
+  scEl.style.color = s.valid ? "var(--accent)" : "var(--red)";
+
+  // Draw SVG chart
+  const svg = document.getElementById("rsiChart");
+  const W = 340, H = 120, padL = 32, padR = 16, padT = 16, padB = 22;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const minY = 90, maxY = 122;
+  const xOf = i => padL + (i / (rsiSteps.length - 1)) * plotW;
+  const yOf = val => padT + (1 - (Math.max(minY, Math.min(maxY, val)) - minY) / (maxY - minY)) * plotH;
+
+  let baselineY = yOf(100);
+  let validPts = [];
+  let dots = "";
+  let labels = "";
+  for (let i = 0; i <= idx; i++) {
+    const st = rsiSteps[i];
+    const x = xOf(i);
+    if (st.valid) {
+      const y = yOf(st.score);
+      validPts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+      dots += `<circle cx="${x}" cy="${y}" r="${i === idx ? 5 : 3.5}" fill="${i === idx ? '#2563eb' : '#059669'}" stroke="#fff" stroke-width="1.5"/>`;
+    } else {
+      const y = yOf(92);
+      dots += `<circle cx="${x}" cy="${y}" r="4.5" fill="#dc2626" stroke="#fff" stroke-width="1.5"/><text x="${x}" y="${y - 7}" text-anchor="middle" font-size="9" fill="#dc2626" font-weight="700">DRC</text>`;
+    }
+  }
+  for (let i = 0; i < rsiSteps.length; i++) {
+    labels += `<text x="${xOf(i)}" y="${H - 6}" text-anchor="middle" font-size="9.5" fill="#64748b">I${i}</text>`;
+  }
+
+  svg.innerHTML = `
+    <line x1="${padL}" y1="${baselineY}" x2="${W - padR}" y2="${baselineY}" stroke="#cbd5e1" stroke-dasharray="4,3" />
+    <text x="${padL - 4}" y="${baselineY + 3}" text-anchor="end" font-size="9" fill="#94a3b8">100</text>
+    <text x="${padL - 4}" y="${padT + 4}" text-anchor="end" font-size="9" fill="#94a3b8">120</text>
+    ${validPts.length > 1 ? `<polyline fill="none" stroke="#2563eb" stroke-width="2.2" points="${validPts.join(" ")}" />` : ""}
+    ${dots}
+    ${labels}
+  `;
+}
+
+document.getElementById("rsiPrev").addEventListener("click", () => {
+  if (rsiTimer) { clearInterval(rsiTimer); rsiTimer = null; }
+  renderRsi(Math.max(0, curRsi - 1));
+});
+document.getElementById("rsiNext").addEventListener("click", () => {
+  if (rsiTimer) { clearInterval(rsiTimer); rsiTimer = null; }
+  renderRsi((curRsi + 1) % rsiSteps.length);
+});
+document.getElementById("rsiAuto").addEventListener("click", function() {
+  if (rsiTimer) {
+    clearInterval(rsiTimer);
+    rsiTimer = null;
+    this.textContent = "自动演示";
+    return;
+  }
+  this.textContent = "停止演示";
+  renderRsi(0);
+  rsiTimer = setInterval(() => {
+    if (curRsi >= rsiSteps.length - 1) {
+      clearInterval(rsiTimer);
+      rsiTimer = null;
+      document.getElementById("rsiAuto").textContent = "自动演示";
+      return;
+    }
+    renderRsi(curRsi + 1);
+  }, 2200);
+});
+renderRsi(0);
+
+// ===== 4. Real Chip Layout Gallery =====
+const galData = [
+  {
+    src: "./assets/final_all.webp",
+    tag: "最终签核全貌",
+    title: "完整芯片物理版图 (final_all.webp)",
+    desc: "这就是软件代码最终变成的真实物理硅片蓝图！图中横竖交错的彩色网格是不同金属层的供电网与信号线，密密麻麻的色块是 948 个标准逻辑单元，可直接交付晶圆厂制造。",
+    stats: "Design: nangate45/gcd · Die: 1,278.4 μm² · Core: 1,076.8 μm² · DRC: 0"
+  },
+  {
+    src: "./assets/final_placement.webp",
+    tag: "Stage 3 · Placement",
+    title: "标准逻辑单元布局视图 (final_placement.webp)",
+    desc: "展示每个逻辑门（与非门、触发器、缓冲器）被摆放在哪一行、哪一列。布局越紧凑面积越小，但摆得太挤会让下一步金属布线堵死。",
+    stats: "StdCell Area: 918.2 μm² · Utilization: 85.3% · Sequential Cells: 35"
+  },
+  {
+    src: "./assets/final_routing.webp",
+    tag: "Stage 5 · Routing",
+    title: "多层纳米级金属布线图 (final_routing.webp)",
+    desc: "类似多层高架桥立交系统：不同颜色代表不同高度的金属层（M1–M7），把 746 条信号网络全部连通，经过 3 轮细布线迭代将 109 个初始间距冲突清零。",
+    stats: "Total Wirelength: 4,907 μm · Nets: 746 · DRC: 0 · Antenna: 0"
+  },
+  {
+    src: "./assets/final_worst_path.webp",
+    tag: "Stage 6 · STA 时序诊断",
+    title: "最差关键时序路径可视化 (final_worst_path.webp)",
+    desc: "决定芯片最高主频的“木桶最短板”！高亮连线直观标出了信号走得最慢的那一条路径——AI Agent 读取它之后就能精准决定该拉近哪几个逻辑门或换大驱动单元。",
+    stats: "Effective Fmax: 2,382.57 MHz (2.38 GHz) · Hold WNS: +0.091 ns"
+  },
+  {
+    src: "./assets/final_clocks.webp",
+    tag: "Stage 4 · CTS 时钟树",
+    title: "全局时钟树网络分布 (final_clocks.webp)",
+    desc: "芯片里所有触发器必须像乐队一样听同一个节拍器工作。图中的树状连线保证时钟信号到达每个角落的时间差（Clock Skew）控制在 1.5 皮秒以内。",
+    stats: "Clock Buffers: 5 · Clock Inverters: 2 · Setup Skew: 0.0015 ns"
+  },
+  {
+    src: "./assets/final_congestion.webp",
+    tag: "多模态诊断潜力",
+    title: "布线拥塞热力图 (final_congestion.webp)",
+    desc: "颜色越暖代表金属走线通道越拥堵、越容易爆 DRC 短路。未来我们可以直接把这张图喂给多模态大模型，测试 AI 能不能“看图调芯片”！",
+    stats: "Power Total: 3.941 mW (Internal 2.19 + Switching 1.72 + Leakage 0.024)"
+  }
+];
+
+function renderGal(idx) {
+  const g = galData[idx];
+  document.querySelectorAll("#galThumbs .tab-btn").forEach((b, i) => b.classList.toggle("active", i === idx));
+  document.getElementById("galImg").src = g.src;
+  document.getElementById("galTag").textContent = g.tag;
+  document.getElementById("galTitle").textContent = g.title;
+  document.getElementById("galDesc").textContent = g.desc;
+  document.getElementById("galStats").textContent = g.stats;
+}
+document.querySelectorAll("#galThumbs .tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => renderGal(Number(btn.dataset.gal)));
+});
+renderGal(0);
+
+// ===== 5. Interactive PPA Calculator =====
+let weights = [0.4, 0.3, 0.3];
+
+function updateCalc() {
+  const df = Number(document.getElementById("slF").value);
+  const dp = Number(document.getElementById("slP").value);
+  const da = Number(document.getElementById("slA").value);
+
+  document.getElementById("valF").textContent = (df >= 0 ? "+" : "") + df + "%";
+  document.getElementById("valP").textContent = (dp >= 0 ? "-" : "+") + Math.abs(dp) + "% 功耗";
+  document.getElementById("valA").textContent = (da >= 0 ? "-" : "+") + Math.abs(da) + "% 面积";
+
+  const gDrc = document.getElementById("gDrc").checked;
+  const gHold = document.getElementById("gHold").checked;
+  const gHash = document.getElementById("gHash").checked;
+
+  const rf = Math.max(0.1, 1 + df / 100);
+  const rp = 1 / Math.max(0.2, 1 - dp / 100);
+  const ra = 1 / Math.max(0.2, 1 - da / 100);
+
+  const [wf, wp, wa] = weights;
+  const rawIndex = 100 * Math.pow(rf, wf) * Math.pow(rp, wp) * Math.pow(ra, wa);
+
+  const scoreEl = document.getElementById("calcScore");
+  const badgeEl = document.getElementById("calcBadge");
+  const formEl = document.getElementById("calcFormula");
+
+  const gatesPass = gDrc && gHold && gHash && rf >= 0.90;
+
+  if (!gatesPass) {
+    let reason = !gHash ? "源码/约束被篡改" : !gDrc ? "存在 DRC 物理短路" : !gHold ? "Hold 时序违例（芯片报废）" : "主频低于 Baseline 90% 红线";
+    scoreEl.textContent = "0.0";
+    scoreEl.style.color = "var(--red)";
+    badgeEl.textContent = `硬门禁否决：${reason}`;
+    badgeEl.className = "score-badge fail";
+    formEl.textContent = `未拦截原始诊断参考分 = ${rawIndex.toFixed(1)}`;
+  } else {
+    const diff = rawIndex - 100;
+    scoreEl.textContent = rawIndex.toFixed(1);
+    scoreEl.style.color = diff >= 0 ? "var(--green)" : "var(--amber)";
+    badgeEl.textContent = diff >= 0
+      ? `硬门禁全部通过 · 超越 Baseline +${diff.toFixed(1)}%`
+      : `硬门禁通过 · 弱于 Baseline ${diff.toFixed(1)}%`;
+    badgeEl.className = "score-badge " + (diff >= 0 ? "pass" : "fail");
+    formEl.textContent = `100 × (${rf.toFixed(2)})^${wf} × (${rp.toFixed(2)})^${wp} × (${ra.toFixed(2)})^${wa}`;
+  }
+}
+
+["slF", "slP", "slA", "gDrc", "gHold", "gHash"].forEach(id => {
+  document.getElementById(id).addEventListener("input", updateCalc);
+  document.getElementById(id).addEventListener("change", updateCalc);
+});
+document.querySelectorAll("#weightPresets .tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#weightPresets .tab-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    weights = btn.dataset.w.split(",").map(Number);
+    updateCalc();
+  });
+});
+updateCalc();
+
+// ===== 6. Discussion Checklist =====
+document.querySelectorAll("#discussList .discuss-item").forEach(item => {
+  const cb = item.querySelector("input");
+  item.addEventListener("click", e => {
+    if (e.target !== cb) cb.checked = !cb.checked;
+    item.classList.toggle("done", cb.checked);
+  });
+});
+
+// ===== 7. Scroll Spy =====
+const sections = document.querySelectorAll("main section");
+const sideLinks = document.querySelectorAll("#sideNav a");
+const mobileLinks = document.querySelectorAll("#mobileNav a");
+
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const id = entry.target.id;
+      sideLinks.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + id));
+      mobileLinks.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + id));
+    }
+  });
+}, { rootMargin: "-20% 0px -65% 0px" });
+
+sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>

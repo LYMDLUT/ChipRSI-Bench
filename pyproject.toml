@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "chip-bench"
+version = "0.1.0"
+description = "Track A Backend Physical Design & PPA Optimization Benchmark for AI Agents (OpenROAD-based)"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+chip-bench = "chip_bench.cli:main"
+chip-agent = "chip_bench.agent_cli:main"
+
+[tool.setuptools.packages.find]
+include = ["chip_bench*"]
