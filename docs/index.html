@@ -729,6 +729,67 @@
     outline: none;
   }
   .tool-select:focus { border-color: var(--accent); }
+  .overview-dir {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg);
+    padding: 14px 18px;
+    margin: 12px 0 18px;
+  }
+  .overview-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 10px;
+  }
+  .overview-title { font-size: 14.5px; font-weight: 700; color: var(--text); }
+  .overview-sub { font-size: 12px; color: var(--text-muted); }
+  .overview-list { display: flex; flex-direction: column; gap: 8px; }
+  .overview-row {
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1fr);
+    gap: 10px;
+    align-items: start;
+    padding: 6px 0;
+    border-bottom: 1px dashed var(--border);
+  }
+  .overview-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .overview-cat-btn {
+    cursor: pointer;
+    text-align: left;
+    border: none;
+    background: transparent;
+    padding: 2px 0;
+    font-family: inherit;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .overview-cat-name { font-size: 13px; font-weight: 700; color: var(--text); }
+  .overview-cat-btn:hover .overview-cat-name { color: var(--accent); }
+  .overview-cat-status { font-size: 11px; color: var(--text-muted); }
+  .overview-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .ov-chip {
+    cursor: pointer;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-subtle);
+    color: var(--text-secondary);
+    border-radius: 999px;
+    padding: 2px 9px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    transition: all .15s;
+  }
+  .ov-chip:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .ov-chip.top { border-color: var(--accent-border); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  @media (max-width: 760px) {
+    .overview-row { grid-template-columns: 1fr; gap: 5px; }
+  }
   .bench-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
   .mini-tag {
     font-size: 11px;
@@ -1101,10 +1162,11 @@
         <strong>2026 下半年最新格局预警（避坑 + 找空白必读）：</strong><br/>
         ① <strong>后端 OpenROAD 基准已在 2026.05–11 密集爆发</strong>：<a class="xref-inline" data-jump-bench="posteda-bench"><code>PostEDA-Bench</code></a>（145 题，含 OpenROAD 单/多目标 PPA 调优 + DRC 修复 + 视觉输入）、<a class="xref-inline" data-jump-bench="pdagent-bench"><code>PDAgent-Bench</code></a>（353 题，跨商业+OpenROAD）、<a class="xref-inline" data-jump-bench="placereasoner"><code>PlaceReasoner-Bench</code></a>（VLM 宏摆放）、<a class="xref-inline" data-jump-bench="tictacbench"><code>TicTacBench</code></a>（改 RTL 做布线后时序收敛）、<a class="xref-inline" data-jump-bench="closer-bench"><code>CLOSER-Bench</code></a>（跨阶段闭环）与 <a class="xref-inline" data-jump-bench="orfs-agent"><code>ORFS-Agent</code></a> 已覆盖大量“基础调参/时序收敛”故事；<strong>但所有模型在这些后端题上得分极低（多目标 PPA 最高仅 20%、残余 DRC 仅 2%–30%、大芯片布图仅 31/100）</strong>——做“<strong>刷高分的新方法/RL Agent</strong>”机会远大于重复造基础调参考卷！<br/>
         ② <strong>注意区分 3 个同名 “HWE-Bench”</strong>：<a class="xref-inline" data-jump-bench="hwe-board">板级原理图 HWE-Bench (2603.18102)</a>、北大 <a class="xref-inline" data-jump-bench="hwe-bugrepair">GitHub 修 Bug HWE-Bench (2604.14709，v1.1 已 92.6%)</a>、以及 <a class="xref-inline" data-jump-bench="hwe-cpuopt">RISC-V CPU 性能优化 HWE Bench (hwebench.com)</a>。<br/>
-        ③ <strong>目前真正仍空缺的 Benchmark 切入点</strong>：无提示的<strong>规范级未知 Bug 挖掘</strong>（对照 VSpector）、冻结 99% 版图的<strong>流片前微创 ECO</strong>、让 Agent 直接<strong>改 EDA 工具 C++ 源码</strong>（对照 AuDoPEDA）、以及基于 <a class="xref-inline" data-jump-bench="testyard">Testyard</a> 的 <strong>DFT/ATPG Agent 评测</strong>。
+        ③ <strong>目前真正“非增量/降维级”的空白 Benchmark 机会</strong>：① <strong>盲挖真实芯片零日 Bug</strong>（删光历史 PR Issue，考 Agent 交出双 Commit 差分复现反例，接棒已饱和的 92% 修 Bug 赛道）；② <strong>白盒改写 EDA 内核 C++ 源码统一 Benchmark</strong>（对标芯片界 KernelBench，尽管已有 AuDoPEDA/HELIX/GR-Evolve 方法论文，尚无跨模块跨工艺泛化排行榜）；③ <strong>硅片勘误与跨软硬边界救火</strong>（流片锁死 RTL 后靠软件/固件 Workaround 绕过硬件缺陷）。
       </div>
 
-      <h3>2.2 全流程 9 大类别交互式图谱（支持全字段搜索 + 工具链筛选 + 五星必读）</h3>
+      <h3>2.2 全流程 9 大类别一图速查总览 &amp; 交互式详解卡片</h3>
+      <div class="overview-dir" id="surveyOverview"></div>
       <div class="survey-toolbar">
         <input class="search-input" id="surveySearch" type="text" placeholder="全字段搜索：数据来源 / OpenROAD / Synopsys / ngspice / 形式化 / Opus / RISC-V / 2026..." />
         <select class="tool-select" id="surveyToolFilter" title="按配合软件/工具链筛选">
@@ -3299,6 +3361,47 @@ document.querySelectorAll("#surveyCats .tab-btn").forEach(btn => {
   const cnt = c === "all" ? surveyBenches.length : surveyBenches.filter(b => b.cat === c).length;
   btn.textContent = btn.textContent.replace(/\(\d+\)$/, `(${cnt})`);
 });
+
+// Render 9-category bird's-eye overview directory
+const overviewMeta = [
+  ["frontend", "① 前端 RTL 与多语言", "单模块 97% 饱和 · 转向真实 CPU 核与多 HDL"],
+  ["verif", "② 验证、断言、波形与 Debug", "修已知 Bug 92% · 从零搭 UVM 仅 21%"],
+  ["synth", "③ RTL-PPA 与时序收敛", "改 RTL 闭时序 53% · 换板泛化崩盘"],
+  ["backend", "④ 后端 P&R / 宏摆放 / DRC / 日志", "2026 热点爆发 · 多目标 PPA 仅 20% / 残余 DRC 2–30%"],
+  ["e2e", "⑤ 端到端 RTL-to-GDS", "Build-A-Chip 16.6% · 暴露逻辑-物理鸿沟"],
+  ["hls", "⑥ HLS / FPGA / 加速器 / 体系结构", "拓展至异构 SoC 协同与 8 仿真器体系结构"],
+  ["security", "⑦ 硬件安全与 CWE", "功能 75%+ 但隐式安全仅 14%–35%"],
+  ["analog", "⑧ 模拟电路（AMS）与 PCB 板级", "模拟版图 21.3% · 板级原理图仅 8.15%"],
+  ["ml4eda", "⑨ 多模态 QA / MCP / DFT / ML-EDA", "3,614 多模态 QA · DFT/ATPG Agent 尚蓝海"]
+];
+
+function renderSurveyOverview() {
+  const el = document.getElementById("surveyOverview");
+  if (!el) return;
+  const rowsHtml = overviewMeta.map(([catKey, title, status]) => {
+    const items = surveyBenches.filter(b => b.cat === catKey);
+    const chipsHtml = items.map(b =>
+      `<button class="ov-chip ${b.topPick ? "top" : ""}" data-jump-bench="${b.id}" title="${b.name}">${b.topPick ? "★ " : ""}${b.short}</button>`
+    ).join("");
+    return `
+      <div class="overview-row">
+        <button class="overview-cat-btn" data-jump-cat="${catKey}">
+          <span class="overview-cat-name">${title}（${items.length} 组）</span>
+          <span class="overview-cat-status">${status}</span>
+        </button>
+        <div class="overview-chips">${chipsHtml}</div>
+      </div>`;
+  }).join("");
+
+  el.innerHTML = `
+    <div class="overview-head">
+      <div class="overview-title">9 大类别 · ${surveyBenches.length} 组结构化基准全景目录（覆盖 75+ 篇论文）</div>
+      <div class="overview-sub">蓝色 ★ 为必读标杆 · 点击左侧类别可整类筛选 · 点击任意名称直达下方 6 维详解卡片</div>
+    </div>
+    <div class="overview-list">${rowsHtml}</div>
+  `;
+}
+renderSurveyOverview();
 
 function renderSurvey() {
   const q = (document.getElementById("surveySearch").value || "").trim().toLowerCase();

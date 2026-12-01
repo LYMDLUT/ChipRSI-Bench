@@ -25,6 +25,19 @@
 
 ---
 ## 三、全流程 9 大类别详尽拆解（60 组条目 / 75+ 篇论文）
+
+### 3.0 全景一图速查总览（9 大类别 · 60 组基准）
+
+- **① 前端 RTL 与多语言（9 组｜单模块 97% 饱和 · 转向真实 CPU 核与多 HDL）**：**CVDP**、**CPU-Eval**、**RTL-BenchLS**、**ChipBench**、RealBench / ChipVerilog、NotSoTiny、TuRTLe、VHDL / Chisel、VerilogEval / RTLLM
+- **② 验证、断言、波形与 Debug（9 组｜修已知 Bug 92% · 从零搭 UVM 仅 21%）**：**DVBench**、**HWE-Bench (Bug Repair)**、VeriBugBench、BluesFL、**AssertLLM2 / SVA**、CorrectBench / FIXME、VeriDebug / FVEval、WaveformQA、**GateTruth / BenchMT**
+- **③ RTL-PPA 与时序收敛（5 组｜改 RTL 闭时序 53% · 换板泛化崩盘）**：**TicTacBench**、**RTL-OPT**、**HWE Bench (CPU Opt)**、Pluto、CktEvo / MetRex
+- **④ 后端 P&R / 宏摆放 / DRC / 日志（11 组｜2026 热点爆发 · 多目标 PPA 仅 20% / 残余 DRC 2–30%）**：**PostEDA-Bench**、**PDAgent-Bench**、**PlaceReasoner-Bench**、OpenLayout-Bench、**AgentDRC**、Industrial Floorplan、**ORFS-Agent / AuDoPEDA**、**ChiPBench**、OR-AutoTuner / AutoDMP、EDATracer、EDA-Corpus / ChatEDA
+- **⑤ 端到端 RTL-to-GDS（5 组｜Build-A-Chip 16.6% · 暴露逻辑-物理鸿沟）**：**Build-A-Chip**、**SILICA-Bench**、**CLOSER-Bench**、**FluxBench**、ASIC-Agent-Bench
+- **⑥ HLS / FPGA / 加速器 / 体系结构（6 组｜拓展至异构 SoC 协同与 8 仿真器体系结构）**：**HSCO-Bench**、**ArchEval**、**AIChipBench**、Bench4HLS、HLS-Eval / HLS Repair、PyHDL-Eval
+- **⑦ 硬件安全与 CWE（4 组｜功能 75%+ 但隐式安全仅 14%–35%）**：**HardSecBench**、**SecRTL-Bench**、SecRTL-Gen、HarmChip / TrojanInS
+- **⑧ 模拟电路（AMS）与 PCB 板级（7 组｜模拟版图 21.3% · 板级原理图仅 8.15%）**：**Long-Horizon Analog**、**AnalogLayoutWorld**、**Board HWE-Bench**、OmniLayout / PCBnet、**CircuitSense**、AMSbench / AnalogCoder、LOADBench / FALCON
+- **⑨ 多模态 QA / MCP / DFT / ML-EDA（4 组｜3,614 多模态 QA · DFT/ATPG Agent 尚蓝海）**：**MMCircuitEval**、HW-MCP-Bench、**Testyard (DFT)**、CircuitNet 3.0 / ForgeEDA
+
 ### 类别 1：前端 RTL 代码生成与多语言 HDL（Frontend RTL & Multi-HDL）（共 9 组）
 > 【① 前端 RTL 代码生成与多语言】单模块 VerilogEval/RTLLM 已彻底饱和（92%–97%），2026 年全面转向真实 CPU 核（CPU-Eval）、万级形式化题库（RTL-BenchLS）、Tiny Tapeout 防污染活体榜（NotSoTiny）与 VHDL/Chisel/SpinalHDL 跨语言评测。
 | Benchmark & 出处 | 工具链 | 数据来源 | 执行范式 | 配合软件 / 工艺 | 判分 Judge | 最新模型表现 | 局限 / 空白 |
