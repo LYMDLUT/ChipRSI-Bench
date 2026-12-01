@@ -882,6 +882,54 @@
     transition: all .15s;
   }
   .fold-all-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  /* Universal Drag-and-Drop Reordering for All Blocks & Cards */
+  .draggable-block {
+    position: relative;
+    transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease, opacity .15s ease;
+  }
+  .drag-grip {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 12;
+    cursor: grab;
+    user-select: none;
+    font-size: 13px;
+    line-height: 1;
+    padding: 3px 6px;
+    border-radius: 5px;
+    color: var(--text-muted);
+    background: rgba(248, 250, 252, 0.92);
+    border: 1px solid var(--border);
+    opacity: 0;
+    transition: opacity .15s ease, color .15s ease, border-color .15s ease, background .15s ease;
+  }
+  .draggable-block:hover > .drag-grip,
+  .drag-grip:focus {
+    opacity: 1;
+  }
+  .drag-grip:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .drag-grip:active { cursor: grabbing; }
+  details.fold-box > .drag-grip { top: 10px; right: 12px; }
+  section.draggable-block > .drag-grip {
+    top: 38px;
+    right: 0;
+    font-size: 12px;
+    padding: 4px 9px;
+  }
+  .dragging-now {
+    opacity: 0.42 !important;
+    border-style: dashed !important;
+    border-color: var(--accent) !important;
+  }
+  .drag-over-target {
+    box-shadow: 0 0 0 2px var(--accent), 0 6px 18px rgba(37, 99, 235, 0.14) !important;
+    transform: translateY(-2px);
+  }
   .bench-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
   .mini-tag {
     font-size: 11px;
@@ -1128,7 +1176,8 @@
     </nav>
     <div class="sidebar-footer">
       <button class="fold-all-btn" id="toggleAllFolds" data-state="collapsed">展开全部工程细节</button>
-      <strong>阅读提示</strong>：默认精简展示核心结论，点击灰色折叠条按需展开工程细节。<br/>
+      <button class="fold-all-btn" id="resetDragOrder" style="margin-bottom:8px">重置拖拽排序</button>
+      <strong>交互提示</strong>：鼠标悬停任意卡片/模块右上角 <code>⋮⋮</code> 手柄即可自由拖动排序。<br/>
       <div class="sidebar-links">
         <a href="https://github.com/LYMDLUT/ChipRSI-Bench" target="_blank" rel="noopener noreferrer">GitHub 仓库首页 ↗</a>
         <a href="https://github.com/LYMDLUT/ChipRSI-Bench/blob/main/docs/BENCHMARK_DESIGN.md" target="_blank" rel="noopener noreferrer">完整设计方案 MD ↗</a>
@@ -4098,7 +4147,7 @@ window.addEventListener("DOMContentLoaded", () => {
 });
 
 // ===== 8. Scroll Spy =====
-const sections = document.querySelectorAll("main section");
+let sections = document.querySelectorAll("main section");
 const sideLinks = document.querySelectorAll("#sideNav a");
 const mobileLinks = document.querySelectorAll("#mobileNav a");
 
@@ -4114,6 +4163,157 @@ const observer = new IntersectionObserver(entries => {
 }, { rootMargin: "-20% 0px -65% 0px" });
 
 sections.forEach(s => observer.observe(s));
+
+// ===== 9. Universal Drag-and-Drop Reordering for Every Block & Card =====
+const DRAG_SELECTORS = [
+  "main > section",
+  ".grid-3 > .card",
+  ".grid-2 > .card",
+  ".nv-grid > .nv-card",
+  ".bench-grid > .bench-card",
+  ".overview-list > .overview-row",
+  ".roadmap > .rm-card",
+  ".discuss-list > .discuss-item",
+  "section > details.fold-box",
+  "section > .overview-dir",
+  "section > .table-wrap",
+  "section > .callout"
+].join(", ");
+
+let activeDragEl = null;
+const initialParentOrders = new WeakMap();
+
+function recordInitialOrder(parent) {
+  if (!parent || initialParentOrders.has(parent)) return;
+  initialParentOrders.set(parent, Array.from(parent.children));
+}
+
+function attachDragHandles(root = document) {
+  const blocks = root.querySelectorAll(DRAG_SELECTORS);
+  blocks.forEach((el, idx) => {
+    if (el.dataset.dragReady === "1") return;
+    el.dataset.dragReady = "1";
+    if (!el.dataset.dragId) {
+      el.dataset.dragId = el.id || `blk-${idx}-${Math.random().toString(36).slice(2, 6)}`;
+    }
+    el.classList.add("draggable-block");
+    recordInitialOrder(el.parentElement);
+
+    const grip = document.createElement("span");
+    grip.className = "drag-grip";
+    grip.textContent = el.tagName === "SECTION" ? "⋮⋮ 拖动章节" : "⋮⋮";
+    grip.title = "按住拖动可调整顺序";
+    el.appendChild(grip);
+
+    // Activate HTML5 draggable only when pressing the grip so text selection & sliders still work normally
+    grip.addEventListener("mousedown", e => {
+      e.stopPropagation();
+      el.setAttribute("draggable", "true");
+    });
+    grip.addEventListener("mouseup", () => {
+      el.removeAttribute("draggable");
+    });
+    grip.addEventListener("click", e => {
+      // Prevent accidental <summary> toggle or checklist click when clicking grip
+      e.preventDefault();
+      e.stopPropagation();
+    });
+
+    el.addEventListener("dragstart", e => {
+      e.stopPropagation();
+      activeDragEl = el;
+      el.classList.add("dragging-now");
+      if (e.dataTransfer) {
+        e.dataTransfer.effectAllowed = "move";
+        try { e.dataTransfer.setData("text/plain", el.dataset.dragId); } catch (_) {}
+      }
+    });
+
+    el.addEventListener("dragend", e => {
+      e.stopPropagation();
+      el.classList.remove("dragging-now");
+      el.removeAttribute("draggable");
+      document.querySelectorAll(".drag-over-target").forEach(n => n.classList.remove("drag-over-target"));
+      activeDragEl = null;
+    });
+
+    el.addEventListener("dragover", e => {
+      if (!activeDragEl || activeDragEl === el) return;
+      if (activeDragEl.parentElement !== el.parentElement) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
+      el.classList.add("drag-over-target");
+    });
+
+    el.addEventListener("dragleave", e => {
+      e.stopPropagation();
+      el.classList.remove("drag-over-target");
+    });
+
+    el.addEventListener("drop", e => {
+      if (!activeDragEl || activeDragEl === el) return;
+      const parent = el.parentElement;
+      if (activeDragEl.parentElement !== parent) return;
+      e.preventDefault();
+      e.stopPropagation();
+      el.classList.remove("drag-over-target");
+
+      const siblings = Array.from(parent.children);
+      const fromIdx = siblings.indexOf(activeDragEl);
+      const toIdx = siblings.indexOf(el);
+      if (fromIdx < toIdx) {
+        parent.insertBefore(activeDragEl, el.nextSibling);
+      } else {
+        parent.insertBefore(activeDragEl, el);
+      }
+      flashElement(activeDragEl);
+
+      // If top-level sections were reordered, sync sidebar nav order as well
+      if (activeDragEl.tagName === "SECTION" && parent.tagName === "MAIN") {
+        const sideNav = document.getElementById("sideNav");
+        const mobileNav = document.getElementById("mobileNav");
+        Array.from(parent.querySelectorAll(":scope > section")).forEach(sec => {
+          const sa = sideNav.querySelector(`a[href="#${sec.id}"]`);
+          const ma = mobileNav.querySelector(`a[href="#${sec.id}"]`);
+          if (sa) sideNav.appendChild(sa);
+          if (ma) mobileNav.appendChild(ma);
+        });
+      }
+    });
+  });
+}
+
+// Re-attach handles whenever #benchGrid is re-rendered
+const origRenderSurvey = renderSurvey;
+renderSurvey = function() {
+  origRenderSurvey();
+  attachDragHandles(document.getElementById("benchGrid"));
+};
+attachDragHandles(document);
+
+document.getElementById("resetDragOrder").addEventListener("click", () => {
+  document.querySelectorAll(".draggable-block").forEach(el => {
+    const p = el.parentElement;
+    const initChildren = initialParentOrders.get(p);
+    if (initChildren) {
+      initChildren.forEach(ch => { if (ch.parentElement === p) p.appendChild(ch); });
+    }
+  });
+  // Restore sidebar nav order
+  const mainEl = document.querySelector("main");
+  const sideNav = document.getElementById("sideNav");
+  const mobileNav = document.getElementById("mobileNav");
+  Array.from(mainEl.querySelectorAll(":scope > section")).forEach(sec => {
+    const sa = sideNav.querySelector(`a[href="#${sec.id}"]`);
+    const ma = mobileNav.querySelector(`a[href="#${sec.id}"]`);
+    if (sa) sideNav.appendChild(sa);
+    if (ma) mobileNav.appendChild(ma);
+  });
+  renderSurveyOverview();
+  attachDragHandles(document.getElementById("surveyOverview"));
+  renderSurvey();
+});
 </script>
 </body>
 </html>
