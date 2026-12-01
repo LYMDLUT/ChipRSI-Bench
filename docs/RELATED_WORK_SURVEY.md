@@ -144,11 +144,38 @@
 | **CircuitNet 1.0–3.0 & ForgeEDA & R2G & RosettaStone 2.0**<br/>北大 / UCSD / 中科大 (ICLR'26 · arXiv:2505.02016 / 2604.08810 / 2601.17520)<br/>[CircuitNet GitHub](https://github.com/circuitnet) · [ForgeEDA arXiv](https://arxiv.org/abs/2505.02016) · [R2G arXiv](https://arxiv.org/abs/2604.08810) · [RosettaStone 2.0](https://arxiv.org/abs/2601.17520) | 开源 | CircuitNet 3.0 涵盖 15,000+ 设计的多层版图特征图（拥塞、IR Drop、DRC、时序）；R2G 提供 30 个开源 IP 的 RTL/网表/布局 5 视图表示。 | 面向 GNN / 扩散模型 / CNN 等非 LLM 专用预测模型，同时为多模态物理 Agent 提供预训练视觉底座与标准对照配置。 | 以开源 OpenROAD / ORFS-Research（RosettaStone 2.0）与公开导出特征数据为主，部分数据由商业流脱敏生成。 | 拥塞/IR Drop 的 Pearson 相关系数与 NRMSE、DRC 预测 ROC-AUC、跨设计/跨工艺泛化误差。 | 扩散与多视图模型在同分布 IR Drop 预测可达 0.95 相关系数，但在未见架构与跨工艺迁移上仍有明显掉点；RosettaStone 2.0 成为 OpenROAD 学术复现统一底座。 | 属于静态感知/预测或参考流基准，不直接评测大语言模型 Agent 的多步决策与工具执行闭环。 |
 
 ---
-## 四、截至 2026.11 的红黄绿立项机会图谱（Research Gap 结论）
-- **🔴 已红海/已饱和（不建议再造基础考卷）**：单模块前端 Verilog 生成（VerilogEval 97%）、给定 Issue/PR 定位修已知 RTL Bug（北大 HWE-Bench 92.6%、CVDP Heavy 99%）、以及无新意的基础 OpenROAD 单目标调参壳子（PostEDA-Bench / PDAgent-Bench / CLOSER-Bench 已占位）。
-- **🟡 已有好考卷、但模型极烂（极适合做“新 Agent 架构 / RL 刷榜方法”）**：多目标帕累托后端 PPA（PostEDA-Bench 多目标仅 20%）、多步残余 DRC 几何清理（AgentDRC 30.4% / PostEDA L2-L3 2%–25%）、端到端 UVM 验证环境构建（DVBench 21.05%）、高密度大芯片宏布图（Industrial Floorplanning 31/100）、端到端 Spec→GDS（Build-A-Chip 16.6%）、模拟版图（AnalogLayoutWorld 21.3%）与板级原理图（Board HWE-Bench 8.15%）。
-- **🟢 仍几乎空白的新 Benchmark 蓝海（差异化极强）**：
-  1. **无提示规范级未知 Bug 挖掘**：不给 Issue 描述也不给单测，只给 Spec + 大型 SoC 代码库发现真实隐蔽 Bug（对照 VSpector）。
-  2. **流片前微创 ECO（Frozen-Layout ECO）**：冻结 99% 已布线版图与掩模层，在极小金属层改动预算内修掉残余时序/功能 Bug。
-  3. **让 Agent 直接改 EDA 引擎 C++ 源码（Source-Level EDA Optimization Bench）**：把 `AuDoPEDA` 扩展为标准化、防作弊、跨工具的多模型排行榜。
-  4. **可测性设计（DFT / ATPG / 故障仿真）Agent 基准**：基于 `Testyard`（13 颗开源 RISC-V SoC）构建首个 LLM/Coding Agent DFT 评测闭环。
+## 四、关键调研结论与“降维级”立项建议（2026.11 团队决策参考）
+
+### 4.1 红黄绿格局定性
+
+- **🔴 红海 / 已饱和（别再造基础考卷）**：单模块前端 Verilog 生成（`VerilogEval` 92%–97%）、照着 Issue 修已知 RTL Bug（北大 `HWE-Bench` v1.1 达 92.6%、`CVDP Heavy` 审计版 99%），以及无新意的基础 OpenROAD 调参壳子（`PostEDA-Bench` / `PDAgent-Bench` / `PlaceReasoner` / `CLOSER-Bench` 已密集占位；物理 ECO 也已出现 `WaveletECO` / `AgenticECO`）。
+- **🟡 已有好考卷 · 模型全线翻车（最适合做“新方法 / RL 刷榜”）**：端到端造芯 `Build-A-Chip` 仅 **16.6% / 8.7%**；后端多目标 PPA `PostEDA-Bench` 仅 **20.0%**（Opus 5 拿负分 NIS `-1.39`）、多步残余 DRC 仅 **2%–25%**（`AgentDRC` 30.4%）；从零搭 UVM 验证环境 `DVBench` 仅 **21.05%**；模拟版图 `AnalogLayoutWorld` 仅 **21.3%**；板级原理图 `HWE-Bench` 仅 **8.15%**。
+- **🟢 非增量“降维级”空白（换范式造新 Benchmark）**：全网 60 组基准几乎全在考 AI 当**“按提示写代码/调参数的初级执行员”**，集体漏掉了 3 个更高维角色，全部有现成公开开源数据可批量挖掘且具备 100% 客观自动 Judge。
+
+### 4.2 三大非增量“降维级”新 Benchmark 候选方案
+
+1. **方案 1（★★★★★ 最推荐）：盲挖真实芯片“零日 Bug”基准（Blind Hardware Bug Discovery）**
+   - **降维卖点**：从“照着 Issue 开卷修错（已 92% 饱和）”翻转为“零提示盲测猎虫”——复刻芯片流片前最烧钱的未知硅片缺陷发现。
+   - **公开数据怎么挖**：从 `OpenTitan / CVA6 / XiangShan / Rocket-Chip / Ibex / Caliptra` 批量爬取真实历史 Bug-Fix PR（天然配对 `Commit A` 有 Bug 旧版 + `Commit B` 修好新版），删光 Issue 描述与人类单测，并混入 20%–30% 健康版本作为负样本防瞎报。
+   - **铁血 Judge**：双版本差分裁决（Differential Commit Oracle）——Agent 必须交出可执行复现激励/断言，满足 `Commit A FAIL` 且 `Commit B PASS` 才算真正发现；随新 PR 自动滚动更新天然防污染。
+
+2. **方案 2（★★★★★ 无缝复用现有 OpenROAD 底座）：白盒改写 EDA 内核 C++ 源码基准（芯片界 KernelBench / AlgoTune）**
+   - **降维卖点**：从考 AI 当“EDA 软件操作员（调参数）”升维到考 AI 当“EDA 算法科学家”——直接修改 `Yosys / ABC / OpenROAD / Verilator` 的 C++ 内核算法源码提 QoR 与速度。
+   - **公开数据怎么挖**：全部白盒引擎开源，从 `ORFS / ChiPBench / RosettaStone 2.0` 严格切分调优训练集 vs 隐藏未见大芯片与新工艺测试集（堵死特判作弊）。
+   - **铁血 Judge**：C++ 编译 + 回归单测 + `Yosys EQY` 形式化逻辑等价 + 隐藏芯片/新工艺上 0 DRC/0 Hold 门禁下的几何平均 PPA 与运行加速比；已有 `HELIX (ICCAD'26) / AuDoPEDA / GR-Evolve` 验证学术热度，但尚无统一多模块跨工艺标准化榜单。
+
+3. **方案 3（★★★★☆ 软硬协同蓝海）：硅片勘误与跨“软硬边界”救火基准（Silicon Errata & HW-SW Co-Debug）**
+   - **降维卖点**：打破 60 篇基准的“纯硬件孤岛”——模拟已流片芯片（RTL 物理锁死一比特不能改），考 AI 从软件异常反推底层硅片缺陷并写固件/驱动 Workaround。
+   - **公开数据怎么挖**：Linux Kernel `arch/riscv/errata` & `arm64/cpu_errata` 真实芯片勘误案例 + `OpenTitan / LiteX / CVA6 / Chipyard` 自带的 RTL + 裸机 C 固件 + Verilator 联合仿真 PR。
+   - **铁血 Judge**：在锁死缺陷 RTL 的 Verilator 软硬联合仿真里编译运行 Agent 软件补丁，要求消除硬件死锁/数据错乱、回归全绿且性能/指令开销不超限。
+
+### 4.3 三大降维方案决策对比表
+
+| 决策维度 | 方案 1：盲挖真实芯片零日 Bug | 方案 2：白盒改写 EDA 内核 C++ 源码 | 方案 3：硅片勘误 & 软硬协同救火 |
+| :--- | :--- | :--- | :--- |
+| **对芯片新手友好度** | **高**（Git 仓库挖掘 + Verilator 差分，无物理深坑） | **中高**（C++ 算法优化 + 直接复用现有 OpenROAD 底座） | **中**（需同时理清裸机 C 固件/驱动与硬件总线） |
+| **公开数据规模上限** | **极高**（开源芯片仓数百上千历史 PR，持续长新题） | **高**（5–6 核心 EDA 模块 × 数十公开芯片 × 多工艺矩阵） | **中**（精选跨软硬边界真实勘误与联合仿真案例，约 50–150 题） |
+| **Judge 客观干净度** | **满分**（双 Commit 差分：`旧版 FAIL + 新版 PASS`） | **满分**（单测 + EQY 等价 + 隐藏芯片/工艺真实 PPA 增益） | **高**（锁死缺陷 RTL 软硬联合仿真全绿 + 开销门禁） |
+| **顶会故事与稀缺度** | **极强**（接棒饱和的 HWE-Bench，AI 安全 + 芯片顶会通吃） | **极强**（抢占“芯片界 KernelBench / AlgoTune”首个标准席位） | **强**（软硬协同与 Bring-up 唯一空白带） |
+
+> **坦诚建议**：若想冲**新 Benchmark 顶会**，优先在 **方案 1（盲挖零日硅片 Bug）** 与 **方案 2（白盒改写 EDA C++ 内核）** 中二选一（100% 客观 Judge、不依赖商业流片经验、1–2 周可拉出最小原型）；若想冲**新方法 / RL / Agent 顶会**，则直接在 `PostEDA-Bench`、`AgentDRC`、`DVBench` 或 `Build-A-Chip` 上做物理感知 RL / 混合 Agent 大幅刷榜。

@@ -1224,10 +1224,93 @@
         </table>
       </div>
 
+      <h3>2.4 关键调研结论与“降维级”立项建议（2026.11 团队拍板参考）</h3>
+      <p style="margin-bottom:14px">
+        看完 9 大类 60 组基准后最容易产生的疑问是：<strong>“好像每个芯片环节都有人发 Benchmark 了，现在还有非增量的好机会吗？”</strong> 结论非常明确——<strong>如果继续按“切片出执行题”的旧范式，确实已成红海；但如果把视角从“增量扩题”切到“换范式降维”，仍有 3 个公开可挖、Judge 极干净的顶会级蓝海</strong>：
+      </p>
+
+      <div class="grid-3" style="margin-bottom:16px">
+        <div class="card" style="border-top:3px solid var(--red)">
+          <div class="card-title" style="color:var(--red)">红海 / 已饱和（别再造基础考卷）</div>
+          <p><strong>前端单模块与“照着 Issue 修已知 Bug”已被大模型打穿</strong>：<a class="xref-inline" data-jump-bench="verilogeval">VerilogEval</a> 92%–97%，北大 <a class="xref-inline" data-jump-bench="hwe-bugrepair">HWE-Bench</a> v1.1 达 92.6%，<a class="xref-inline" data-jump-bench="cvdp">CVDP Heavy</a> 审计版 99%；基础 OpenROAD 调参壳子也已被 <a class="xref-inline" data-jump-bench="posteda-bench">PostEDA-Bench</a> / <a class="xref-inline" data-jump-bench="pdagent-bench">PDAgent-Bench</a> / <a class="xref-inline" data-jump-bench="closer-bench">CLOSER-Bench</a> 密集占位，物理 ECO 也已出现 WaveletECO / AgenticECO。</p>
+        </div>
+        <div class="card" style="border-top:3px solid var(--amber)">
+          <div class="card-title" style="color:var(--amber)">已有好考卷 · 模型全线翻车（适合做新方法/RL）</div>
+          <p><strong>真正卡住所有前沿模型的是物理实现、系统级验证与模拟/板级电路</strong>：<a class="xref-inline" data-jump-bench="buildachip">Build-A-Chip</a> 仅 <strong>16.6% / 8.7%</strong>，<a class="xref-inline" data-jump-bench="posteda-bench">PostEDA</a> 多目标 PPA 仅 <strong>20.0%</strong>（Opus 5 负分）、残余 DRC 仅 <strong>2%–25%</strong>，<a class="xref-inline" data-jump-bench="dvbench">DVBench</a> 搭 UVM 仅 <strong>21.05%</strong>，<a class="xref-inline" data-jump-bench="analoglayoutworld">AnalogLayoutWorld</a> 仅 <strong>21.3%</strong>，板级 <a class="xref-inline" data-jump-bench="hwe-board">HWE-Bench</a> 仅 <strong>8.15%</strong>——极适合做<strong>物理感知 RL / 混合 Agent 直接刷榜</strong>。</p>
+        </div>
+        <div class="card" style="border-top:3px solid var(--green)">
+          <div class="card-title" style="color:var(--green)">非增量“降维级”空白（换范式造新 Bench）</div>
+          <p>全网 60 组基准几乎都在考 AI 当<strong>“按提示写代码/调参数的初级执行员”</strong>，集体漏掉了 3 个更高维角色：<strong>① 无提示盲挖真实芯片零日 Bug</strong>、<strong>② 白盒改写 EDA 内核 C++ 算法源码</strong>、<strong>③ 流片锁死后的跨软硬边界硅片勘误救火</strong>——均具备现成开源富矿与 100% 客观自动 Judge。</p>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:16px">
+        <div class="card" style="border-color:var(--accent-border);box-shadow:0 1px 6px rgba(37,99,235,0.06)">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <span class="mini-tag blue">降维方案 1 · 最推荐</span>
+            <span class="stars">★★★★★</span>
+          </div>
+          <div class="card-title">盲挖真实芯片“零日 Bug”基准（Blind Bug Discovery）</div>
+          <div class="bench-spec-box" style="margin-top:8px">
+            <div class="spec-row"><span class="spec-k">降维卖点</span><span class="spec-v">从“照着 Issue 开卷修错（已 92% 饱和）”翻转为“<strong>零提示盲测猎虫</strong>”——复刻芯片流片前最烧钱的未知缺陷发现。</span></div>
+            <div class="spec-row"><span class="spec-k">公开数据源</span><span class="spec-v">批量挖掘 OpenTitan / CVA6 / XiangShan / Rocket-Chip / Ibex / Caliptra 历史 Bug-Fix PR（天然配对 <code>Commit A</code> 旧版 + <code>Commit B</code> 修好版），<strong>删光 Issue 与单测</strong>，并混入 20–30% 健康负样本防瞎报。</span></div>
+            <div class="spec-row"><span class="spec-k">铁血 Judge</span><span class="spec-v"><strong>双版本差分裁决（Differential Commit Oracle）</strong>：Agent 必须交出可执行复现激励/断言，满足 <code>Commit A FAIL</code> 且 <code>Commit B PASS</code> 才得分；随新 PR 自动滚动防污染。</span></div>
+            <div class="spec-row sota-row"><span class="spec-k">为何非增量</span><span class="spec-v">接棒饱和的北大 HWE-Bench，对标软件零日发现（Zero-Day Bench），无需商业 JasperGold，SOTA 大概率从 92% 暴跌至个位数/十几%。</span></div>
+          </div>
+        </div>
+
+        <div class="card" style="border-color:var(--accent-border);box-shadow:0 1px 6px rgba(37,99,235,0.06)">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <span class="mini-tag green">降维方案 2 · 无缝复用现有底座</span>
+            <span class="stars">★★★★★</span>
+          </div>
+          <div class="card-title">白盒改写 EDA 内核 C++ 源码基准（芯片界 KernelBench）</div>
+          <div class="bench-spec-box" style="margin-top:8px">
+            <div class="spec-row"><span class="spec-k">降维卖点</span><span class="spec-v">从考 AI 当“EDA 软件操作员（调参数）”升维到考 AI 当“<strong>EDA 算法科学家</strong>”——直接改写 EDA C++ 底层算法内核！</span></div>
+            <div class="spec-row"><span class="spec-k">公开数据源</span><span class="spec-v">白盒引擎全开源（Yosys/ABC 综合、OpenROAD <code>gpl/dpl/cts/grt/rsz</code>、Verilator）；从 ORFS / ChiPBench / RosettaStone 2.0 严格切分<strong>调优训练集 vs 隐藏未见大芯片+新工艺测试集</strong>。</span></div>
+            <div class="spec-row"><span class="spec-k">铁血 Judge</span><span class="spec-v">C++ 编译 + 回归单测 + <code>Yosys EQY</code> 逻辑等价证明 + <strong>隐藏芯片/新工艺</strong>上 0 DRC/0 Hold 门禁下的几何平均 PPA 与运行加速比（彻底堵死特判作弊）。</span></div>
+            <div class="spec-row sota-row"><span class="spec-k">为何非增量</span><span class="spec-v">UCSD 2026 已发 AuDoPEDA / HELIX (ICCAD'26) / GR-Evolve 验证顶会热度，但均是单模块方法论文，<strong>尚无跨模块跨工艺标准化统一榜单</strong>；可直接复用本机 OpenROAD 底座。</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <span class="mini-tag amber">降维方案 3 · 软硬协同蓝海</span>
+            <span class="stars">★★★★☆</span>
+          </div>
+          <div class="card-title">硅片勘误与跨“软硬边界”救火基准（Silicon Errata）</div>
+          <div class="bench-spec-box" style="margin-top:8px">
+            <div class="spec-row"><span class="spec-k">降维卖点</span><span class="spec-v">打破 60 篇基准的“纯硬件孤岛”：模拟已流片芯片（<strong>RTL 物理锁死一比特不能改</strong>），考 AI 从软件异常反推硅片缺陷并写固件/驱动 Workaround。</span></div>
+            <div class="spec-row"><span class="spec-k">公开数据源</span><span class="spec-v">Linux Kernel <code>arch/riscv/errata</code> &amp; <code>arm64/cpu_errata</code> 真实芯片勘误案例 + OpenTitan / LiteX / CVA6 / Chipyard 自带的 RTL + 裸机 C 固件 + Verilator 联合仿真 PR。</span></div>
+            <div class="spec-row"><span class="spec-k">铁血 Judge</span><span class="spec-v">在锁死缺陷 RTL 的 Verilator 软硬联合仿真中编译运行 Agent 软件补丁：必须消除硬件死锁/数据错乱、回归全绿且性能/指令开销不超限。</span></div>
+            <div class="spec-row sota-row"><span class="spec-k">为何非增量</span><span class="spec-v">直击 AMD ICCAD'26 Keynote 与 Redwood 强调的 Bring-up / 软硬协同痛点，全网 60 组 Benchmark 中几乎空白，系统顶会（ASPLOS/ISCA/DAC）极偏爱。</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>决策维度</th>
+              <th>方案 1：盲挖真实芯片零日 Bug</th>
+              <th>方案 2：白盒改写 EDA 内核 C++ 源码</th>
+              <th>方案 3：硅片勘误 &amp; 软硬协同救火</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>对芯片新手友好度</strong></td><td><strong>高</strong>（核心是 Git 仓库挖掘 + Verilator 差分，无物理深坑）</td><td><strong>中高</strong>（本质是 C++ 算法优化 + 复用现有 OpenROAD 底座）</td><td><strong>中</strong>（需同时理清裸机 C 固件/驱动与硬件总线）</td></tr>
+            <tr><td><strong>公开数据规模上限</strong></td><td><strong>极高</strong>（开源芯片仓数百上千历史 PR，按时间自动长新题）</td><td><strong>高</strong>（5–6 核心 EDA 模块 × 数十公开芯片 × 多工艺矩阵）</td><td><strong>中</strong>（精选跨软硬边界真实勘误与联合仿真案例，约 50–150 题）</td></tr>
+            <tr><td><strong>Judge 客观干净度</strong></td><td><strong>满分</strong>（双 Commit 差分：旧版 FAIL + 新版 PASS）</td><td><strong>满分</strong>（单测 + EQY 等价 + 隐藏芯片/工艺真实 PPA 增益）</td><td><strong>高</strong>（锁死缺陷 RTL 软硬联合仿真全绿 + 开销门禁）</td></tr>
+            <tr><td><strong>顶会故事与稀缺度</strong></td><td><strong>极强</strong>（接棒饱和的 HWE-Bench，AI 安全 + 芯片顶会通吃）</td><td><strong>极强</strong>（抢占“芯片界 KernelBench / AlgoTune”首个标准席位）</td><td><strong>强</strong>（软硬协同与 Bring-up 唯一空白带）</td></tr>
+          </tbody>
+        </table>
+      </div>
+
       <div class="callout green">
-        <strong>基于 75+ 篇最新调研的务实立项判断（2026.11 更新）：</strong><br/>
-        ① <strong>如果做新方法 / RL / Agent 论文（最推荐）</strong>：后端与端到端考卷已齐且开源，模型得分极低（PostEDA-Bench 多目标 PPA 20%、AgentDRC 30%、DVBench 21%、Build-A-Chip 16.6%、AnalogLayoutWorld 21.3%），直接在公认考场上做<strong>物理感知 RL / 视觉+BO 混合 Agent</strong> 大幅刷榜，说服力最强。<br/>
-        ② <strong>如果坚持做新 Benchmark 论文</strong>：必须避开已被 <code>PostEDA-Bench / TicTacBench / PDAgent-Bench / 北大 HWE-Bench</code> 占领的基础调参和已知 Bug 修复，聚焦 4 个真正空白点：<strong>(a) 无提示的规范级未知 Bug 挖掘（自动双版本判分）</strong>、<strong>(b) 冻结 99% 版图的流片前微创 ECO</strong>、<strong>(c) 让 Agent 直接改 EDA 底层 C++ 算法源码</strong>、<strong>(d) 跨工艺迁移防过拟合（回应 HWE CPU Opt 换平台崩盘现象）</strong>。（完整 75+ 篇学术调研底稿已同步至仓库 <code>docs/RELATED_WORK_SURVEY.md</code>）
+        <strong>给团队的坦诚建议（两条最稳路径二选一）：</strong><br/>
+        ① <strong>如果想冲新 Benchmark 顶会（降维、非增量、发挥软工与评测系统优势）</strong>：优先在 <strong>方案 1（盲挖真实芯片零日 Bug）</strong> 与 <strong>方案 2（白盒改写 EDA C++ 内核源码）</strong> 中二选一立项——两者 Judge 100% 客观零争议，且不需要依赖商业 3nm 流片经验或闭源 License，可直接用公开仓库 1–2 周拉出最小原型验真伪。<br/>
+        ② <strong>如果想冲新方法 / RL / Agent 顶会</strong>：不必重造后端基础调参考卷，直接去 <code>PostEDA-Bench</code>（多目标 20%）、<code>AgentDRC</code>（30.4%）、<code>DVBench</code>（21.05%）或 <code>Build-A-Chip</code>（16.6%）这些公认难题上用物理感知 RL / 视觉-BO 混合 Agent 大幅刷榜。（完整 75+ 篇底稿与结论已同步至 <code>docs/RELATED_WORK_SURVEY.md</code>）
       </div>
     </section>
 
