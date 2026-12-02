@@ -1194,7 +1194,7 @@
       <h1 class="hero-title">用真实芯片物理指标（PPA），评测 AI Agent 能把芯片设计做到什么程度</h1>
       <p class="hero-sub">
         写软件只要“跑通单元测试”就算完成，但造芯片里<strong>功能正确只是起步门槛</strong>——决定芯片能否量产的是<strong>性能（跑多快）、功耗（多省电）、面积（造价多低）</strong>，合称 <strong>PPA</strong>。
-        我们的目标是建立一个<strong>无需昂贵商业授权、全开源可复现、客观验证</strong>的芯片 Agent 评测基准。下方汇总了截至 2026 年 11 月的全行业调研结论、本机实测产物与后续立项方向，供团队讨论对齐。
+        我们的目标是建立一个<strong>无需昂贵商业授权、全开源可复现、客观验证</strong>的芯片 Agent 评测基准。下方汇总了截至 2026 年 12 月的全行业调研结论（含 Gen-0→Gen-3 模型代际重评）、本机实测产物与后续立项方向，供团队讨论对齐。
       </p>
 
       <div class="hero-pills">
@@ -1233,11 +1233,75 @@
 
     <!-- SECTION 2: RELATED WORK & BENCHMARK LANDSCAPE -->
     <section id="survey">
-      <div class="eyebrow">02 · Industry &amp; Academic Benchmark Survey (2023–2026.11)</div>
-      <h2>芯片领域 AI Benchmark 全景调研：9 大类 75+ 篇论文</h2>
+      <div class="eyebrow">02 · Industry &amp; Academic Benchmark Survey (2023–2026.12)</div>
+      <h2>芯片领域 AI Benchmark 全景调研：9 大类 75+ 篇论文（含模型代际重评）</h2>
       <p class="lead">
-        截至 <strong>2026 年 11 月</strong>，我们系统梳理了 <strong>9 大类、60 组基准工作（覆盖 75+ 篇论文）</strong>。为方便快速阅读，本节先给出<strong>核心结论与 3 个新立项方向</strong>及<strong>分类总览目录</strong>；完整的 60 组详细卡片与英伟达三代基准对比默认折叠，按需点击即可展开。
+        截至 <strong>2026 年 12 月</strong>，我们系统梳理了 <strong>9 大类、60 组基准工作（覆盖 75+ 篇论文）</strong>，并建立 <strong>Gen-0 → Gen-3 模型代际能力标尺</strong> 对全部基准重新定级——剔除“用老模型跑出的虚假低分”，锁定经 2026 下半年旗舰模型实测依然卡壳的真硬骨头。
       </p>
+
+      <h3>2.0 模型代际能力标尺（2024–2026.12）与基准真实价值重评</h3>
+      <div class="callout amber" style="margin-bottom:14px">
+        <strong>关键方法论校正（警惕“老模型低分错觉”）：</strong>不同论文跨越 2023–2026 年底，测试模型相差 <strong>2–3 个大代际</strong>。<code>GPT-4o</code>、<code>GPT-4.1</code>、<code>o1-preview</code>、<code>Claude 3.7</code> 在 2026 年底已是 1.5–2.5 年前的淘汰模型——<strong>旧论文的 20%–30% 低分，绝不等于今天的前沿模型做不到！</strong>典型案例是英伟达 <a class="xref-inline" data-jump-bench="cvdp">CVDP</a>：2025 年测 <code>GPT-4.1 (29%) / Claude 3.7 (34%)</code> 看似极难，但 2026 年底形式化审计修完坏单测后，<strong><code>Opus 5.5</code> 直接冲到 99%，连轻量级 <code>Haiku 5.5</code> 都达 92%</strong>，作为 2026 年底标尺已经明显过时偏简单。
+      </div>
+
+      <div class="table-wrap" style="margin-bottom:14px">
+        <table>
+          <thead>
+            <tr>
+              <th>模型代际</th>
+              <th>时间窗口</th>
+              <th>代表模型</th>
+              <th>通用编码基准水位</th>
+              <th>对芯片基准的价值判定含义</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Gen-0（已淘汰）</strong></td>
+              <td>2023–2024</td>
+              <td><code>GPT-3.5 / 4 / 4o</code>、<code>o1-preview</code>、<code>Claude 3.5</code></td>
+              <td>SWE-bench Verified ~30–50%，无成熟长程 Agent</td>
+              <td>用该代报出的低分<strong>完全失效</strong>，须降权审视（如 <a class="xref-inline" data-jump-bench="realbench">RealBench</a> 测 o1-preview、<a class="xref-inline" data-jump-bench="vhdl-repobench">Vhdl-RepoBench</a> 测 GPT-4o）</td>
+            </tr>
+            <tr>
+              <td><strong>Gen-1（过时过渡代）</strong></td>
+              <td>2025.01–2025.12</td>
+              <td><code>GPT-4.1</code>、<code>Claude 3.7 / 4 / 4.5</code>、<code>Gemini 2.5 Pro</code>、<code>DeepSeek-R1/V3</code></td>
+              <td>SWE-bench Verified ~60–75%，早期短程 Agent</td>
+              <td>落后当代旗舰 ~2 个大代际！当年 30% 左右的基准（<a class="xref-inline" data-jump-bench="cvdp">CVDP</a>、<a class="xref-inline" data-jump-bench="chipbench-rtl">ChipBench</a>）如今基本已被打穿</td>
+            </tr>
+            <tr>
+              <td><strong>Gen-2（2026H1 准前沿）</strong></td>
+              <td>2026.01–2026.07</td>
+              <td><code>GPT-5.2/5.4/5.6 Sol</code>、<code>Fable 5</code>、<code>Opus 5</code>、<code>Gemini 3/3.1 Pro</code>、<code>Qwen3.5</code></td>
+              <td>SWE-bench Verified 85–90%+，成熟长程 CLI 沙箱</td>
+              <td>单模块与常规前仿已拿高分（<a class="xref-inline" data-jump-bench="longhorizon-analog">Long-Horizon Analog</a> 已达 78%），但在多目标 PPA / 非 Verilog 上仍吃力</td>
+            </tr>
+            <tr class="ours-row">
+              <td><strong>Gen-3（当代旗舰）</strong></td>
+              <td><strong>2026.09–2026.12</strong></td>
+              <td><strong><code>Fable 5.1/5.2</code>、<code>Opus 5.5</code>、<code>GPT-6 Astra / 6.1 Sol / 6.2</code>、<code>Gemini 4</code>、<code>Kimi K3.1 Pro</code></strong></td>
+              <td>SWE-bench Verified 饱和（90s 高段）；转向 SWE-bench Pro (~89.9%) / Terminal-Bench 4</td>
+              <td><strong>真标尺：</strong>只有经 Gen-3 旗舰实测仍 &lt;35% 或跨工具泛化崩盘的基准，才具备长期硬核价值</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:18px">
+        <div class="card" style="border-left:3px solid var(--red)">
+          <div class="card-title" style="color:var(--red)">🔴 已过时 / 被 Gen-3 打穿（7 组）</div>
+          <p><a class="xref-inline" data-jump-bench="cvdp">CVDP Heavy</a>（审计后 <strong>Opus 5.5 99% / Haiku 5.5 92%</strong>）、<a class="xref-inline" data-jump-bench="verilogeval">VerilogEval / RTLLM</a>（92–97%）、<a class="xref-inline" data-jump-bench="chipbench-rtl">ChipBench</a>（30.7% → <strong>&gt;90.6%</strong>）、北大 <a class="xref-inline" data-jump-bench="hwe-bugrepair">HWE-Bench Bug</a>（v1.1 <strong>Kimi K3.1 92.6%</strong>）等——仅可作历史对照，不宜再当主标尺。</p>
+        </div>
+        <div class="card" style="border-left:3px solid var(--amber)">
+          <div class="card-title" style="color:var(--amber)">⚠️ 老模型低分 / Gen-2 局部难（38 组）</div>
+          <p><strong>26 组</strong>仅在 Gen-0/1 或早期 Gen-2 上报过低分（如 <a class="xref-inline" data-jump-bench="realbench">RealBench</a>、<a class="xref-inline" data-jump-bench="rtl-opt">RTL-OPT</a>、<a class="xref-inline" data-jump-bench="hwe-board">Board HWE 8.15%</a>、<a class="xref-inline" data-jump-bench="rtl-benchls">RTL-BenchLS</a>）；<strong>12 组</strong>经 Gen-2 实测呈分化（如 <a class="xref-inline" data-jump-bench="posteda-bench">PostEDA</a> 仅多目标 20% 保值、<a class="xref-inline" data-jump-bench="longhorizon-analog">Long-Horizon Analog</a> 78% 临近饱和）。</p>
+        </div>
+        <div class="card" style="border-left:3px solid var(--green)">
+          <div class="card-title" style="color:var(--green)">🔥 经 Gen-3 实测仍惨败（9 组真硬核）</div>
+          <p><a class="xref-inline" data-jump-bench="buildachip">Build-A-Chip</a>（16.6% / 8.7%）、<a class="xref-inline" data-jump-bench="dvbench">DVBench</a>（21.05%）、<a class="xref-inline" data-jump-bench="analoglayoutworld">AnalogLayoutWorld</a>（21.3%）、<a class="xref-inline" data-jump-bench="aichipbench">AIChipBench</a>（&lt;17/100）、<a class="xref-inline" data-jump-bench="floorplan-study">99 宏布图</a>（31.2/100）、<a class="xref-inline" data-jump-bench="hwe-cpuopt">HWE CPU Opt</a>（换 Vivado 崩盘）、<a class="xref-inline" data-jump-bench="agentdrc">AgentDRC</a>（30.4%）、<a class="xref-inline" data-jump-bench="silica-bench">SILICA</a>、<a class="xref-inline" data-jump-bench="secrtl-bench">SecRTL-Bench</a>。</p>
+        </div>
+      </div>
 
       <h3>2.1 调研结论与三个新立项方向</h3>
       <div class="grid-3" style="margin-bottom:16px">
@@ -1349,6 +1413,14 @@
               <option value="commercial">商业/闭源工具链</option>
               <option value="static">纯 QA / 静态数据集</option>
             </select>
+            <select class="tool-select" id="surveyEraFilter" title="按 2026.12 代际饱和状态筛选">
+              <option value="all">全部代际状态 (60)</option>
+              <option value="gen3_hard">🔥 Gen-3 实测仍极难 (9)</option>
+              <option value="gen2_near_sat">🟡 Gen-2 评测·高分/局部难 (12)</option>
+              <option value="old_model">⚠️ 仅老模型评测待复验 (26)</option>
+              <option value="saturated">🔴 已饱和 / 已过时 (7)</option>
+              <option value="infra">🧱 底座 / 蓝海设施 (6)</option>
+            </select>
             <label class="toggle-pill"><input type="checkbox" id="surveyTopOnly" /> 仅看必读标杆</label>
             <button class="btn-sm" id="toggleCardSpecs" data-open="0">展开全部卡片详表</button>
             <span class="survey-count" id="surveyCount">显示 60 / 60 项</span>
@@ -1380,7 +1452,7 @@
               <th>数据来源与规模</th>
               <th>配合软件 / 工艺</th>
               <th>核心 Judge 机制</th>
-              <th>最新模型表现（截至 2026.11）</th>
+              <th>最新模型表现（截至 2026.12）</th>
             </tr>
           </thead>
           <tbody>
@@ -1428,14 +1500,14 @@
 
             <div class="nv-card">
               <div class="nv-head">
-                <span class="mini-tag blue">第 2 代 · 2025–26</span>
-                <span class="stars">★★★★★</span>
+                <span class="mini-tag amber">第 2 代 · 2025（已过时）</span>
+                <span class="stars">★★★☆☆</span>
               </div>
               <div class="bench-name"><a class="xref-inline" data-jump-bench="cvdp">CVDP v1.0 &amp; v1.1 Heavy</a></div>
               <div class="bench-org">NVIDIA &amp; Turing (arXiv:2506.14074)</div>
-              <span class="score-chip mid">2025: 34% → 2026 Heavy 审计版: 99%</span>
+              <span class="score-chip sat">2025 老模型 34% → 2026 Heavy 审计版 99%（已饱和）</span>
               <p style="font-size:13px;margin:0"><strong>做什么</strong>：原版 783 题（约 35 位资深工程师手写，13 大类）+ v1.1 Heavy 100 题（40 个 GitHub 仓库注错，含 36 道 RISC-V），拆 Non-Agentic / Agentic 与开源/商业仿真器。</p>
-              <p style="font-size:13px;margin:0"><strong>审计点评</strong>：前端影响力最大，但 2026 年底 ChipAgents 形式化审计发现 Heavy 子集仅 7% 题面与单测完全一致，修完单测后 Opus 5.5 达 99% 且能认出源仓库（数据污染）；仍无后端 P&amp;R。</p>
+              <p style="font-size:13px;margin:0"><strong>代际重评</strong>：2025 年用 Gen-1 老模型（GPT-4.1 29% / Claude 3.7 34%）显得很难；但 2026 年底 ChipAgents 形式化审计发现原集 ~85% 题面与测试存在矛盾，修完 Heavy 单测后 <strong>Opus 5.5 达 99%、轻量 Haiku 5.5 也达 92%</strong>，作为 2026 年底标尺已经明显过时偏简单。</p>
               <div class="bench-footer">
                 <div class="link-row">
                   <a class="ext-link" href="https://arxiv.org/abs/2506.14074" target="_blank" rel="noopener noreferrer">arXiv ↗</a>
@@ -1470,6 +1542,90 @@
             ① <a class="xref-inline" data-jump-bench="hwe-board">板级原理图 HWE-Bench (arXiv:2603.18102)</a>：300 题板级原理图 + 2,914 IC 手册，最强模型仅 8.15%。<br/>
             ② 北大 <a class="xref-inline" data-jump-bench="hwe-bugrepair">仓库级修 Bug HWE-Bench (arXiv:2604.14709)</a>：6 个开源硬件仓 417 条真实 PR，v1.1 Kimi K3.1 Pro 已达 92.6%。<br/>
             ③ <a class="xref-inline" data-jump-bench="hwe-cpuopt">RISC-V CPU 性能优化 HWE Bench (hwebench.com)</a>：在 3 块 FPGA 板上卷整颗 RISC-V 核实际性能，暴露换板崩盘。
+          </div>
+        </div>
+      </details>
+
+      <h3>2.4 布局与布线（P&amp;R）深度专项调研：3 层介入范式 × 7 大子阶段 × 3 个 P&amp;R 真空白</h3>
+      <p>如果团队最终聚焦<strong>布局与布线（P&amp;R）</strong>，外层调 <code>config.mk</code>（Level 1）和 KLayout 修少量残余 DRC（Level 2）在 2026 下半年均已扎堆。下面按 <strong>3 层 AI 介入深度</strong> 与 <strong>7 个真实物理子阶段</strong> 精准锁定能抗住 Gen-3/Gen-4 模型的真正蓝海：</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>AI 介入深度</th>
+              <th>Agent 实际修改/输出什么</th>
+              <th>2024–2026 代表工作</th>
+              <th>2026.12 拥挤度与天花板</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Level 1：外层调参 / 脚本编排</strong></td>
+              <td>改 OpenROAD / Innovus 的 Tcl 脚本、阶段超参数或跨阶段树搜索</td>
+              <td><code>PostEDA-Bench</code>、<code>PDAgent-Bench</code>、<code>ORFS-Agent</code>、<code>AgenticPD</code>、<code>OpenLayout-Bench</code></td>
+              <td><span class="mini-tag red">已拥挤</span> 受限于工具暴露的静态超参上限，无法修底层算法缺陷</td>
+            </tr>
+            <tr>
+              <td><strong>Level 2：几何动作 / 局部版图编辑</strong></td>
+              <td>直接输出宏坐标、局部单元交换/Buffer Sizing，或 KLayout 改金属多边形修 DRC</td>
+              <td>宏摆放 <code>PlaceReasoner / VeoPlace / ChiPBench</code>；ECO <code>WaveletECO / AgenticECO</code>；DRC <code>DAC26_DRC / EvoDRC / AgentDRC</code></td>
+              <td><span class="mini-tag amber">局部有效 / DRC 扎堆</span> 百万级标准单元与数千 DRV 靠局部修补无解</td>
+            </tr>
+            <tr class="ours-row">
+              <td><strong>Level 3：重写 P&amp;R 底层 C++/CUDA 算法源码</strong></td>
+              <td>让 Coding Agent 读并重写 <code>DREAMPlace / RePlAce / DPO / Resizer / FastRoute / CUGR / TritonRoute</code> 核心算法源码</td>
+              <td>仅 3 篇单点方法论文：<code>2504.17801</code>（GP）、<code>AuDoPEDA</code>（DPO/RSZ）、<code>GR-Evolve</code>（GR）</td>
+              <td><span class="mini-tag green">核心蓝海</span> <strong>尚无统一防过拟合跨模块 Benchmark，且最耗时的详细布线 TritonRoute 至今 0 人触碰！</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid-3" style="margin:14px 0">
+        <div class="card" style="border-color:var(--accent-border)">
+          <span class="mini-tag blue" style="margin-bottom:6px;display:inline-block">P&amp;R 蓝海 1 · 强烈推荐</span>
+          <div class="card-title">P&amp;R-AlgoBench：改 P&amp;R 四大引擎 C++/CUDA 算法源码</div>
+          <p>以 OpenROAD（<code>RePlAce / DPO / Resizer / FastRoute / TritonRoute</code>）与 <code>DREAMPlace</code> 为靶标，设 20–30 个核心算法改进任务；<strong>Seen 小电路开发 → Unseen <code>ISPD 2025/2026/2019</code> 百万门隐藏大电路与跨工艺泛化验收</strong>，天然抗 Gen-3 过拟合且永不封顶。</p>
+        </div>
+        <div class="card">
+          <span class="mini-tag green" style="margin-bottom:6px;display:inline-block">P&amp;R 蓝海 2 · 跨阶段协同</span>
+          <div class="card-title">高密度 / 强阻挡下的原生可布线性收敛</div>
+          <p>直击利用率为 65%–85% + 宏/PDN 阻挡产生数千 DRV 的难题：让 Agent 跨阶段协同 Cell Padding / DPO 打散 + 全局布线层容量 + <strong>TritonRoute 动态惩罚权重调度</strong>，追求原生清零 DRV 而不崩时序。</p>
+        </div>
+        <div class="card">
+          <span class="mini-tag amber" style="margin-bottom:6px;display:inline-block">P&amp;R 蓝海 3 · 最新工业赛题</span>
+          <div class="card-title">ISPD 2025/2026 &amp; Open3DBench Agent 化</div>
+          <p>把刚开源但尚无 LLM 榜单的三大工业底座——<code>ISPD 2026</code>（140 万门 ASAP7 多阈值含 PDN 阻挡）、<code>ISPD 2025</code>（Ariane/NVDLA/Mempool）与 <code>Open3DBench</code>（3D-IC）——率先封装为隔离裁判 Agent 基准。</p>
+        </div>
+      </div>
+
+      <details class="fold-box" id="foldPnR7Stages">
+        <summary>
+          <span class="fold-sum-left"><span class="fold-chevron">▶</span>展开查看：布局与布线（P&amp;R）7 大真实工程子阶段详表（开源引擎 / ISPD·ICCAD 赛题 / 2025–2026 最新论文）</span>
+          <span class="fold-badge">7 大子阶段全景拆解</span>
+        </summary>
+        <div class="fold-body">
+          <div class="table-wrap" style="margin:0">
+            <table>
+              <thead>
+                <tr>
+                  <th>P&amp;R 子阶段</th>
+                  <th>开源核心引擎</th>
+                  <th>权威公开赛题 / 基准底座</th>
+                  <th>2025–2026 代表 AI / LLM 进展</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>1. 布图与宏摆放</strong></td><td>OpenROAD <code>HierRTLMP</code> / <code>DREAMPlace</code> / <code>AutoDMP</code></td><td><code>ChiPBench</code> (20 电路)、<code>PlaceReasoner-Bench</code> (16 题 401 宏)、<code>Industrial Floorplan</code> (99 宏)</td><td><code>PlaceReasoner-Beta</code> 降布线后 TNS 61.2%；<code>VeoPlace</code> VLM 引导 Superblue；<code>LaMPlace</code> (ICLR'25) 降 WNS 43%</td></tr>
+                <tr><td><strong>2. 全局布局 (GP)</strong></td><td>OpenROAD <code>RePlAce</code> (<code>src/gpl</code>)、<code>DREAMPlace 4.3</code></td><td><code>ISPD 2005/06/15/19</code>、<code>MMS</code>、<code>DAC/ICCAD 2012/14/15 Superblue</code></td><td><code>2504.17801</code>（港中文/北大）进化 DREAMPlace 源码降 HPWL 5%–8.3%（最高 17%）；<code>AuDoPEDA</code> 改 <code>gpl</code> 降 ECP 10%</td></tr>
+                <tr><td><strong>3. 合法化与详细布局</strong></td><td>OpenROAD <code>OpenDP / DPO</code> (<code>src/dpo</code>)、<code>ABCDPlace</code></td><td><code>ICCAD 2017</code>、<code>ISPD 2015/19</code>、<code>ORFS</code> 标准核</td><td><code>AuDoPEDA</code> 重写 <code>dpo</code> 交换器降真实布线线长 5.96%；<code>GPlaceRL</code> (2610.06489) GAT+PPO 降 HPWL 3%–33%</td></tr>
+                <tr><td><strong>4. 缓冲、Sizing 与 CTS</strong></td><td>OpenROAD <code>Resizer</code> (<code>src/rsz</code>)、<code>TritonCTS</code></td><td><strong><code>ISPD 2026 Contest</code></strong>（ASAP7 Multi-VT 8+4 题，1.5万–140万实例，含固定宏与 PDN 阻挡！）</td><td><code>ResizerAgent</code> (MLCAD'26) 动态编排修复；<code>AuDoPEDA</code> 重构 <code>rsz</code> 功耗回收降总功耗 19.38%</td></tr>
+                <tr><td><strong>5. 全局布线 (GR)</strong></td><td>OpenROAD <code>FastRoute 4.1</code>、<code>CUGR 2.0</code>、<code>SPRoute 2.0</code></td><td><code>ICCAD 2019</code>、<code>ISPD 2024</code> (50M 单元)、<strong><code>ISPD 2025 Contest</code></strong>（Ariane/NVDLA/Mempool 接 OpenROAD 真实时序功耗）</td><td><strong><code>GR-Evolve</code></strong> (2604.22234) 进化 FastRoute/CUGR/SPRoute C++ 源码降详细布线后线长 8.72%（偏单电路过拟合）</td></tr>
+                <tr><td><strong>6. 详细布线与残余 DRC</strong></td><td>OpenROAD <code>TritonRoute</code> (<code>src/drt</code>)、<code>KLayout</code></td><td><code>ISPD 2018/19</code>、<code>DAC26_DRC_Benchmark</code>、<code>PostEDA DRC</code>、<code>AgentDRC</code></td><td>离线 RL (2512.03594 / 2609.08232) 动态调 TritonRoute 代价提速 3×、降 DRV 92.3%；<strong>LLM 源码进化至今空白！</strong></td></tr>
+                <tr><td><strong>7. 物理 ECO 与 3D-IC</strong></td><td>OpenROAD / <code>TaiWei</code> 3D 流 / <code>Open3DBench</code></td><td><code>WaveletECO</code> (22 设计)、<code>AgenticPD</code> 阶段树、<code>Open3DBench</code> (<code>NanGate45_3D</code> / ICCAD 22/23)</td><td><code>WaveletECO</code> 微调 9B 胜 GPT-6 且成本 1/147；<code>AgenticECO</code> 3D 键合修 7/9；2D TritonRoute 在 3D-IC 频发 DRT Fail</td></tr>
+              </tbody>
+            </table>
           </div>
         </div>
       </details>
@@ -2164,6 +2320,8 @@ function jumpToSurveyCat(cat, originLabel) {
   document.getElementById("surveyTopOnly").checked = false;
   const toolEl = document.getElementById("surveyToolFilter");
   if (toolEl) toolEl.value = "all";
+  const eraEl = document.getElementById("surveyEraFilter");
+  if (eraEl) eraEl.value = "all";
   renderSurvey();
   const anchor = document.getElementById("surveyCats");
   if (anchor) anchor.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -2182,9 +2340,12 @@ function jumpToBench(benchId, opts = {}) {
   const searchEl = document.getElementById("surveySearch");
   const topEl = document.getElementById("surveyTopOnly");
   const toolEl = document.getElementById("surveyToolFilter");
+  const eraEl = document.getElementById("surveyEraFilter");
+  const itemEra = benchEraMap[item.id] || "old_model";
   if (searchEl.value.trim()) searchEl.value = "";
   if (topEl.checked && !item.topPick) topEl.checked = false;
   if (toolEl && toolEl.value !== "all" && toolEl.value !== item.openTool) toolEl.value = "all";
+  if (eraEl && eraEl.value !== "all" && eraEl.value !== itemEra) eraEl.value = "all";
   if (curSurveyCat !== "all" && curSurveyCat !== item.cat) {
     curSurveyCat = item.cat;
   }
@@ -2315,7 +2476,7 @@ renderPipe(3);
 
 // ===== 1B. Interactive Industry Benchmark Survey Explorer (9 Categories, 60 Entries / 75+ Papers) =====
 const surveyCatInfo = {
-  all: "截至 2026 年 11 月，共收录 9 大类别、60 组结构化卡片（覆盖 75+ 篇顶会与 arXiv 芯片 AI Benchmark）。每张卡片拆解 6 维信息：数据来源、执行范式、配合软件/工艺、判分 Judge、最新模型表现与局限。支持按关键词全字段检索与按开源/商业工具链筛选。",
+  all: "截至 2026 年 12 月，共收录 9 大类别、60 组结构化卡片（覆盖 75+ 篇顶会与 arXiv 芯片 AI Benchmark）。每张卡片均标出 2026.12 模型代际饱和定级，并拆解 6 维工程配置：数据来源、执行范式、配合软件/工艺、判分 Judge、最新模型表现与局限。支持按关键词全字段检索、按工具链及按代际状态筛选。",
   frontend: "【① 前端 RTL 代码生成与多语言】单模块 VerilogEval/RTLLM 已彻底饱和（92%–97%），2026 年全面转向真实 CPU 核（CPU-Eval）、万级形式化题库（RTL-BenchLS）、Tiny Tapeout 动态更新基准（NotSoTiny）与 VHDL/Chisel/SpinalHDL 跨语言评测。",
   verif: "【② 验证、断言、波形与 Debug】修已知 Bug 已接近饱和（北大 HWE-Bench 92.6%、CVDP Heavy 审计版 99%）；真正难的是从零建整套 UVM 验证环境（DVBench 仅 21%）、大核故障定位（BluesFL 20%）、复杂波形推理（WaveformQA）与无提示的规范级未知 Bug 挖掘。",
   synth: "【③ RTL-PPA 优化与时序收敛】给定功能正确但 PPA 很烂的 RTL，考模型改微架构/流水线以通过布线后时序收敛（TicTacBench 53.3%）、逼近专家 PPA（RTL-OPT / Pluto / CktEvo），或在 FPGA 上卷整颗 RISC-V 核性能（HWE Bench CPU Opt 揭露换板崩盘现象）。",
@@ -2336,9 +2497,9 @@ const surveyBenches = [
     org: "NVIDIA Research & Turing · arXiv:2506.14074 (2025–2026)",
     cat: "frontend",
     openTool: "hybrid",
-    stars: "★★★★★",
-    topPick: true,
-    tags: [["783+100 Heavy 题", "blue"], ["开源+商业双仿真", "green"], ["含 36 道 RISC-V", "amber"]],
+    stars: "★★★☆☆",
+    topPick: false,
+    tags: [["2025 里程碑 · 2026 已饱和", "red"], ["783+100 Heavy 题", "blue"], ["含 36 道 RISC-V", "amber"]],
     what: "生产级多文件 RTL 生成、修改、IP 复用、Testbench、SVA 断言与 Debug，首分 Non-Agentic 与 Agentic。",
     dataSource: "原版 783 题由约 35 名 4+ 年经验硬件工程师从零手写（1,313 题筛出）；v1.1 Heavy 100 题改自 40 个 GitHub 公开仓库（含 13 个 RISC-V 核共 36 题，人为注错/改需求）。",
     execModel: "Non-Agentic 单轮代码生成 + Agentic Docker 沙箱多轮工具交互（可改多文件并运行工具）。",
@@ -2403,9 +2564,9 @@ const surveyBenches = [
     org: "学术界 · arXiv:2601.21448 (Jan 2026, Nov 2026 修订)",
     cat: "frontend",
     openTool: "open",
-    stars: "★★★★☆",
-    topPick: true,
-    tags: [["层次化 CPU IP", "blue"], ["参考模型生成", "green"], ["开源仿真", "green"]],
+    stars: "★★★☆☆",
+    topPick: false,
+    tags: [["2026.10 已 >90.6%", "red"], ["层次化 CPU IP", "blue"], ["参考模型生成", "green"]],
     what: "评测多层级 Verilog 模块生成、0/1-shot 波形调试，以及 Python / SystemC / CXXRTL 黄金参考模型生成。",
     dataSource: "44 个层次化模块（来自 OJ 平台 + 开源 CPU IP 如 OpenMIPS 等）+ 89 个注错调试实例 + 132 个跨语言参考模型样本。",
     execModel: "单轮/1-shot 生成与基于波形的调试（支持 OpenAI / Claude / DeepSeek / Gemini / vLLM）。",
@@ -2563,9 +2724,9 @@ const surveyBenches = [
     org: "北京大学 Liang 组 · arXiv:2604.14709 (Apr 2026, v1.1 Nov 2026)",
     cat: "verif",
     openTool: "hybrid",
-    stars: "★★★★★",
-    topPick: true,
-    tags: [["硬件版 SWE-bench", "blue"], ["417 真实 GitHub PR", "green"], ["v1.1 已达 92.6%", "amber"]],
+    stars: "★★★☆☆",
+    topPick: false,
+    tags: [["v1.1 已达 92.6%", "red"], ["硬件版 SWE-bench", "blue"], ["417 真实 GitHub PR", "green"]],
     what: "首个仓库级真实硬件 Bug 修复基准，复刻 SWE-bench 范式，评估 Coding Agent 在大型开源处理器/SoC 仓库中修真实 Bug 的能力。",
     dataSource: "从 6 个顶级开源硬件仓 3 万+ PR 中筛出 417 例：OpenTitan(245)、香山 XiangShan(54)、Ibex(35)、CVA6(35)、Rocket Chip(32)、Caliptra(16)，跨 V/SV 与 Chisel。",
     execModel: "容器化多轮 Coding Agent（评估 7 模型 × 4 Agent 框，含 Kimi Code / Claude Code 等），输入真实 Issue/Bug 报告，输出代码补丁。",
@@ -3153,7 +3314,7 @@ const surveyBenches = [
     org: "学术界 · arXiv:2611.31876 (Nov 2026)",
     cat: "backend",
     openTool: "open",
-    stars: "★★★★☆",
+    stars: "★★★★★",
     topPick: true,
     tags: [["专攻 OpenROAD 残余 DRC", "red"], ["pass@1 仅 30.4%", "red"], ["开源 KLayout + ASAP7", "green"]],
     what: "专门评测多模态 Agent 修复“OpenROAD 自带修复器搞不定的残余物理设计规则违例（DRC）”的空间几何推理能力。",
@@ -3173,8 +3334,8 @@ const surveyBenches = [
     org: "学术界 · arXiv:2611.12048 (Nov 2026)",
     cat: "backend",
     openTool: "commercial",
-    stars: "★★★★☆",
-    topPick: false,
+    stars: "★★★★★",
+    topPick: true,
     tags: [["工业 99 宏 L 形布图", "red"], ["GPT-6 Astra 仅 31/100", "red"], ["下游 PG+布局实测", "blue"]],
     what: "在真实工业级高密度不规则布图实例上，对比专用系统（Nova-SI）与通用工程 Agent（GPT-6 Astra 等）的物理规划质量。",
     dataSource: "工业级单一大芯片实例：99 块硬宏单元、占用固定 L 形版图区域约 71% 面积，严苛局部拥塞与供电网约束。",
@@ -3625,7 +3786,7 @@ const surveyBenches = [
     execModel: "目前作为 EDA 算法与 DFT 流程的标准化基准电路集——尚无 LLM / Coding Agent 评测榜单！",
     toolchain: "开源 Chipyard + Hammer 驱动框架（底层支持对接商业/学术 ATPG 与故障仿真引擎，覆盖 SAF / TDF / SDF 故障模型）。",
     judge: "固定型/跳变型/小延迟故障覆盖率（Fault Coverage）、测试向量长度、DFT 面积与时序开销。",
-    sota: "工业界流片必过环节（DFT 占芯片开发极大工作量），但截至 2026 年 11 月在 LLM Agent Benchmark 领域几乎完全空白——极佳的差异化立项蓝海！",
+    sota: "工业界流片必过环节（DFT 占芯片开发极大工作量），但截至 2026 年 12 月在 LLM Agent Benchmark 领域几乎完全空白——极佳的差异化立项蓝海！",
     limit: "目前仅提供基准电路与流程基础设施，亟待包装成交互式 Agent 任务与隔离评分器。",
     links: [["arXiv 2611.21666", "https://arxiv.org/abs/2611.21666"]],
     related: ["cpu-eval", "dvbench", "circuitnet"]
@@ -3665,14 +3826,67 @@ const openToolLabels = {
   commercial: ["商业工具链", "red"],
   static: ["静态/纯QA", "blue"]
 };
+const eraStatusMeta = {
+  gen3_hard: ["🔥 Gen-3 实测仍难", "red"],
+  gen2_near_sat: ["🟡 Gen-2 评测·局部仍难", "amber"],
+  old_model: ["⚠️ 老模型旧分待复验", "amber"],
+  saturated: ["🔴 已饱和/已过时", ""],
+  infra: ["🧱 底座/蓝海设施", "blue"]
+};
+const benchEraMap = {
+  // Saturated / Outdated by 2026.12 Gen-3 standards (7)
+  "verilogeval": "saturated",
+  "cvdp": "saturated",
+  "chipbench-rtl": "saturated",
+  "hwe-bugrepair": "saturated",
+  "correctbench": "saturated",
+  "edacorpus": "saturated",
+  "asic-agent-bench": "saturated",
+  // Verified Hard on late-2026 Gen-3 frontier (GPT-6 / Fable 5.1 / Opus 5.5 / Gemini 4) (9)
+  "buildachip": "gen3_hard",
+  "dvbench": "gen3_hard",
+  "analoglayoutworld": "gen3_hard",
+  "aichipbench": "gen3_hard",
+  "floorplan-study": "gen3_hard",
+  "hwe-cpuopt": "gen3_hard",
+  "secrtl-bench": "gen3_hard",
+  "agentdrc": "gen3_hard",
+  "silica-bench": "gen3_hard",
+  // Evaluated on 2026H1 Gen-2 (high score / near-sat or sub-task hard pending Gen-3 retest) (12)
+  "cpu-eval": "gen2_near_sat",
+  "longhorizon-analog": "gen2_near_sat",
+  "posteda-bench": "gen2_near_sat",
+  "tictacbench": "gen2_near_sat",
+  "archeval": "gen2_near_sat",
+  "pdagent-bench": "gen2_near_sat",
+  "orfs-agent": "gen2_near_sat",
+  "fluxbench": "gen2_near_sat",
+  "openlayout-bench": "gen2_near_sat",
+  "placereasoner": "gen2_near_sat",
+  "closer-bench": "gen2_near_sat",
+  "omnilayout": "gen2_near_sat",
+  // Infra / Non-LLM / Uncharted Base (6)
+  "gatetruth": "infra",
+  "chipbench-place": "infra",
+  "or-autotuner": "infra",
+  "loadbench": "infra",
+  "testyard": "infra",
+  "circuitnet": "infra"
+  // All remaining 26 entries default to "old_model" (tested primarily on Gen-0/Gen-1/early Gen-2)
+};
 let curSurveyCat = "all";
 let specsDefaultOpen = false;
 
-// Sync tab button counts dynamically
+// Sync tab button & era filter counts dynamically
 document.querySelectorAll("#surveyCats .tab-btn").forEach(btn => {
   const c = btn.dataset.cat;
   const cnt = c === "all" ? surveyBenches.length : surveyBenches.filter(b => b.cat === c).length;
   btn.textContent = btn.textContent.replace(/\(\d+\)$/, `(${cnt})`);
+});
+document.querySelectorAll("#surveyEraFilter option").forEach(opt => {
+  const v = opt.value;
+  const cnt = v === "all" ? surveyBenches.length : surveyBenches.filter(b => (benchEraMap[b.id] || "old_model") === v).length;
+  opt.textContent = opt.textContent.replace(/\(\d+\)$/, `(${cnt})`);
 });
 
 // Render 9-category bird's-eye overview directory
@@ -3719,19 +3933,23 @@ renderSurveyOverview();
 function renderSurvey() {
   const q = (document.getElementById("surveySearch").value || "").trim().toLowerCase();
   const toolFilter = (document.getElementById("surveyToolFilter").value || "all");
+  const eraFilter = (document.getElementById("surveyEraFilter") ? document.getElementById("surveyEraFilter").value : "all");
   const topOnly = document.getElementById("surveyTopOnly").checked;
   document.querySelectorAll("#surveyCats .tab-btn").forEach(b => b.classList.toggle("active", b.dataset.cat === curSurveyCat));
   document.getElementById("catBanner").textContent = surveyCatInfo[curSurveyCat] || "";
 
   const list = surveyBenches.filter(b => {
+    const bEra = benchEraMap[b.id] || "old_model";
     if (curSurveyCat !== "all" && b.cat !== curSurveyCat) return false;
     if (toolFilter !== "all" && b.openTool !== toolFilter) return false;
+    if (eraFilter !== "all" && bEra !== eraFilter) return false;
     if (topOnly && !b.topPick) return false;
     if (q) {
       const hay = [
         b.name, b.short, b.org, b.what,
         b.dataSource || "", b.execModel || "", b.toolchain || "",
         b.judge || "", b.sota || "", b.limit || "",
+        (eraStatusMeta[bEra] ? eraStatusMeta[bEra][0] : ""),
         (b.tags || []).map(t => t[0]).join(" ")
       ].join(" ").toLowerCase();
       if (!hay.includes(q)) return false;
@@ -3741,7 +3959,7 @@ function renderSurvey() {
 
   document.getElementById("surveyCount").textContent = `显示 ${list.length} / ${surveyBenches.length} 项`;
   if (list.length === 0) {
-    document.getElementById("benchGrid").innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center;color:var(--text-muted)">没有匹配当前筛选条件的基准，请清空搜索或切换“全部类别 / 全部工具链”查看。</div>`;
+    document.getElementById("benchGrid").innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center;color:var(--text-muted)">没有匹配当前筛选条件的基准，请清空搜索或切换“全部类别 / 全部工具链 / 全部代际状态”查看。</div>`;
     return;
   }
   document.getElementById("benchGrid").innerHTML = list.map(b => {
@@ -3756,6 +3974,9 @@ function renderSurvey() {
     ).join("");
     const toolBadge = openToolLabels[b.openTool];
     const toolTagHtml = toolBadge ? `<span class="mini-tag ${toolBadge[1]}">${toolBadge[0]}</span>` : "";
+    const bEra = benchEraMap[b.id] || "old_model";
+    const eraBadge = eraStatusMeta[bEra];
+    const eraTagHtml = eraBadge ? `<span class="mini-tag ${eraBadge[1]}">${eraBadge[0]}</span>` : "";
 
     return `
     <div class="bench-card ${b.topPick ? "top-pick" : ""}" id="bench-${b.id}">
@@ -3767,6 +3988,7 @@ function renderSurvey() {
         <span class="stars" title="推荐质量评级">${b.stars}</span>
       </div>
       <div class="bench-tags">
+        ${eraTagHtml}
         ${toolTagHtml}
         ${b.tags.map(([t, cls]) => `<span class="mini-tag ${cls}">${t}</span>`).join("")}
       </div>
@@ -3797,6 +4019,8 @@ document.querySelectorAll("#surveyCats .tab-btn").forEach(btn => {
 });
 document.getElementById("surveySearch").addEventListener("input", renderSurvey);
 document.getElementById("surveyToolFilter").addEventListener("change", renderSurvey);
+const eraFilterEl = document.getElementById("surveyEraFilter");
+if (eraFilterEl) eraFilterEl.addEventListener("change", renderSurvey);
 document.getElementById("surveyTopOnly").addEventListener("change", renderSurvey);
 const toggleCardSpecsBtn = document.getElementById("toggleCardSpecs");
 if (toggleCardSpecsBtn) {

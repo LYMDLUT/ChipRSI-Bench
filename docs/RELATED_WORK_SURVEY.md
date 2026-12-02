@@ -1,6 +1,6 @@
-# 芯片设计 AI Benchmark 全景调研报告（2023–2026.11）
+# 芯片设计 AI Benchmark 全景调研报告（2023–2026.12）
 
-> **调研范围**：截至 **2026 年 11 月**，系统梳理覆盖 2023–2026 年 NeurIPS / ICLR / DAC / ICCAD / IJCAI / ACL / EMNLP / MLCAD / ISPD / TODAES / arXiv 的 **9 大类别、60 组基准条目（覆盖 75+ 篇论文与官方发布）**。  
+> **调研范围**：截至 **2026 年 12 月**，系统梳理覆盖 2023–2026 年 NeurIPS / ICLR / DAC / ICCAD / IJCAI / ACL / EMNLP / MLCAD / ISPD / TODAES / arXiv 的 **9 大类别、60 组基准条目（覆盖 75+ 篇论文与官方发布）**。  
 > **每项包含 6 个维度**：数据来源、执行方式、配合软件与工艺、判分方式、最新模型表现、局限与空白。  
 > **文档同步**：本文档与交互式网页 `docs/index.html` 的 60 组基准数据保持一致。
 
@@ -17,9 +17,51 @@
    - **Board HWE-Bench**（Mar 2026）：结合 2,914 份芯片手册设计板级原理图，最高通过率为 **8.15%**。
 
 ### 同名基准说明：3 个不同的 “HWE-Bench”
-- **板级原理图 `HWE-Bench`**（`arXiv:2603.18102`, Mar 2026）：300 道开源硬件板级原理图 + 2,914 份 IC Datasheet，ERC + SPICE 仿真，最高通过率 8.15%。
-- **北大仓库修 Bug `HWE-Bench`**（`arXiv:2604.14709`, Apr 2026）：6 个开源硬件仓库 417 条真实 PR（含香山、CVA6），v1.1 Kimi K3.1 Pro 达 92.6%。
-- **RISC-V CPU 性能调优 `HWE Bench`**（`hwebench.com`, 2026）：在 3 块 FPGA 板上优化 RISC-V 核实际性能，展示跨开发板迁移时的性能回退。
+- **板级原理图 `HWE-Bench`**（`arXiv:2603.18102`, Mar 2026）：300 道开源硬件板级原理图 + 2,914 份 IC Datasheet，ERC + SPICE 仿真，早期 2026Q1 模型最高 8.15%。
+- **北大仓库修 Bug `HWE-Bench`**（`arXiv:2604.14709`, Apr 2026）：6 个开源硬件仓库 417 条真实 PR（含香山、CVA6），v1.1 Kimi K3.1 Pro 达 92.6%（已接近饱和）。
+- **RISC-V CPU 性能调优 `HWE Bench`**（`hwebench.com`, 2026）：在 3 块 FPGA 板上优化 RISC-V 核实际性能，展示当代旗舰跨开发板迁移时的性能回退。
+
+---
+
+## 一（续）、模型代际能力标尺（2024–2026.12）与基准真实价值重评
+
+> **核心警示（防止“老模型低分错觉”）**：不同论文发布时间横跨 2023–2026 年底，所用测试模型相差 **2–3 个大代际**。例如 `GPT-4o`、`GPT-4.1`、`o1-preview`、`Claude 3.7` 在 2026 年底已是 1.5–2.5 年前的淘汰模型——**某篇旧论文报出 20%–30% 低分，往往只说明老模型弱，绝不代表它对今天的旗舰模型依然有难度！**
+
+### 1.1 四代大模型编码与 Agent 能力标尺（截至 2026 年 12 月）
+
+| 模型代际 | 时间窗口 | 代表模型 | 通用软件工程基准水位 | 对芯片基准的价值判定意义 |
+| :--- | :--- | :--- | :--- | :--- |
+| **Gen-0（已淘汰）** | 2023–2024 | `GPT-3.5 / 4 / 4o`、`o1-preview`、`Claude 3.5`、`Llama 3.1` | SWE-bench Verified ~30–50%，无成熟长程 Agent | 用该代报的低分已**完全失效**，必须降权审视（如原版 RealBench 测 o1-preview、Vhdl-RepoBench 测 GPT-4o） |
+| **Gen-1（过时过渡代）** | 2025.01–2025.12 | `GPT-4.1`、`Claude 3.7 / 4 / 4.5`、`Gemini 2.5 Pro`、`DeepSeek-R1/V3`、`Qwen3` | SWE-bench Verified ~60–75%，早期单步/短程 Agent | 落后当代旗舰约 2 个大代际！当年 30% 左右的基准（如 `CVDP` 原版测 Claude 3.7 仅 34% / GPT-4.1 仅 29%）如今多已被打穿 |
+| **Gen-2（2026H1 准前沿）** | 2026.01–2026.07 | `GPT-5.2 / 5.4 / 5.5 / 5.6 Sol`、`Claude Sonnet 4.6`、`Fable 5` (Jun)、`Opus 5` (Jul)、`Gemini 3 / 3.1 Pro`、`DeepSeek V4 Pro`、`Kimi K2.5/K2.6`、`Qwen3.5` | SWE-bench Verified 85–90%+，成熟 Codex / Claude Code 长程沙箱 | 半年前主力：单模块与常规前仿已高分（如 `Fable 5` 在 2h 模拟电路前仿已达 78%），但多目标物理 PPA 仍差 |
+| **Gen-3（2026H2 当代旗舰）** | **2026.09–2026.12** | **`Claude Fable 5.1 / 5.2`** (Sep/Nov)、**`Claude Opus 5.5`** (Sep)、**`GPT-6 Astra / 6.1 Sol / 6.2 Astra`** (Sep–Nov)、**`Gemini 4 Neon / Argon / Hydrogen`**、**`Kimi K3 / K3.1 Pro`**、**`DeepSeek V4.1`** | SWE-bench Verified 饱和（90s 高段）；主战场转向 SWE-bench Pro (~89.9%) / Terminal-Bench 4 / FrontierCode 2.0 | **真标尺**：只有经 Gen-3 旗舰实测依然得分 <35%（或暴露跨工具泛化崩盘）的芯片基准，才具有长期硬核价值！ |
+
+### 1.2 用 Gen-3 标尺重新审计 60 组芯片基准（四档真实价值定性）
+
+1. **🔴 已过时 / 已被 Gen-3 打穿（Retired / Saturated，不再适合作为前沿主标尺）**：
+   - **`CVDP v1.0 / v1.1 Heavy`**（NVIDIA, 2025.06）：2025 原论文测的 `GPT-4.1 (29%) / Claude 3.7 (34%)` 属于 Gen-1 老模型；2026 年底 `Opus 5.5` 在原始公开集上卡在 65%–70% 是因为 ChipAgents 形式化审计发现约 85% 旧题存在 Spec 与单测矛盾——**修正单测后 `Opus 5.5` 直接冲到 99%、`Kimi K3.1 Pro` 97%、轻量 `Haiku 5.5` 也达 92%**。客观定性：**历史里程碑，但 2026 年底已过时偏简单**。
+   - **`VerilogEval v1/v2` & `RTLLM v2`**：92%–97% 彻底饱和且严重污染。
+   - **`ChipBench`**（2026.01）：年初测 Gen-1 `Claude 4.5 Opus` 仅 30.7%，10 个月后已被新模型冲破 **90.6%** 逼近饱和。
+   - **北大 `HWE-Bench`（按 Issue 修已知 Bug）**：v1.1 榜单 `Kimi K3.1 Pro` 已达 **92.6%**，说明“给定报错报告去修已知硬件 Bug”已被 Gen-3 Coding Agent 基本攻克。
+   - **`CorrectBench` / `VerifLLMBench` / `EDA-Corpus` / `ChatEDA` / `ASIC-Agent-Bench`**：早期小规模基准，已被 2026 新一代基准全面取代。
+
+2. **🟡 “老模型低分”与 Gen-2 局部难区（共 38 组，切忌把旧论文低分直接当成 Gen-3 仍难！）**：
+   - **仅 Gen-0/1 或早期 Gen-2 评测（26 组待 Gen-3 复测）**：`RealBench`（测 `o1-preview`）、`Vhdl-RepoBench`（测 `GPT-4o`）、`RTL-BenchLS`（2026.06 测 `GPT-4o / Sonnet 4.5 / DeepSeek-v3.2 / Qwen3.5`）、`Pluto`（2025.10）、`RTL-OPT`（2026.01）、`CircuitSense`（2025 MLLM）、`AMSbench`（`Gemini 2.5 Pro`）、`FVEval / VeriDebug`（2024–25）、`Board HWE-Bench`（2026.03 测 `GPT-5.2 / Sonnet 4.5 / Gemini 3.1` 得 8.15%，虽结构性难但需 Gen-3 复测）。
+   - **Gen-2 评测呈高分/分化（12 组）**：`Long-Horizon Analog` 用半年前的 Gen-2 `Fable 5` 就已达 **78.0%**，换今天 `Fable 5.2 / GPT-6.2 Astra` 极可能已临近 85%–90%+；`PostEDA-Bench` 的合成 DRC（85%–95%）与单目标 PPA（64.6%）换 Gen-3 也偏简单，**真正保值的只是多目标帕累托 PPA（20%）与多步残余 DRC（2%–25%）**；`CPU-Eval`（2026.11，测 Gen-2 `Opus 5` 总分 62.86% / CVA6 73.9%，但 SpinalHDL `VexRiscv` 仅 14.4%）与 `OmniLayout/PCBnet`（Gen-2 视觉抽网表仅 7%–9%）均在特定维度上保留区分度。
+
+3. **🔥 经 Gen-3 当代旗舰真刀真枪实测、依然惨败的“真硬骨头”（Verified Hard on Gen-3，9 组）**：
+   - **`Build-A-Chip-Bench`**（2026.10）：`Fable 5.1` **16.6%**、`GPT-6 Astra` **8.7%**（物理 PPA 达标率仅 10%–25%）。
+   - **`DVBench`**（2026.11）：`Codex + GPT-6 Astra` **21.05%**、`GPT-6.1 Sol` **20.0%**（从零搭 UVM + 四维覆盖 ≥90% + 杀 10/10 变异体）。
+   - **`AnalogLayoutWorld`**（2026.11）：含 `GPT-6 Astra` 共 13 套配置仅 **21.3%** 满足 DRC/LVS/后仿全验收。
+   - **`AIChipBench`**（2026.11）：`GPT-6 Astra` & `Opus 5.5` **<17/100**，`Fable 5.1` ~25/100（万行加速器状态精确对齐 + Vivado 吞吐功耗）。
+   - **`Industrial Floorplanning`**（2026.11）：`GPT-6 Astra` 仅 **31.17/100**（99 宏塞进 71% L 形版图 + 供电网阻挡）。
+   - **`HWE Bench V2 (CPU Opt)`**（2026）：`Opus 5.5` / `GPT-6.2 Astra` 单板超人类，但**换 Vivado 暴跌（6,724 vs 人类 10,246）**——直接暴露 Gen-3 旗舰严重过拟合单一工具报告的致命缺陷！
+   - **`AgentDRC`**（2026.11，空间多 Agent pass@1 仅 **30.4%**）、**`SILICA-Bench`**（ICLR'27 投稿，合法 ≥93% 但无系统 >1/3 题稳提 >5% PPA）、**`SecRTL-Bench`**（2026.11，实测 `GPT-6.1 Sol / GPT-6 Astra / Opus 5.5 / Gemini 4 Argon` 的 IP 级漏洞三合一标杆）。
+
+4. **对我们造新 Bench 的三条防过时铁律（抗住未来 2 年 Gen-4 模型不被刷穿）**：
+   - ① 绝不做“给明确指令/报错去修单点代码或调静态超参”的题（Gen-3 已 90%–99%）；
+   - ② **强制加入“Seen 开发集 $\rightarrow$ Unseen 隐藏大电路/跨工艺/跨工具”泛化验收**（借鉴 `HWE Bench V2` 防过拟合思路）；
+   - ③ 选无固定 100% 封顶的开放探索任务（**修改 P&R 底层 C++/CUDA 算法源码 `P&R-AlgoBench`**，或可持续随开源仓新 PR 动态生长的 **无提示未知 Bug 发现 `BlindBug-Bench`**）。
 
 ---
 
@@ -187,3 +229,129 @@
 | **公开数据量** | **充足**（主流开源芯片仓有数百条历史修复 PR，且随新提交持续增加） | **充足**（5–6 个核心开源 EDA 模块 × 数十个公开电路 × 多套开源工艺） | **中等**（需筛选跨软硬件边界的勘误与联合仿真案例，约 50–150 题） |
 | **判分客观性** | **高**（新旧版本对比：旧版报错 + 修复版通过） | **高**（单测 + 等价性检查 + 隐藏测试集上的真实 PPA 与速度提升） | **高**（固定缺陷 RTL，软硬联合仿真回归测试通过） |
 | **与现有工作区分度** | **明显**（将已饱和的“按 Issue 修 Bug”推进到“无提示找未知 Bug”） | **明显**（将分散的单点探索统一为跨模块的 EDA 算法源码评测集） | **明显**（填补软硬协同调试与流片后软件补救的评测空白） |
+
+---
+
+## 五、布局与布线（Placement & Routing, P&R）深度专项调研（2026.11）
+
+如果将研究重心聚焦于**布局与布线（P&R）**，仅有泛后端概览是不够的，需要沿着物理实现的 **7 个真实工程子阶段**、**3 种 AI/Agent 介入深度** 以及 **EDA 顶会官方竞赛（ISPD / ICCAD / DAC）测试集** 进行精细拆解。
+
+### 5.1 AI / Agent 介入布局布线的三种范式（Intervention Levels）
+
+在现有的 P&R 相关工作中，AI / 大模型与布局布线工具的交互方式截然不同，分为三个深度层级：
+
+| 介入层级 | Agent / AI 实际输出什么 | 代表工作（2024–2026） | 优势与局限 |
+| :--- | :--- | :--- | :--- |
+| **Level 1：外层流程调参 / 脚本编排**<br/>（Knob Tuning & Flow Tree Search） | 修改 OpenROAD / Innovus 的 Tcl 脚本、阶段参数（利用率、密度权重、溢出惩罚等），或做跨阶段分支回溯树搜索 | `PostEDA-Bench` (2605.06936)<br/>`PDAgent-Bench` (2606.17253)<br/>`ORFS-Agent` (2506.08332)<br/>`AgenticPD` (2607.04758)<br/>`OpenLayout-Bench` (2611.18517) | **现状**：2025–2026 年最拥挤的赛道。<br/>**局限**：受限于工具原本暴露的几十个静态超参数上限，无法改变底层启发式算法缺陷。 |
+| **Level 2：直接几何动作 / 局部版图编辑**<br/>（Direct Geometric & ECO Actions） | 直接输出宏单元坐标 `(x, y, orient)`、标准单元局部移动/交换、缓冲器插入/换阈值（Sizing/VT Swap），或用 KLayout 直接改金属多边形修 DRC | **宏摆放**：`PlaceReasoner-Beta` (2609.21263)、`VeoPlace` (2603.28733)、`LaMPlace` (ICLR'25)、`ChiPBench` (NeurIPS'25)<br/>**详细布局/ECO**：`GPlaceRL` (2610.06489)、`WaveletECO` (2609.23444)、`AgenticECO` (2608.03738)<br/>**修残余 DRC**：`DAC26_DRC_Benchmark`、`EvoDRC` (2607.20019)、`AgentDRC` (2611.31876) | **现状**：在宏单元数量有限（10–130 个）或局部少量违例（几十个 DRC / ECO 点）上有效。<br/>**局限**：大模型直接输出百万级标准单元坐标或数千条导线几何必崩溃，必须与底层解析/搜索器配合。 |
+| **Level 3：直接修改 / 进化 P&R 底层 C++/CUDA 算法源码**<br/>（Algorithm Source Code Evolution） | 让 Coding Agent 直接阅读并重写布局器（`DREAMPlace` / `RePlAce` / `DPO`）或布线器（`FastRoute` / `CUGR` / `SPRoute` / `TritonRoute`）的 C++/Python/CUDA 启发式、代价函数与搜索策略源码 | **全局布局源码进化**：`LLM Global Placement Evolution` (2504.17801)<br/>**详细布局/时序源码修改**：`AuDoPEDA` (2601.06268)<br/>**全局布线源码进化**：`GR-Evolve` (2604.22234) | **现状**：2025–2026 刚兴起的前沿方向。<br/>**局限**：目前仅有 3 篇各自为战的单点方法论文，**尚无统一的跨阶段 P&R 算法源码进化 Benchmark，且最耗时的详细布线（TritonRoute C++ 源码）尚未被攻克**。 |
+
+---
+
+### 5.2 按布局与布线 7 大子阶段逐层拆解（基准、赛题、引擎与最新论文）
+
+#### 阶段 1：布图规划与宏单元摆放（Floorplanning & Macro Placement）
+* **核心问题**：在芯片画布上摆放几十到上百块大尺寸硬宏（SRAM 等），留出供电网（PDN）与标准单元通道，避免阻塞后续标准单元布局和布线通道。
+* **开源底层引擎**：OpenROAD `HierRTLMP`（2025 年起正式取代旧版 `TritonMacroPlacer`）、`DREAMPlace`（混合尺寸解析布局）、`AutoDMP`（NVlabs GPU + 贝叶斯调参）。
+* **核心数据集与基准**：
+  1. **[ChiPBench](https://github.com/MIRALab-USTC/ChiPBench)**（中科大/华为，NeurIPS 2025 D&B）：20 个电路（含 `ariane133/136`、`black_parrot`、`swerv_wrapper` 等带宏设计），评测 `AlphaChip`、`MaskPlace`、`ChiPFormer`、`WireMask-EA`、`AutoDMP`、`DREAMPlace` 跑完 OpenROAD 全流程后的真实 PPA。**关键结论**：许多 AI 算法在中间代理指标（`MacroHPWL`）上排名第一，但因破坏了宏的规则性（Regularity）和数据流通道，跑完真实布线后 WNS/TNS 和 DRC 反而劣于传统解析法。
+  2. **[PlaceReasoner-Bench & PlaceReasoner-Beta](https://arxiv.org/abs/2609.21263)**（2026.09）：指出 `ChiPBench` 有一半设计无宏且利用率偏低（~30%），因此构建了 **8 个含宏开源 RTL（10–133 个 FakeRAM 2.0 宏，共 401 宏）× 2 种长宽比（1:1 与 2:1，60% 高利用率）= 16 道标准任务**，冻结 I/O 引脚与下游流程，强制以布线后 DRC-clean 的真实 WNS/TNS/线长评判。VLM 闭环推理将布线后 TNS 降低 61.2%（1:1）和 53.0%（2:1）。
+  3. **[VeoPlace](https://arxiv.org/html/2603.28733)**（2026.03）：用不微调的 VLM 观察版图并生成子区域约束，通过演化搜索引导 `ChiPFormer`（10 个基准最高降 32% gHPWL）和 `DREAMPlace 4.3.0`（在 8 个 `Superblue` 大电路上全部超越基线，最高降 4.4% gHPWL）。
+  4. **[LaMPlace](https://proceedings.iclr.cc/paper_files/paper/2025/hash/04c0399a47ee4107cd03b08f1f8c3eeb-Abstract-Conference.html)**（ICLR 2025）：训练离线跨阶段预测器生成像素级 Mask（预测每个网格位置放宏对最终时序的影响），代替传统 WireMask，使最终 WNS 提升 43.0%、TNS 提升 30.4%。
+  5. **[Industrial-Level Chip Floorplanning](https://arxiv.org/abs/2611.12048)**（2026.11）：99 块硬宏塞入占面积 71% 的 L 形版图，带严苛 PG 供电网与局部拥塞检查，GPT-6 Astra 仅得 31.17/100。
+
+#### 阶段 2：全局布局（Global Placement, GP）
+* **核心问题**：将数十万至数千万个标准单元当作静电电荷，通过非线性梯度优化（如 ePlace / Nesterov 方法）在最小化半周长线长（HPWL）的同时把单元均匀摊开。
+* **开源底层引擎**：OpenROAD `RePlAce`（`src/gpl`，C++ 实现）与 UT Austin / 北大 `DREAMPlace 4.0 / 4.1 / 4.3`（PyTorch + C++/CUDA 算子）。
+* **核心数据集与竞赛基准**：
+  * `ISPD 2005`（`adaptec1–4`、`bigblue1–4`）、`ISPD 2006`、`MMS`（Mixed-Mode Size）；
+  * `DAC 2012 / ICCAD 2012`（`superblue1–19`，可布线性驱动全局布局）；
+  * `ICCAD 2014 / 2015`（`superblue` 时序驱动增量全局布局，含 Liberty 时序库）；
+  * `ISPD 2015`（含 Fence 围栏与阻挡区的详细可布线性驱动布局，LEF/DEF 格式）。
+* **代表性 AI / LLM 工作**：
+  * **[Evolution of Optimization Algorithms for Global Placement via LLMs](https://arxiv.org/abs/2504.17801)**（港中文 Bei Yu & 北大 Yibo Lin 组，2025.04）：**直接用大模型 + 遗传算法进化 `DREAMPlace` 里的三大核心数值优化算法代码**——① **初始化策略（Initialization）**、② **海森矩阵逆近似预条件子（Preconditioner）**、③ **Nesterov 梯度优化器与步长/噪声策略（Optimizer）**。在 `MMS`、`ISPD 2005`、`ISPD 2019` 三套基准上比 `DREAMPlace 4.1` 平均降低 HPWL **5.05%、5.29%、8.30%**（单电路最高降 **17%**）。
+  * **[AuDoPEDA (GPL+RSZ 协同修改)](https://arxiv.org/html/2601.06268)**（UCSD ABKGroup，2026.01）：Coding Agent 直接修改 OpenROAD `gpl` 中时序驱动布局的网表权重上限、Slack 非线性曲线、0-Slack 参考点与长线包围盒加权逻辑，在时钟收紧 15%–50% 的 `ariane133/136`、`bp_fe`、`swerv_wrapper` 上将有效时钟周期（ECP）降低最多 **10.0%**。
+
+#### 阶段 3：合法化与详细布局（Legalization & Detailed Placement, LG & DP）
+* **核心问题**：全局布局算出的坐标是连续且有局部重叠的，合法化（LG）将其对齐到标准单元行（Row/Site），详细布局（DP）通过局部单元交换（Global/Local Swap）、行内重排（Reordering）与单元摊开（Cell Padding）进一步降线长、消解引脚密集区的布线拥塞。
+* **开源底层引擎**：OpenROAD `OpenDP / DPO`（`src/dpo`，C++ 实现）与 `ABCDPlace`。
+* **核心数据集**：`ICCAD 2017`（多倍行高标准单元合法化竞赛集）、`ISPD 2015 / 2019` LEF/DEF 集、以及 `ORFS` 标准集（`aes`、`ibex`、`jpeg`、`bp_fe`、`ariane133/136`、`swerv_wrapper`）。
+* **代表性 AI / LLM 工作**：
+  * **[AuDoPEDA (DPO Global Swapper 重写)](https://arxiv.org/html/2601.06268)**（UCSD，2026.01）：Coding Agent 将 OpenROAD `dpo` 的全局交换器重构为**两阶段可布线性驱动引擎**——引入结合局部单元面积与引脚数（Pin Density）的拥塞惩罚项，并在运行时通过采样试探自适应归一化线长与可布线性权重。仅靠这一处 C++ 源码补丁，在 `ASAP7 / Sky130HD / Nangate45` 三套工艺下使最终**详细布线后真实线长（rWL）最高降低 5.96%**（且不劣化时序与功耗）。
+  * **[GPlaceRL](https://arxiv.org/abs/2610.06489)**（2026.10）：开源的图注意力网络（GAT）+ PPO 强化学习详细布局框架，在合法化后的网表图上执行局部移动与交换动作，在 5 个基准上实现 3.27%–32.87% 的 HPWL 下降。
+
+#### 阶段 4：布局后缓冲器插入、门尺寸调整与时钟树综合（Post-Placement Buffering, Gate Sizing & CTS）
+* **核心问题**：单元位置排定后，长连线会产生转换时间（Transition）违例和建立时间（Setup）负裕量，需要插入缓冲器（Buffer/Inverter）、调整逻辑门驱动强度（Gate Sizing）或替换阈值电压（Multi-VT Swapping），同时合成低偏斜的时钟树（`TritonCTS`）。
+* **开源底层引擎**：OpenROAD `Resizer`（`src/rsz`）+ `TritonCTS`（`src/cts`）。
+* **最新顶会官方竞赛基准 —— [ISPD 2026 Contest: Post-Placement Buffering and Sizing](https://www.ispd.cc/contests/26/ISPD26_contest_description.pdf)**：
+  * **赛题亮点**：2026 年 3 月刚发布的最新赛题！针对以往学术赛题脱离工业实际的问题，在 **ASAP7 7.5T 多阈值（Multi-VT）工艺**下发布了 **8 个公开 + 4 个隐藏基准电路**（规模从 1.5 万到 **140 万实例**：`AES`、`JPEG`、`AR37`、`BSG_CHIP` 及其 `_v2` 高难度变体）。
+  * **严苛工业约束**：包含固定宏与固定 I/O、**供电网（PDN）造成的布线/引脚阻挡**、软布局阻挡区（仅允许放 Buffer 和物理填充单元）、**固定的全局布线轨道资源上限**，以及逻辑门最大位移惩罚。
+  * **官方判分**：用 OpenROAD 检查等价性、合法性、全局布线可布通性（Overflow）以及最终 STA 时序（WNS/TNS）和功耗。
+* **代表性 LLM 工作**：
+  * **[ResizerAgent](https://vlsicad.ucsd.edu/Publications/Conferences/428/c428.pdf)**（UCSD，MLCAD 2026）：用 LLM Planner-Selector 根据每轮时序报告与物理反馈动态编排 OpenROAD `Resizer` 的修复策略并支持回退。
+  * **[AuDoPEDA (RSZ Power Recovery 重构)](https://arxiv.org/html/2601.06268)**（UCSD，2026.01）：Coding Agent 修改 `rsz` 源码，将原本“按时序路径逐条缩减尺寸”改为“全芯片实例按功耗贡献与时序裕量全局排序 + 缓冲器移除 + 降尺寸 + 低漏电 VT 替换多遍恢复”，在三套工艺上**最高降低总功耗 19.38%**。
+
+#### 阶段 5：全局布线（Global Routing, GR）
+* **核心问题**：将芯片划分为 3D 网格单元（GCell），把每个网表转化为 3D 网格图上的粗粒度路径（构建直角斯坦纳树 RSMT + 三弯布线 + 迷宫搜索拆线重布 Rip-up and Reroute），在满足每条网格边容量（零溢出 Overflow）的前提下最小化线长、过孔数（Via Count）和关键路径延迟。
+* **开源底层引擎**：OpenROAD 内置的 `FastRoute 4.1`（`src/grt`）、港中文开源的 `CUGR` / `CUGR 2.0`（基于 3D 概率资源模型的全局布线器）、康奈尔 `SPRoute 2.0`（并行软容量全局布线器）。
+* **核心数据集与最新顶会竞赛**：
+  1. **经典基准**：`ISPD 2007 / 2008`（网格图格式）、`ICCAD 2019`（`ispd18/19_test1..10` 标准 LEF/DEF 全局布线赛题）。
+  2. **[ISPD 2024 Contest: GPU/ML-Enhanced Large Scale Global Routing](https://ispd.cc/slides/2024/protected/16_1_slides_final.pdf)**（NVIDIA 主办）：规模高达 **5,000 万单元（50M cells）**，提供简化的 3D GCell 网格图（`.cap` + `.net`），在公开布局与盲测布局上比拼线长、过孔数、溢出与 GPU 加速运行时间。
+  3. **[ISPD 2025 Contest: Performance-Driven Large Scale Global Routing](https://github.com/liangrj2014/ISPD25_contest)**（NVIDIA + OpenROAD 联合主办）：针对 2024 年仅看线长不看真实时序/功耗的缺陷，2025 年发布了 `Ariane`、`Bsg_chip`、`NVDLA`、`Mempool`（Tile / Group / Cluster 超大核）的**完整工业标准 `LEF/DEF/LIB/SDC` + 简化格式双轨输入**，将参赛全局布线结果直接塞回 **OpenROAD** 提取寄生参数并评测真实的 **WNS/TNS 时序、功耗、拥塞与运行耗时**！
+* **代表性 LLM 源码进化工作**：
+  * **[GR-Evolve: Design-Adaptive Global Routing via LLM-Driven Algorithm Evolution](https://arxiv.org/abs/2604.22234)**（ASU Vidya Chhabria 组，2026.04，[已开源代码](https://github.com/ASU-VDA-Lab/GR-Evolve)）：
+    * **核心做法**：首次将全局布线建模为 **LLM 驱动的 C++ 源码进化问题（Design–Tool Co-Exploration）**。让 Agent 直接修改三个开源全局布线器（`FastRoute`、`CUGR`、`SPRoute`）的 C++ 源码（例如将 `CUGR` 的单一分辨率稀疏网格改为自适应半周长的 4 候选多分辨率网格择优、把多引脚网表 FLUTE 拓扑改为双中心星型拓扑以复用主干、并在模式布线后新增脉冲重布/全局重平衡/长网压缩三道后处理）。
+    * **评测结果**：在 `ASAP7`、`Nangate45`、`Sky130HD` 三套工艺 × 7 个设计（1.5 万～27 万线网）及 `ICCAD 2019` 赛题上，以**跑完下游 `TritonRoute` 详细布线后的真实线长（DR WL）和过孔数（DR VC）**作为反馈信号，实现详细布线后线长最高降低 **8.72%**，且在 `ICCAD 2019` 全部赛题上达成 0 Overflow。
+
+#### 阶段 6：轨道分配、详细布线与残余 DRC 修复（Detailed Routing & Residual DRC Closure）
+* **核心问题**：根据全局布线生成的 GCell 指南（Route Guides），在精细的金属轨道（Track）和过孔网格上完成每一根物理导线的几何走线，严守晶圆厂数千条设计规则（金属线宽、最小间距、最小面积、过孔包围、天线效应等）。详细布线通常占整个后端运行时间的 **50%–80%**，且在高密度设计上极易残留几十到上千个无法自动收敛的 DRC 违例。
+* **开源底层引擎**：OpenROAD `TritonRoute`（`src/drt`，基于 Worker Box 的迭代拆线重布 A* 寻路引擎）+ `KLayout`（基于规则集的物理 DRC 签核与版图编辑）。
+* **核心数据集与 2026 新基准**：
+  1. **经典详细布线赛题**：`ISPD 2018` 与 `ISPD 2019` Initial Detailed Routing Contest（`ispd18_test1..10`、`ispd19_test1..10`，固定 LEF/DEF 与 Route Guide，比拼真实 DRC 违例数、线长与过孔数）。
+  2. **[DAC 2026 DRC Benchmark](https://github.com/ASU-VDA-Lab/DAC26_DRC_Benchmark)**（ASU，2026）：基于 ASAP7 + KLayout 的 7+ 个模块级版图（初始含 68～765 个残余 DRV），评测两项任务：① **Detection**（不给 DRC 报告，让 Agent 直接看版图脚本预测违例位置，按二分图匹配算 F1）；② **Repair**（给版图+报告，修改版图消除违例，同时检查 `repair_rate`、`new_violation_rate` 和 **`connectivity_preserved` 电气连通性不中断**）。
+  3. **[PostEDA-Bench (DRC-Bench 子集)](https://github.com/pengjas/posteda-bench)**（2026.05）：70 道 ASAP7 + KLayout 版图修复题（40 道合成 `DRC-Essential` L1/L2/L3 + 30 道 OpenROAD 真实残余 `DRC-Reasoning`），多步推理修复成功率仅 **2%–25%**（最佳总和 54.67%）。
+  4. **[AgentDRC](https://arxiv.org/abs/2611.31876)**（2026.11）与 **[EvoDRC](https://arxiv.org/html/2607.20019)**（2026.07）：分别通过四角色空间感知多 Agent（在 OpenROAD 残余 L2 违例上达 30.4% pass@1 / 55.7% pass@5）和区域分解+技能进化（在 `DAC26_DRC_Benchmark` 上消减 83.6% DRV）修补 GDS 多边形。
+  5. **板级 PCB 布线扩展 —— [PCBRouteAgent](https://arxiv.org/html/2611.08175)**（2026.11）：评测 LLM Agent 在复杂 PCB 板级全局规划与详细走线工具中的表现。
+* **代表性详细布线内部参数 RL 工作（尚未引入 LLM 源码进化！）**：
+  * **[Accelerating Detailed Routing Convergence via Offline RL](https://arxiv.org/html/2512.03594)**（2025.12）与 **[History-Aware LSTM Offline RL for Dense Layouts](https://arxiv.org/abs/2609.08232)**（2026.09）：指出 `TritonRoute` 在高密度（Utilization 0.62–0.80）或差指南下会产生数千个 DRV 且耗时数小时，根本原因是其内部迭代惩罚权重（`drcCost`、`markerCost`、`fixedShapeCost`、`markerDecay`）采用了写死的静态调度表！作者用离线 RL 在每轮迭代动态调整这 4 个内部代价乘子，在 `ISPD 2019` 上提速 **1.56×–3.01×**，在 OpenROAD 高密度测试集上将残余 DRV 从 **15,767 个猛降 92.29% 至 1,215 个**，同时省时 10.4%。
+
+#### 阶段 7：布线后物理 ECO、跨阶段树搜索与 3D-IC 扩展（Post-Route ECO, Stage-Tree & 3D P&R）
+* **核心问题**：布线完成后仍有局部时序违例、电学违例或 3D 键合缺陷，如果推倒重布（Full Reroute）会引发全局布线震荡（Router Churn），需要以**最小扰动（Minimal Disturbance）**做增量物理修复；或者在 `FP → PL → CTS → GR` 阶段间做状态复用与回溯。
+* **2025–2026 代表性基准与框架**：
+  1. **[WaveletECO](https://arxiv.org/abs/2609.23444)**（2026.09）：在 22 个设计（13 Seen + 9 Unseen，共 594 次运行，严格限制面积增长 <1%）上构建闭环多轮物理 ECO 评测台；证明经执行轨迹与偏好微调的本地 9B 模型（INT8 得分 79.65）可击败 GPT-6 Astra（77.44），且推理成本仅为后者的 **1/147**。
+  2. **[AgenticECO](https://arxiv.org/abs/2608.03738)**（2026.08）：针对 3D-IC 混合键合层（Bond-level）缺陷，在开源 `TaiWei` 3D 流程上构建最小扰动 ECO 路由层 `EcoRoute`，9 个自然缺陷案例清零 7 个（全重布仅过 2 个），平均网表扰动仅 0.66% 且零触碰时钟网。
+  3. **[Open-LLM-ECO (`Retrieve, Schedule, Reflect`)](https://arxiv.org/html/2603.13767)**（MLCAD 2026）：RAG 专家搜索树 + 帕累托语言反思调度器，在 8 个设计上比 RL 黑盒搜索提升 >10% TNS、>25% WNS 且快 4×。
+  4. **[AgenticPD](https://arxiv.org/abs/2607.04758)**（港中文，ASP-DAC 2027，[已开源](https://github.com/Flians/AgenticPD)）：不再每次重跑全流程，而是把 `FP → PL → CTS → GR` 建成一棵**可复用中间设计状态（Checkpoint）的阶段树**，由 Judge Agent 决定回退到哪个阶段节点分叉、由 Stage Agent 局部调优。
+  5. **[Open3DBench](https://github.com/lamda-bbo/Open3DBench)**（南大 LAMDA / 北大等，2025.03）与 **[3D-IC Chiplet Benchmark Suite](https://arxiv.org/html/2608.25155)**（2026.08）：基于 `NanGate45_3D` 打通 Memory-on-Logic（MoL）与 Logic-on-Logic（LoL，兼容 `ICCAD 2022 / 2023` 3D 布局赛题二进制文件）全后端评测；揭示现有 2D `TritonRoute` 在 3D 堆叠非单调金属资源分布下极易发生 `DRT Fail`（详细布线崩溃）。
+
+---
+
+### 5.3 聚焦“布局与布线（P&R）”后的核心立项结论：哪块已拥挤？哪块是真空白？
+
+通过上面对 P&R 全链条的拆解，可以非常清晰地看到 **2026 年底在布局与布线领域做新工作的红海与蓝海**：
+
+#### ❌ 已经很拥挤、不建议简单重复的 P&R 套路
+1. **外层 Tcl 脚本生成与全流程超参数调优**：已有 `PostEDA-Bench`、`PDAgent-Bench`、`ORFS-Agent`、`AgenticPD`、`OpenLayout-Bench`，再做一个“让 Agent 调 OpenROAD `config.mk` 参数”的通用基准缺乏区分度。
+2. **在布完线的 GDS 上让 Agent 直接调 KLayout 修几十个简单 DRC 多边形**：2026 年中到年底已经扎堆出了 `PostEDA-Bench (DRC-Bench)`、`DAC26_DRC_Benchmark`、`EvoDRC`、`AgentDRC` 四篇高度同质化的工作。
+
+#### ✅ 专注于“布局与布线（P&R）”最具价值的 3 个差异化切入方向
+
+1. **方向 P&R-1（强烈推荐 · 算法源码层）：面向布局与布线四大核心引擎的 C++/CUDA 算法源码进化基准（P&R-AlgoBench）**
+   * **为什么这是目前最性感的切入点**：
+     * 2025–2026 年刚出现 3 篇孤立的“单点探路方法论文”——港中文/北大进化 `DREAMPlace` 全局布局 Python/CUDA 源码（`2504.17801`）、UCSD 修改 `OpenROAD GPL/DPO/RSZ` C++ 源码（`AuDoPEDA 2601.06268`）、ASU 进化 `FastRoute/CUGR/SPRoute` 全局布线 C++ 源码（`GR-Evolve 2604.22234`）。
+     * **现有工作的三大缺失**：① 它们都是各自写一套 Agent 的方法论文，**全世界还没有一个统一的、评测不同大模型/Coding Agent 修改 P&R 底层 C++ 算法源码能力的标准 Benchmark**；② `GR-Evolve` 是针对单个电路过拟合进化（Per-design specialization，跑一次要 12–24 小时），缺少严格的 **Seen 开发电路集 → Unseen 隐藏大电路与跨工艺泛化测试（防止把电路特征硬编码进 C++ 源码）**；③ **最耗时、最核心的详细布线引擎（`TritonRoute` C++ 源码，如动态代价调度、Worker Box 拆线重布启发式、拥塞感知过孔选择）至今没有任何 LLM 源码进化工作触碰**！
+   * **你可以怎么建这个 Bench**：
+     * 以 `OpenROAD`（`RePlAce` 全局布局 + `DPO` 详细布局 + `Resizer` 布局后缓冲 + `FastRoute/CUGR` 全局布线 + `TritonRoute` 详细布线）和 `DREAMPlace` 为靶标，整理出 **20–30 个清晰的 C++ 算法模块改进任务（Task Stubs）**（例如：GP 预条件子与步长策略、DP 引脚密度拥塞交换代价、RSZ 多阈值缓冲插入策略、GR 3D 稀疏迷宫图构建与拆线重布排序、DRT 迭代违例惩罚动态调度与局部 Box 重排）。
+     * **数据底座直接复用最权威公开赛题**：训练/开发集用 `ORFS` 中小设计（`aes`, `ibex`, `jpeg`），隐藏测试集直接接 **`ISPD 2025 全局布线赛题`（`Ariane`, `NVDLA`, `Mempool`）+ `ISPD 2026 布局后缓冲赛题`（1.5万–140万门 ASAP7 带 PDN 阻挡）+ `ISPD 2019 详细布线赛题`**！
+
+2. **方向 P&R-2（系统闭环层）：高密度/强阻挡下的“可布线性（Routability）与详细布线收敛”跨阶段协同基准**
+   * **痛点直击**：目前修 DRC 的基准（`PostEDA-Bench` / `AgentDRC`）全是在详细布线已经跑崩之后，拿 KLayout 去修局部多边形——当高密度设计（Utilization 65%–85% 或含复杂宏/PDN 阻挡）产生几千个 DRV 时，局部修多边形完全无解。
+   * **真正的工业解法与评测设计**：高密度布线不收敛，根源在**“宏摆放通道太窄 → 全局/详细布局引脚扎堆（Pin Density Hotspot） → 全局布线指南（Route Guide）拥塞溢出 → 详细布线代价权重失衡”**。构建一个聚焦 **High-Density Routability Closure** 的基准（基于 `PlaceReasoner-Bench` 高利用率含宏设计 + `ISPD 2026` 带 PDN/软阻挡设计 + `2609.08232` 高密度压力测试集），允许 Agent 在 **局部单元膨胀（Cell Padding）/ DPO 拥塞打散 + 全局布线层容量调整（Layer Adjustment / Regional Capacity） + TritonRoute 迭代代价权重调度** 上做跨阶段协同，以**“能否在限时内让 TritonRoute 原生收敛到 0 DRV（或将数千个 DRV 降下 95%+）且不撑爆 WNS”**作为硬指标。
+
+3. **方向 P&R-3（前沿新赛道）：基于 `ISPD 2025 / 2026` 最新工业级赛题或 `Open3DBench`（3D-IC）的 Agent 化改造基准**
+   * **痛点直击**：现有的 LLM 物理设计基准（如 `PostEDA-Bench`、`ORFS-Agent`）用的电路普遍偏小（几百到几万门，无复杂 PDN 阻挡，且多为平面 2D）。而 EDA 算法界在 2025–2026 年刚刚开源了三套极高质量、带真实工业约束的基准底座：
+     1. **`ISPD 2026 Contest`（布局后 Buffering & Gate Sizing，8+4 个 ASAP7 多阈值设计，含固定宏、PDN 阻挡、固定布线轨道与位移约束）**；
+     2. **`ISPD 2025 Contest`（性能驱动大规模全局布线，`Ariane / NVDLA / Mempool`，接入 OpenROAD 真实时序/功耗评测）**；
+     3. **`Open3DBench`（`NanGate45_3D` 3D-IC 布局布线，现有 2D 布线器在上面频繁 `DRT Fail`）**。
+   * **核心机会**：这三套底座刚由 EDA 物理设计界发布，**目前还没有任何团队将它们封装成面向 LLM / Coding Agent 的标准化交互评测集**。谁先把它们封装成带只读裁判容器、支持“策略生成 / 算法编写 / 阶段调优”的 Agent Benchmark，谁就能直接占据物理设计 Benchmark 在规模与工业真实度上的制高点。
+
