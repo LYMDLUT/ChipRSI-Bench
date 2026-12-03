@@ -2,7 +2,7 @@
 
 > **调研范围**：截至 **2026 年 12 月**，系统梳理覆盖 2023–2026 年 NeurIPS / ICLR / DAC / ICCAD / IJCAI / ACL / EMNLP / MLCAD / ISPD / TODAES / arXiv 的 **9 大类别、60 组基准条目（覆盖 75+ 篇论文与官方发布）**。  
 > **每项包含 6 个维度**：数据来源、执行方式、配合软件与工艺、判分方式、最新模型表现、局限与空白。  
-> **文档同步**：本文档与交互式网页 `docs/index.html` 的 60 组基准数据保持一致。
+> **文档同步**：本文档与交互式网页 `docs/index.html` 的 60 组基准数据保持一致；布局与布线（P&R）全量 50+ 篇工作与 30+ 公开数据集/真实数据源谱系详表见独立专题报告 [`PNR_EXHAUSTIVE_SURVEY.md`](./PNR_EXHAUSTIVE_SURVEY.md)。
 
 ---
 

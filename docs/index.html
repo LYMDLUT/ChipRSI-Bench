@@ -1575,7 +1575,7 @@
             <tr class="ours-row">
               <td><strong>Level 3：重写 P&amp;R 底层 C++/CUDA 算法源码</strong></td>
               <td>让 Coding Agent 读并重写 <code>DREAMPlace / RePlAce / DPO / Resizer / FastRoute / CUGR / TritonRoute</code> 核心算法源码</td>
-              <td>仅 3 篇单点方法论文：<code>2504.17801</code>（GP）、<code>AuDoPEDA</code>（DPO/RSZ）、<code>GR-Evolve</code>（GR）</td>
+              <td>仅 5 篇单点方法论文：<code>2504.17801</code>（GP）、<code>AuDoPEDA</code>（DPO/RSZ）、<code>GR-Evolve</code>（GR）、<code>OrderPlace</code>（宏排序）、<code>MacroAgent</code>（宏合法化轮廓）</td>
               <td><span class="mini-tag green">核心蓝海</span> <strong>尚无统一防过拟合跨模块 Benchmark，且最耗时的详细布线 TritonRoute 至今 0 人触碰！</strong></td>
             </tr>
           </tbody>
@@ -1617,13 +1617,73 @@
                 </tr>
               </thead>
               <tbody>
-                <tr><td><strong>1. 布图与宏摆放</strong></td><td>OpenROAD <code>HierRTLMP</code> / <code>DREAMPlace</code> / <code>AutoDMP</code></td><td><code>ChiPBench</code> (20 电路)、<code>PlaceReasoner-Bench</code> (16 题 401 宏)、<code>Industrial Floorplan</code> (99 宏)</td><td><code>PlaceReasoner-Beta</code> 降布线后 TNS 61.2%；<code>VeoPlace</code> VLM 引导 Superblue；<code>LaMPlace</code> (ICLR'25) 降 WNS 43%</td></tr>
-                <tr><td><strong>2. 全局布局 (GP)</strong></td><td>OpenROAD <code>RePlAce</code> (<code>src/gpl</code>)、<code>DREAMPlace 4.3</code></td><td><code>ISPD 2005/06/15/19</code>、<code>MMS</code>、<code>DAC/ICCAD 2012/14/15 Superblue</code></td><td><code>2504.17801</code>（港中文/北大）进化 DREAMPlace 源码降 HPWL 5%–8.3%（最高 17%）；<code>AuDoPEDA</code> 改 <code>gpl</code> 降 ECP 10%</td></tr>
-                <tr><td><strong>3. 合法化与详细布局</strong></td><td>OpenROAD <code>OpenDP / DPO</code> (<code>src/dpo</code>)、<code>ABCDPlace</code></td><td><code>ICCAD 2017</code>、<code>ISPD 2015/19</code>、<code>ORFS</code> 标准核</td><td><code>AuDoPEDA</code> 重写 <code>dpo</code> 交换器降真实布线线长 5.96%；<code>GPlaceRL</code> (2610.06489) GAT+PPO 降 HPWL 3%–33%</td></tr>
-                <tr><td><strong>4. 缓冲、Sizing 与 CTS</strong></td><td>OpenROAD <code>Resizer</code> (<code>src/rsz</code>)、<code>TritonCTS</code></td><td><strong><code>ISPD 2026 Contest</code></strong>（ASAP7 Multi-VT 8+4 题，1.5万–140万实例，含固定宏与 PDN 阻挡！）</td><td><code>ResizerAgent</code> (MLCAD'26) 动态编排修复；<code>AuDoPEDA</code> 重构 <code>rsz</code> 功耗回收降总功耗 19.38%</td></tr>
-                <tr><td><strong>5. 全局布线 (GR)</strong></td><td>OpenROAD <code>FastRoute 4.1</code>、<code>CUGR 2.0</code>、<code>SPRoute 2.0</code></td><td><code>ICCAD 2019</code>、<code>ISPD 2024</code> (50M 单元)、<strong><code>ISPD 2025 Contest</code></strong>（Ariane/NVDLA/Mempool 接 OpenROAD 真实时序功耗）</td><td><strong><code>GR-Evolve</code></strong> (2604.22234) 进化 FastRoute/CUGR/SPRoute C++ 源码降详细布线后线长 8.72%（偏单电路过拟合）</td></tr>
-                <tr><td><strong>6. 详细布线与残余 DRC</strong></td><td>OpenROAD <code>TritonRoute</code> (<code>src/drt</code>)、<code>KLayout</code></td><td><code>ISPD 2018/19</code>、<code>DAC26_DRC_Benchmark</code>、<code>PostEDA DRC</code>、<code>AgentDRC</code></td><td>离线 RL (2512.03594 / 2609.08232) 动态调 TritonRoute 代价提速 3×、降 DRV 92.3%；<strong>LLM 源码进化至今空白！</strong></td></tr>
-                <tr><td><strong>7. 物理 ECO 与 3D-IC</strong></td><td>OpenROAD / <code>TaiWei</code> 3D 流 / <code>Open3DBench</code></td><td><code>WaveletECO</code> (22 设计)、<code>AgenticPD</code> 阶段树、<code>Open3DBench</code> (<code>NanGate45_3D</code> / ICCAD 22/23)</td><td><code>WaveletECO</code> 微调 9B 胜 GPT-6 且成本 1/147；<code>AgenticECO</code> 3D 键合修 7/9；2D TritonRoute 在 3D-IC 频发 DRT Fail</td></tr>
+                <tr><td><strong>1. 布图与宏摆放</strong></td><td>OpenROAD <code>HierRTLMP</code> / <code>DREAMPlace</code> / <code>AutoDMP</code></td><td><code>ChiPBench</code> (20 电路)、<code>PlaceReasoner-Bench</code> (16 题)、<code>Industrial Floorplan</code> (99 宏)、<strong><code>FloorSet / ICCAD'26</code> (100 万)</strong>、<code>R-Zoo</code> (IEEE'26)</td><td><code>DiversePlace</code> (NeurIPS'26 HKUST, <code>2611.34472</code>) 质量门控多样性 PPO 令 <code>ariane133</code> 优质产出翻倍；<code>PlaceReasoner-Beta</code> 降 TNS 61%；<code>VeoPlace</code> (ICML'26) VLM 引导；<code>OrderPlace</code> (<code>2606.08904</code>) 进化宏排序</td></tr>
+                <tr><td><strong>2. 全局布局 (GP)</strong></td><td>OpenROAD <code>RePlAce</code> (<code>src/gpl</code>)、<code>DREAMPlace 4.3</code> / <code>HeteroPlace</code></td><td><code>ISPD 2005/06/15/19</code>、<code>MMS</code>、<code>DAC/ICCAD 2012/14/15 Superblue</code></td><td><code>2504.17801</code>（港中文/北大）进化 DREAMPlace 源码降 HPWL 5%–8.3%（最高 17%）；<code>AuDoPEDA</code> 改 <code>gpl</code> 降 ECP 10%；<code>DiffPlace / ChipDiffusion</code> 探索扩散式并行布局</td></tr>
+                <tr><td><strong>3. 合法化与详细布局</strong></td><td>OpenROAD <code>OpenDP / DPO</code> (<code>src/dpo</code>)、<code>ABCDPlace</code></td><td><code>ICCAD 2017</code>、<code>ISPD 2015/19</code>、<strong><code>ICCAD 2025 Prob C</code> (NVIDIA)</strong>、<code>ORFS</code> 标准核</td><td><code>MacroAgent</code> (<code>2608.24946</code>) 用 LLM 发现宏合法化轮廓算法；<code>AuDoPEDA</code> 重写 <code>dpo</code> 交换器降真实布线线长 5.96%；<code>GPlaceRL</code> (<code>2610.06489</code>) GAT+PPO 降 HPWL 3%–33%</td></tr>
+                <tr><td><strong>4. 缓冲、Sizing 与 CTS</strong></td><td>OpenROAD <code>Resizer</code> (<code>src/rsz</code>)、<code>TritonCTS</code></td><td><strong><code>ISPD 2026 Contest</code></strong>（ASAP7 Multi-VT 8+4 题，1.5万–140万实例，含固定宏与 PDN 阻挡，已全开放下载！）、<code>ICCAD 2024 Prob C</code></td><td><code>BUFFALO</code> (ICCAD'25 NVIDIA) GRPO 生成缓冲树；<code>ResizerAgent</code> &amp; <code>LLM-PO</code> (MLCAD'26) 动态编排 Sizing/VT；<code>AuDoPEDA</code> 重构 <code>rsz</code> 降总功耗 19.38%</td></tr>
+                <tr><td><strong>5. 全局布线 (GR)</strong></td><td>OpenROAD <code>FastRoute 4.1</code>、<code>CUGR 2.0</code>、<code>SPRoute 2.0</code>、<code>InstantGR</code></td><td><code>ICCAD 2019</code>、<code>ISPD 2024</code> (50M 单元)、<strong><code>ISPD 2025 Contest</code></strong>（Ariane/NVDLA/Mempool/BSG_CHIP 接 OpenROAD 真实时序功耗）</td><td><strong><code>GR-Evolve</code></strong> (<code>2604.22234</code>) 进化 FastRoute/CUGR/SPRoute C++ 源码降 DR 线长 8.72%；<code>AlphaRoute</code> (IEEE LAD'26) 用知识图谱+LLM 调 <code>ISPD 2025</code> 布线惩罚</td></tr>
+                <tr><td><strong>6. 详细布线与残余 DRC</strong></td><td>OpenROAD <code>TritonRoute</code> (<code>src/drt</code>)、<code>KLayout</code></td><td><code>ISPD 2018/19</code>（至 90 万单元）、<code>DAC26_DRC_Benchmark</code>、<code>PostEDA DRC</code>、<code>AgentDRC</code></td><td>离线 RL (<code>2512.03594</code> / <code>2609.08232</code>) 动态调 TritonRoute 代价提速 3×、降 DRV 92.3%；<strong>LLM 源码进化至今空白！</strong></td></tr>
+                <tr><td><strong>7. 物理 ECO 与 3D-IC</strong></td><td>OpenROAD / <code>TaiWei</code> 3D 流 / <code>Open3DBench v1.1</code></td><td><code>WaveletECO</code> (22 设计)、<code>AgenticPD</code> 阶段树、<code>Open3DBench</code> (<code>NanGate45_3D</code> / ICCAD 22/23)、<code>RosettaStone 2.0</code></td><td><code>WaveletECO</code> 微调 9B 胜 GPT-6 且成本 1/147；<code>AgenticECO</code> 3D 键合修 7/9；2D TritonRoute 在 3D-IC 频发 DRT Fail</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
+      <details class="fold-box" id="foldPnRDatasets" style="margin-top:12px">
+        <summary>
+          <span class="fold-sum-left"><span class="fold-chevron">▶</span>展开查看：P&amp;R 全量公开数据集与真实数据源谱系（6 大谱系 · 30+ 底座：源头 / 格式 / 规模 / PDK / 避坑）</span>
+          <span class="fold-badge">数据源谱系大摸底</span>
+        </summary>
+        <div class="fold-body">
+          <p style="font-size:13px;margin:0 0 10px">完整 50+ 篇 P&amp;R 论文与 30+ 数据集明细已整理为独立报告 <a class="ext-link" href="https://github.com/LYMDLUT/ChipRSI-Bench/blob/main/docs/PNR_EXHAUSTIVE_SURVEY.md" target="_blank" rel="noopener noreferrer">PNR_EXHAUSTIVE_SURVEY.md ↗</a>。下表拆清所有主流 P&amp;R 底座的真实源头、格式能力边界与避坑要点：</p>
+          <div class="table-wrap" style="margin:0">
+            <table>
+              <thead>
+                <tr>
+                  <th>数据集谱系</th>
+                  <th>代表套件 / 赛题</th>
+                  <th>真实电路来源与规模</th>
+                  <th>文件格式 &amp; PDK</th>
+                  <th>能测什么 / 核心硬伤与避坑</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>① 经典学术竞赛<br>(1990s–2019)</strong></td>
+                  <td><code>ISPD 2005/06</code>、<code>MMS</code>、<code>DAC'12</code>、<code>ICCAD'15</code>、<code>ISPD 2015/18/19</code>、<code>ICCAD'19</code></td>
+                  <td>IBM / Intel / Mentor 脱敏工业网表；<code>ISPD05</code> 8 题 (21万–218万)；<code>ISPD18/19</code> 各 10 题（至 90万单元 / 89.5万线网）</td>
+                  <td><code>ISPD05–12</code> 为 <strong>Bookshelf</strong>；<code>ISPD15/18/19</code> 为标准 <strong>LEF/DEF(+guide)</strong></td>
+                  <td><strong>重大避坑</strong>：<code>ISPD05/06</code> 无 RTL/LEF/时序，跑不了 OpenROAD 签核；<strong><code>ISPD 2018/2019</code> 是 <code>TritonRoute</code> 详细布线源码进化的最硬通货！</strong></td>
+                </tr>
+                <tr class="ours-row">
+                  <td><strong>② 2024–2026 新工业赛题<br>(🔥 最稀缺优质底座)</strong></td>
+                  <td><strong><code>ISPD 2025</code></strong> (NVIDIA)、<strong><code>ISPD 2026</code></strong> (UCSD/复旦)、<code>ISPD 2024</code> (50M)、<code>ICCAD 2024/25 Prob C</code>、<strong><code>ICCAD 2026 FloorSet</code></strong> (Intel)</td>
+                  <td><code>ISPD25</code> 4 大 SoC (Ariane/NVDLA/Mempool/BSG_CHIP 至 76.8万线网)；<code>ISPD26</code> 8 公开+4 隐藏 (1.5万–<strong>140万实例</strong>)；<code>FloorSet</code> <strong>100万+200</strong> 不规则 SoC 布图</td>
+                  <td><code>ISPD25</code>: LEF/DEF/LIB/SDC (N45)；<code>ISPD26</code>: <strong>ASAP7 7.5T Multi-VT</strong> + OpenROAD eval；<code>FloorSet</code>: Tensor</td>
+                  <td>带真实 PDN 供电网阻挡、轨道上限与 OpenROAD 真实时序/功耗；<strong>LLM Agent 圈至今几乎 0 人封装，最适合作为 <code>P&amp;R-AlgoBench</code> 隐藏验收集！</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>③ 全开源 RTL→GDS<br>(真实 PPA 闭环)</strong></td>
+                  <td><strong><code>ORFS</code></strong>（本机镜像内置 67+ 组合）、<strong><code>ChiPBench</code></strong> (USTC 20 电路)、<code>UCSD MacroPlacement</code>、<code>RosettaStone 2.0</code>、<code>Open3DBench v1.1</code></td>
+                  <td>源头为 7 大开源社区（PULP/OpenHW、BSG BlackParrot、Chipyard、SweRV、NVDLA、OpenCores、OpenTitan）；<code>ChiPBench</code> 2.6万–42.7万单元（10–136 宏）</td>
+                  <td>完整 Verilog + LEF/DEF/LIB/SDC；覆盖 <strong>Nangate45 / ASAP7 / Sky130 / GF180 / IHP-SG13G2 / NanGate45_3D</strong></td>
+                  <td>唯一支持从 RTL 到 0 DRC + STA 真实 PPA 全签核；本机 <code>openroad/orfs:latest</code> 已开箱即用，可无缝做跨工艺泛化</td>
+                </tr>
+                <tr>
+                  <td><strong>④ ML4EDA 预采集库<br>(训代理/GNN/VLM)</strong></td>
+                  <td><code>CircuitNet 1/2/3.0</code>（<strong>2026.05 出 v3.0 N45</strong>）、<code>CircuitOps</code> (NVIDIA)、<code>ForgeEDA</code> (1,189 仓)、<code>R2G</code> (30 核 5 视图)、<code>R-Zoo</code> (IEEE'26)</td>
+                  <td><code>CircuitNet</code> &gt;20K 样本 (RISCY/NVDLA/OpenC910/Vortex)；<code>ForgeEDA</code> 1,189 开源仓；<code>R2G</code> 单图至 10⁶ 节点</td>
+                  <td>28nm / 14nm 商业 + N45 / Sky130 开源；拥塞/DRC/IR 热力图 + LPG 属性图 + 多视图图</td>
+                  <td>不直接作 Agent 交互裁判，但极适合配合刘嘉顺做 <strong>Method 侧快速代理模型训练或冷启动微调</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>⑤ 2025–2026 Agent<br>P&amp;R 专项题源起底</strong></td>
+                  <td><code>PostEDA-Bench</code>、<code>PDAgent-Bench</code>、<code>PlaceReasoner</code>、<code>OpenLayout</code>、<code>DAC26_DRC</code>、<code>WaveletECO</code></td>
+                  <td><code>PostEDA</code> 筛 OpenCores/RTLLM &gt;300 门（偏中小）；<code>PDAgent</code> 复用 ChiPBench 5 电路；<code>WaveletECO</code> 严格拆 13 Seen + 9 Unseen</td>
+                  <td>OpenROAD (<code>ASAP7/N45</code>) + KLayout，或商业 <code>Innovus/ICC2 28nm</code></td>
+                  <td>普遍存在“电路偏小无 PDN 阻挡”或“强绑商业软件”短板；我们的新 Bench 应直接上 <strong>ISPD 2025/2026/2019 + ChiPBench 大核</strong>拉出代差</td>
+                </tr>
               </tbody>
             </table>
           </div>
