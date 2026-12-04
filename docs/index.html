@@ -4594,12 +4594,25 @@ document.addEventListener("click", e => {
   }
 });
 
-// Support direct deep link via URL hash (e.g. #bench-orfs-agent)
+// Support direct deep link via URL hash (e.g. #bench-orfs-agent or #foldPnRDatasets)
 window.addEventListener("DOMContentLoaded", () => {
-  if (location.hash && location.hash.startsWith("#bench-")) {
+  if (!location.hash) return;
+  if (location.hash.startsWith("#bench-")) {
     const id = location.hash.slice("#bench-".length);
     setTimeout(() => jumpToBench(id, { skipHistory: true }), 150);
+    return;
   }
+  try {
+    const target = document.querySelector(location.hash);
+    if (target) {
+      let cur = target;
+      while (cur) {
+        if (cur.tagName === "DETAILS") cur.open = true;
+        cur = cur.parentElement;
+      }
+      setTimeout(() => target.scrollIntoView({ behavior: "smooth", block: "start" }), 100);
+    }
+  } catch (_) {}
 });
 
 // ===== 8. Scroll Spy =====

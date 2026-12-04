@@ -219,6 +219,48 @@
       color: var(--muted-foreground);
       text-decoration: none;
     }
+    p .hy-link {
+      font-weight: 400;
+      display: inline;
+    }
+    .hy-link-btn {
+      background: transparent;
+      border: none;
+      padding: 0;
+      font-family: inherit;
+      font-size: inherit;
+      line-height: inherit;
+    }
+    .hy-link-sm {
+      font-size: var(--text-xs);
+      line-height: var(--text-xs--line-height);
+    }
+    .item-links {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.375rem 0.75rem;
+      padding-top: 0.25rem;
+      font-size: var(--text-xs);
+      line-height: var(--text-xs--line-height);
+      color: var(--muted-foreground);
+    }
+    .link-sep {
+      color: var(--foreground-quaternary);
+      user-select: none;
+    }
+    @keyframes hy-jump-flash {
+      0% { background-color: var(--accent); }
+      70% { background-color: var(--accent); }
+      100% { background-color: transparent; }
+    }
+    .jump-flash {
+      animation: hy-jump-flash 1.4s ease-out;
+      border-radius: var(--radius-lg);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .jump-flash { animation: none; }
+    }
 
     /* Buttons: zero box-shadow, strict control heights */
     .btn-row {
@@ -672,7 +714,7 @@
     }
     input[type="range"] { width: 100%; accent-color: var(--primary); }
 
-    /* Toast Overlay (shadow-top allowed on Toast per spec.md) */
+    /* Toast & Jump-Back Floating Overlays (shadow-top allowed per spec.md) */
     .hy-toast {
       display: none;
       position: fixed;
@@ -689,6 +731,24 @@
       gap: 0.625rem;
     }
     .hy-toast.show { display: inline-flex; }
+    .jump-back-bar {
+      display: none;
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 1.5rem;
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--border);
+      background: var(--popover);
+      color: var(--popover-foreground);
+      padding: 0.5rem 0.875rem;
+      font-size: var(--text-xs);
+      box-shadow: var(--shadow-top);
+      align-items: center;
+      gap: 0.75rem;
+      white-space: nowrap;
+    }
+    .jump-back-bar.show { display: inline-flex; }
 
     /* Icons */
     .icon-16 { width: 1rem; height: 1rem; flex-shrink: 0; }
@@ -765,7 +825,9 @@
       <nav class="breadcrumb" aria-label="面包屑">
         <a class="hy-link" href="./index.html">ChipRSI-Bench 主页</a>
         <span>/</span>
-        <span>P&amp;R-AlgoBench 工程建造蓝图</span>
+        <a class="hy-link" href="./index.html#algobench">P&amp;R-AlgoBench 提案总览</a>
+        <span>/</span>
+        <span>工程建造蓝图</span>
       </nav>
       <div class="page-header-row">
         <div class="page-title-wrap">
@@ -773,12 +835,15 @@
             <h1>我们如何一步步造出 P&amp;R-AlgoBench 评测基准</h1>
             <span class="hy-badge hy-badge-outline">规划与预估数据</span>
           </div>
-          <p>一份专为数字芯片与物理设计专家编写的零门槛工程施工手册：不堆砌人工智能黑话，完整拆解数据源头、快照预处理、执行底座改造、原版工具五重签核、防投机作弊、轨迹分析与经费耗时预算。</p>
+          <p>一份专为数字芯片与物理设计专家编写的零门槛工程施工手册：不堆砌人工智能黑话，完整拆解数据源头、快照预处理、执行底座改造、原版工具五重签核、防投机作弊、轨迹分析与经费耗时预算。页面内所有开源底座、赛题、源码目录与协议均可直接点击跳转。</p>
         </div>
         <div class="btn-row">
           <a class="hy-btn hy-btn-outline" href="./index.html">
             <svg class="icon-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
             <span>返回调研主页</span>
+          </a>
+          <a class="hy-btn hy-btn-outline" href="./index.html#foldBenchExplorer">
+            <span>主站 60 项基准库 ↗</span>
           </a>
           <button class="hy-btn hy-btn-outline" id="btnToggleTheme" type="button">
             <svg class="icon-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
@@ -797,7 +862,7 @@
       <div class="sec-head">
         <span class="sec-kicker">SECTION 01 · CONCEPT &amp; VALUE FOR IC EXPERTS</span>
         <h2>一分钟读懂核心理念：把大模型放进隔离机房，考它改写布局布线引擎内核</h2>
-        <p>如果您熟悉 ICC2、Innovus 或开源 OpenROAD，只需要下面这组工程类比就能完全明白我们在做什么，不需要任何大模型研发背景。</p>
+        <p>如果您熟悉 ICC2、Innovus 或开源 <a class="hy-link" href="https://github.com/The-OpenROAD-Project/OpenROAD" target="_blank" rel="noopener noreferrer">OpenROAD ↗</a>，只需要下面这组工程类比就能完全明白我们在做什么，不需要任何大模型研发背景。</p>
       </div>
 
       <div class="hy-alert">
@@ -805,6 +870,13 @@
         <div class="hy-alert-body">
           <div class="hy-alert-title">给芯片专家的零黑话术语对照</div>
           <p>文中提到的编程智能体（Coding Agent），本质上就是一个装在断网 Linux 容器里的自动化 C++ 算法实习生：它能自己读代码、改代码、敲命令编译、看时序与拥塞报告并反复修改；而评测框架（Harness）就是负责发考卷、掐秒表、收代码补丁并送去原版签核机房验算的自动化考务系统。</p>
+          <div class="item-links">
+            <a class="hy-link hy-link-sm" href="#sec-flow" data-jump-label="01 术语对照">查看四步闭环架构 ↓</a>
+            <span class="link-sep" aria-hidden="true">·</span>
+            <a class="hy-link hy-link-sm" href="#sec-harness" data-jump-label="01 术语对照">查看工位工具与底座改造 ↓</a>
+            <span class="link-sep" aria-hidden="true">·</span>
+            <a class="hy-link hy-link-sm" href="#sec-judge" data-jump-label="01 术语对照">查看原版五道签核门禁 ↓</a>
+          </div>
         </div>
       </div>
 
@@ -817,7 +889,11 @@
             </div>
           </div>
           <div class="hy-card-content">
-            <p>单模块 Verilog 代码生成与根据报错修已知 Bug，最新一代大模型通过率已超过 92% 乃至 99%。而外层调 Tcl 密度或利用率参数，不仅今年已有五六篇同类论文扎堆，更受死于工具暴露的静态旋钮上限——底层算法写死了不看引脚密度或动态压降，外层怎么拧旋钮都救不活高密度拥塞。</p>
+            <p>单模块 Verilog 生成（如 <a class="hy-link" href="./index.html#bench-verilogeval">VerilogEval ↗</a>、<a class="hy-link" href="./index.html#bench-cvdp">CVDP ↗</a>）与修已知 Bug（<a class="hy-link" href="./index.html#bench-hwe-bugrepair">HWE-Bench ↗</a>），最新一代大模型通过率已达 92% 至 99%。而外层调 Tcl 参数（如 <a class="hy-link" href="./index.html#bench-orfs-agent">ORFS-Agent ↗</a>），不仅今年已有五六篇同类工作扎堆，更受死于工具暴露的静态旋钮上限——底层算法写死了不看引脚密度或动态压降，外层怎么拧旋钮都救不活高密度拥塞。</p>
+          </div>
+          <div class="hy-card-footer">
+            <a class="hy-link hy-link-sm" href="./index.html#foldBenchExplorer">主站饱和度审计表 ↗</a>
+            <a class="hy-link hy-link-sm" href="#sec-harness" data-jump-label="01 立项初衷">对照外层调参基线 ↓</a>
           </div>
         </div>
 
@@ -829,7 +905,11 @@
             </div>
           </div>
           <div class="hy-card-content">
-            <p>芯片网表、版图边框与 SDC 时序约束全部只读锁死，让智能体直接阅读并改写开源布局布线求解器（OpenROAD、DREAMPlace、CUGR）底层的 C++ 或 CUDA 核心算法文件，例如改进详细布局交换代价、多阈值缓冲插入策略、或详细布线 TritonRoute 的迭代惩罚与拆线重布逻辑。</p>
+            <p>芯片网表、版图边框与 SDC 时序约束全部只读锁死，让智能体直接阅读并改写开源布局布线求解器（<a class="hy-link" href="https://github.com/The-OpenROAD-Project/OpenROAD" target="_blank" rel="noopener noreferrer">OpenROAD ↗</a>、<a class="hy-link" href="https://github.com/limbo018/DREAMPlace" target="_blank" rel="noopener noreferrer">DREAMPlace ↗</a>、<a class="hy-link" href="https://github.com/cuhk-eda/CUGR2" target="_blank" rel="noopener noreferrer">CUGR 2.0 ↗</a>）底层的 C++ 或 CUDA 核心算法文件，例如改进详细布局交换代价、多阈值缓冲插入策略、或详细布线 <a class="hy-link" href="https://github.com/The-OpenROAD-Project/OpenROAD/tree/master/src/drt" target="_blank" rel="noopener noreferrer">TritonRoute ↗</a> 的拆线重布逻辑。</p>
+          </div>
+          <div class="hy-card-footer">
+            <a class="hy-link hy-link-sm" href="#taskExplorerCard" data-jump-label="01 核心定位">浏览 12 道样题清单 ↓</a>
+            <button class="hy-link hy-link-btn hy-link-sm" type="button" data-open-schema="sp-spec" data-jump-label="01 核心定位">查看白名单规约 ↓</button>
           </div>
         </div>
 
@@ -843,6 +923,10 @@
           <div class="hy-card-content">
             <p>对人工智能界，它是没有 100 分封顶上限的复杂工业算法发现试金石；对芯片界，开源 OpenROAD 与商业巨头软件的差距恰恰在于底层启发式算法打磨不足——打榜过程中验证通过的高质量 C++ 算法补丁，可直接合入开源主干，实打实提升开源后端工具的收敛速度与物理指标。</p>
           </div>
+          <div class="hy-card-footer">
+            <a class="hy-link hy-link-sm" href="#sec-judge" data-jump-label="01 双重价值">查看四大交付成果 ↓</a>
+            <a class="hy-link hy-link-sm" href="https://github.com/LYMDLUT/ChipRSI-Bench/blob/main/docs/PNR_ALGOBENCH_PROPOSAL.md" target="_blank" rel="noopener noreferrer">完整立项提案 ↗</a>
+          </div>
         </div>
       </div>
     </section>
@@ -852,59 +936,67 @@
       <div class="sec-head">
         <span class="sec-kicker">SECTION 02 · END-TO-END BENCHMARK ARCHITECTURE</span>
         <h2>评测台怎么转起来？从制题到签核的四步闭环架构</h2>
-        <p>整套系统严格遵循两项物理隔离原则：一是开发期小电路与终审期百万门隐藏大电路物理分仓；二是被改过的求解器只准交版图文件，一切对错与 PPA 指标统一由未修改的官方原版工具独立丈量。</p>
+        <p>整套系统严格遵循两项物理隔离原则：一是开发期小电路与终审期百万门隐藏大电路物理分仓；二是被改过的求解器只准交版图文件，一切对错与 PPA 指标统一由未修改的官方原版工具独立丈量。点击任意环节标题或底部协议可直接跳至对应细节。</p>
       </div>
 
       <div class="grid-4">
         <div class="hy-card">
           <div class="hy-card-header">
-            <div class="hy-card-title"><span>01 离线制题与快照化</span></div>
+            <div class="hy-card-title">
+              <a class="hy-link" href="#sec-data" data-jump-label="02 离线制题">01 离线制题与快照化 ↓</a>
+            </div>
           </div>
           <div class="hy-card-content">
             <p>选定求解器内的独立算法源文件，将开源电路用原版工具预跑到目标阶段前一刻，冻结为秒级加载的二进制快照，并跑出官方默认基线分。</p>
           </div>
           <div class="hy-card-footer">
             <span>一次性离线完成</span>
-            <span class="mono">input.odb</span>
+            <button class="hy-link hy-link-btn hy-link-sm" type="button" data-open-schema="sp-case" data-jump-label="02 离线制题"><span class="mono">input.odb</span> 协议 ↓</button>
           </div>
         </div>
 
         <div class="hy-card">
           <div class="hy-card-header">
-            <div class="hy-card-title"><span>02 断网工位快速试错</span></div>
+            <div class="hy-card-title">
+              <a class="hy-link" href="#sec-harness" data-jump-label="02 断网工位">02 断网工位快速试错 ↓</a>
+            </div>
           </div>
           <div class="hy-card-content">
             <p>智能体进入无外网容器，调用编译、剖析与开发集自检命令，在 2 至 3 个中小可见电路上反复改写 C++ 算法，单轮编译加实测仅需 2 至 4 分钟。</p>
           </div>
           <div class="hy-card-footer">
             <span>限时 40–120 分钟</span>
-            <span class="mono">Seen Dev</span>
+            <a class="hy-link hy-link-sm" href="#taskExplorerCard" data-jump-label="02 断网工位"><span class="mono">Seen Dev</span> 样题 ↓</a>
           </div>
         </div>
 
         <div class="hy-card">
           <div class="hy-card-header">
-            <div class="hy-card-title"><span>03 唯一补丁静态安检</span></div>
+            <div class="hy-card-title">
+              <a class="hy-link" href="#sec-antihack" data-jump-label="02 静态安检">03 唯一补丁静态安检 ↓</a>
+            </div>
           </div>
           <div class="hy-card-content">
             <p>交卷时做题容器即刻销毁，考务主机仅提取白名单文件的纯文本代码补丁，计算哈希指纹并扫描是否越权触碰头文件、计时器或禁用系统调用。</p>
           </div>
           <div class="hy-card-footer">
             <span>杜绝环境污染</span>
-            <span class="mono">patch.diff</span>
+            <button class="hy-link hy-link-btn hy-link-sm" type="button" data-open-schema="sp-sub" data-jump-label="02 静态安检"><span class="mono">patch.diff</span> 协议 ↓</button>
           </div>
         </div>
 
         <div class="hy-card">
           <div class="hy-card-header">
-            <div class="hy-card-title"><span>04 纯净机房两级终审</span></div>
+            <div class="hy-card-title">
+              <a class="hy-link" href="#sec-judge" data-jump-label="02 两级终审">04 纯净机房两级终审 ↓</a>
+            </div>
           </div>
           <div class="hy-card-content">
             <p>全新离线裁判容器将补丁打入干净源码树重编，在未公开的十万至 140 万门工业赛题上跑出最终版图，交由原版工具过五道死刑门禁并结算排名。</p>
           </div>
           <div class="hy-card-footer">
             <span>零样本泛化验收</span>
-            <span class="mono">Unseen Judge</span>
+            <button class="hy-link hy-link-btn hy-link-sm" type="button" data-open-schema="sp-judge" data-jump-label="02 两级终审"><span class="mono">Unseen Judge</span> 回执 ↓</button>
           </div>
         </div>
       </div>
@@ -915,11 +1007,11 @@
       <div class="sec-head">
         <span class="sec-kicker">SECTION 03 · DATA SOURCES &amp; PREPROCESSING PIPELINE</span>
         <h2>数据从哪里来？如何把原始开源芯片加工成标准考题？</h2>
-        <p>很多芯片专家最担心两点：一是开源电路是不是只有几百门的玩具？二是百万门电路跑一次几小时怎么测得起？我们通过整合 2024 至 2026 最新工业级公开赛题与阶段快照切片技术，同时解决规模与速度问题。</p>
+        <p>很多芯片专家最担心两点：一是开源电路是不是只有几百门的玩具？二是百万门电路跑一次几小时怎么测得起？我们通过整合 2024 至 2026 最新工业级公开赛题与阶段快照切片技术，同时解决规模与速度问题。点击下方任意底座标题可直接前往官方下载页，也可一键筛选下方样题清单。</p>
       </div>
 
       <div class="grid-2">
-        <div class="hy-card">
+        <div class="hy-card" id="cardSixDatasets">
           <div class="hy-card-header">
             <div class="hy-card-title">
               <span>六大 100% 开源物理电路底座（共 120+ 实例）</span>
@@ -928,27 +1020,94 @@
           </div>
           <div class="hy-card-content">
             <div class="item-list">
-              <div class="item-row">
-                <div class="item-title"><span>1. ORFS 官方多工艺库（本机已内置 67+ 组合）</span></div>
-                <p>覆盖 Nangate45、ASAP7 7nm、Sky130、GF180、IHP 五套工艺，从小核 AES/Ibex 到含宏大核 Ariane133、BlackParrot、CVA6、CoralNPU，主要承担沙箱内可见开发集与跨工艺测试。</p>
+              <div class="item-row" id="ds-orfs">
+                <div class="item-title">
+                  <a class="hy-link" href="https://github.com/The-OpenROAD-Project/OpenROAD-flow-scripts" target="_blank" rel="noopener noreferrer">1. ORFS 官方多工艺库（本机已内置 67+ 组合） ↗</a>
+                </div>
+                <p>覆盖 Nangate45、<a class="hy-link" href="https://github.com/The-OpenROAD-Project/asap7" target="_blank" rel="noopener noreferrer">ASAP7 7nm ↗</a>、<a class="hy-link" href="https://github.com/google/skywater-pdk" target="_blank" rel="noopener noreferrer">Sky130 ↗</a>、GF180、<a class="hy-link" href="https://github.com/IHP-GmbH/IHP-Open-PDK" target="_blank" rel="noopener noreferrer">IHP ↗</a> 五套工艺，从小核 AES/Ibex 到含宏大核 Ariane133、BlackParrot、CVA6、CoralNPU，主要承担沙箱内可见开发集与跨工艺测试。</p>
+                <div class="item-links">
+                  <a class="hy-link hy-link-sm" href="https://github.com/The-OpenROAD-Project/OpenROAD-flow-scripts/tree/master/flow/designs" target="_blank" rel="noopener noreferrer">官方 designs 目录 ↗</a>
+                  <span class="link-sep" aria-hidden="true">·</span>
+                  <a class="hy-link hy-link-sm" href="./index.html#artifacts">查看本机实测版图热力图 ↗</a>
+                  <span class="link-sep" aria-hidden="true">·</span>
+                  <button class="hy-link hy-link-btn hy-link-sm" type="button" data-filter-query="ORFS" data-jump-label="03 ORFS 底座">筛选关联样题 ↓</button>
+                </div>
               </div>
-              <div class="item-row">
-                <div class="item-title"><span>2. ChiPBench 含宏处理器与加速器套件（20 电路）</span></div>
+
+              <div class="item-row" id="ds-chipbench">
+                <div class="item-title">
+                  <a class="hy-link" href="https://github.com/MIRALab-USTC/ChiPBench" target="_blank" rel="noopener noreferrer">2. ChiPBench 含宏处理器与加速器套件（20 电路） ↗</a>
+                </div>
                 <p>中科大开源端到端基准，规模 2.6 万至 42.7 万标准单元、含 10 至 136 块 SRAM 硬宏（含 42.7 万门 NPU 与 GPU 模块），用作布局模块隐藏验收集。</p>
+                <div class="item-links">
+                  <a class="hy-link hy-link-sm" href="https://github.com/MIRALab-USTC/ChiPBench" target="_blank" rel="noopener noreferrer">GitHub 仓库与数据包 ↗</a>
+                  <span class="link-sep" aria-hidden="true">·</span>
+                  <a class="hy-link hy-link-sm" href="./index.html#bench-chipbench-place">主站 ChiPBench 详卡 ↗</a>
+                  <span class="link-sep" aria-hidden="true">·</span>
+                  <button class="hy-link hy-link-btn hy-link-sm" type="button" data-filter-query="ChiPBench" data-jump-label="03 ChiPBench 底座">筛选含宏布局样题 ↓</button>
+                </div>
               </div>
-              <div class="item-row">
-                <div class="item-title"><span>3. ISPD 2026 顶会赛题（ASAP7 7nm 多阈值 · 12 实例）</span></div>
+
+              <div class="item-row" id="ds-ispd26">
+                <div class="item-title">
+                  <a class="hy-link" href="https://github.com/ABKGroup/ISPD26-Contest" target="_blank" rel="noopener noreferrer">3. ISPD 2026 顶会赛题（ASAP7 7nm 多阈值 · 12 实例） ↗</a>
+                </div>
                 <p>UCSD 与复旦联合发布，全部 8 公开加 4 隐藏包均已开放下载，规模 1.5 万至 140 万实例，带真实供电网（PDN）阻挡与布线轨道上限，用作 Sizing 与缓冲隐藏终审集。</p>
+                <div class="item-links">
+                  <a class="hy-link hy-link-sm" href="https://github.com/ABKGroup/ISPD26-Contest" target="_blank" rel="noopener noreferrer">官方评测仓库 ↗</a>
+                  <span class="link-sep" aria-hidden="true">·</span>
+                  <a class="hy-link hy-link-sm" href="https://vlsicad.ucsd.edu/ISPD26-Contest/ispd26.html" target="_blank" rel="noopener noreferrer">UCSD 赛题官网下载 ↗</a>
+                  <span class="link-sep" aria-hidden="true">·</span>
+                  <button class="hy-link hy-link-btn hy-link-sm" type="button" data-filter-query="ISPD26" data-jump-label="03 ISPD 2026 底座">筛选 7nm 缓冲样题 ↓</button>
+                </div>
               </div>
-              <div class="item-row">
-                <div class="item-title"><span>4. ISPD 2025 性能驱动全局布线赛题（NVIDIA + OpenROAD）</span></div>
+
+              <div class="item-row" id="ds-ispd25">
+                <div class="item-title">
+                  <a class="hy-link" href="https://github.com/liangrj2014/ISPD25_contest" target="_blank" rel="noopener noreferrer">4. ISPD 2025 性能驱动全局布线赛题（NVIDIA + OpenROAD） ↗</a>
+                </div>
                 <p>包含 Ariane、NVDLA、Mempool 与 BSG_CHIP（最高 76.8 万线网），提供完整 LEF/DEF/LIB/SDC 并直接接入 OpenROAD 评估真实寄生时序与功耗。</p>
+                <div class="item-links">
+                  <a class="hy-link hy-link-sm" href="https://github.com/liangrj2014/ISPD25_contest" target="_blank" rel="noopener noreferrer">ISPD25 赛题与脚本 ↗</a>
+                  <span class="link-sep" aria-hidden="true">·</span>
+                  <a class="hy-link hy-link-sm" href="./index.html#foldPnRDatasets">主站数据集对比表 ↗</a>
+                  <span class="link-sep" aria-hidden="true">·</span>
+                  <button class="hy-link hy-link-btn hy-link-sm" type="button" data-filter-stage="grouting" data-jump-label="03 ISPD 2025 底座">筛选全局布线样题 ↓</button>
+                </div>
               </div>
-              <div class="item-row">
-                <div class="item-title"><span>5. ISPD 2018 / 2019 详细布线赛题 &amp; Open3DBench</span></div>
-                <p>20 个工业详细布线测试集（最高 90 万单元、含多重曝光复杂规则）加 13 个双层堆叠 3D-IC 设计，专攻详细布线 TritonRoute 与 3D 布线崩溃难题。</p>
+
+              <div class="item-row" id="ds-ispd1819">
+                <div class="item-title">
+                  <a class="hy-link" href="https://www.ispd.cc/contests/19/" target="_blank" rel="noopener noreferrer">5. ISPD 2018 / 2019 工业详细布线赛题（20 电路 · 最高 90 万门） ↗</a>
+                </div>
+                <p>20 个工业级详细布线标准测试集（最高近 90 万标准单元、含先进节点多重曝光与复杂间距规则），专攻详细布线器 TritonRoute 的违例清零与运行加速难题。</p>
+                <div class="item-links">
+                  <a class="hy-link hy-link-sm" href="https://www.ispd.cc/contests/18/" target="_blank" rel="noopener noreferrer">ISPD 2018 官网 ↗</a>
+                  <span class="link-sep" aria-hidden="true">·</span>
+                  <a class="hy-link hy-link-sm" href="https://www.ispd.cc/contests/19/" target="_blank" rel="noopener noreferrer">ISPD 2019 官网 ↗</a>
+                  <span class="link-sep" aria-hidden="true">·</span>
+                  <button class="hy-link hy-link-btn hy-link-sm" type="button" data-filter-query="ISPD18" data-jump-label="03 ISPD 18/19 底座">筛选详细布线样题 ↓</button>
+                </div>
+              </div>
+
+              <div class="item-row" id="ds-open3d">
+                <div class="item-title">
+                  <a class="hy-link" href="https://github.com/lamda-bbo/Open3DBench" target="_blank" rel="noopener noreferrer">6. Open3DBench v1.1 双层堆叠 3D-IC 套件（13 电路） ↗</a>
+                </div>
+                <p>首个全开源双层 Face-to-Face 混合键合 3D-IC 物理设计套件，覆盖双层金属栈与跨层过孔（HBT）寻路场景，专攻现有 2D 布线器在 3D 堆叠下的高频崩溃难题。</p>
+                <div class="item-links">
+                  <a class="hy-link hy-link-sm" href="https://github.com/lamda-bbo/Open3DBench" target="_blank" rel="noopener noreferrer">Open3DBench 仓库 ↗</a>
+                  <span class="link-sep" aria-hidden="true">·</span>
+                  <a class="hy-link hy-link-sm" href="https://arxiv.org/abs/2503.12946" target="_blank" rel="noopener noreferrer">arXiv:2503.12946 论文 ↗</a>
+                  <span class="link-sep" aria-hidden="true">·</span>
+                  <button class="hy-link hy-link-btn hy-link-sm" type="button" data-filter-query="Open3DBench" data-jump-label="03 Open3DBench 底座">筛选 3D 布线样题 ↓</button>
+                </div>
               </div>
             </div>
+          </div>
+          <div class="hy-card-footer">
+            <a class="hy-link hy-link-sm" href="https://github.com/LYMDLUT/ChipRSI-Bench/blob/main/docs/PNR_EXHAUSTIVE_SURVEY.md" target="_blank" rel="noopener noreferrer">查阅 30+ 数据集完整谱系调研 ↗</a>
+            <a class="hy-link hy-link-sm" href="./index.html#foldPnRDatasets">主站数据集折叠面板 ↗</a>
           </div>
         </div>
 
@@ -964,26 +1123,52 @@
               <div class="item-row">
                 <div class="item-title"><span>步骤一：生成阶段前一刻的二进制快照（省掉 90% 陪跑耗时）</span></div>
                 <p>不用每次从 RTL 综合重跑。测详细布局就加载全局布局刚结束的快照；测缓冲优化就加载详细布局刚结束的快照；测详细布线直接加载带全局布线指南的快照，读取仅需 1 至 3 秒。</p>
+                <div class="item-links">
+                  <button class="hy-link hy-link-btn hy-link-sm" type="button" data-open-schema="sp-case" data-jump-label="03 步骤一快照">查看 case_manifest.json 协议 ↓</button>
+                  <span class="link-sep" aria-hidden="true">·</span>
+                  <a class="hy-link hy-link-sm" href="https://github.com/The-OpenROAD-Project/OpenROAD/tree/master/src/odb" target="_blank" rel="noopener noreferrer">OpenDB 数据库源码 ↗</a>
+                </div>
               </div>
               <div class="item-row">
                 <div class="item-title"><span>步骤二：外科手术式剥离目标算法源文件（锁死 10 秒增量编译）</span></div>
                 <p>将待优化的代价计算、局部搜索或惩罚调度逻辑收敛到 1 至 3 个独立实现文件内，把被全库引用的公共头文件设为系统级只读，彻底避免全量重编。</p>
+                <div class="item-links">
+                  <button class="hy-link hy-link-btn hy-link-sm" type="button" data-open-schema="sp-spec" data-jump-label="03 步骤二剥离">查看 allowed_files 白名单契约 ↓</button>
+                  <span class="link-sep" aria-hidden="true">·</span>
+                  <a class="hy-link hy-link-sm" href="#sec-cost" data-jump-label="03 步骤二剥离">查看 12 秒增量编译耗时拆解 ↓</a>
+                </div>
               </div>
               <div class="item-row">
                 <div class="item-title"><span>步骤三：双基线冻结与有效题筛选（杜绝无解废题）</span></div>
                 <p>每道题先跑一遍官方默认源码，再跑一遍人工或文献已知改进补丁（Oracle Patch），只保留真实物理空间大于 3% 且双跑完全确定一致的高区分度题目。</p>
+                <div class="item-links">
+                  <a class="hy-link hy-link-sm" href="https://github.com/ASU-VDA-Lab/GR-Evolve" target="_blank" rel="noopener noreferrer">参考 GR-Evolve 算子仓库 ↗</a>
+                  <span class="link-sep" aria-hidden="true">·</span>
+                  <a class="hy-link hy-link-sm" href="https://arxiv.org/abs/2601.06268" target="_blank" rel="noopener noreferrer">AuDoPEDA 论文 ↗</a>
+                  <span class="link-sep" aria-hidden="true">·</span>
+                  <a class="hy-link hy-link-sm" href="#risk-1" data-jump-label="03 步骤三筛选">查看退化还原题保底预案 ↓</a>
+                </div>
               </div>
               <div class="item-row">
                 <div class="item-title"><span>步骤四：中性别名脱敏与冷热物理分仓</span></div>
                 <p>剥离隐藏电路文件名中的项目与规模提示词，开发集打包进做题容器，隐藏终审集单独存放在离线裁判机的只读加密卷中。</p>
+                <div class="item-links">
+                  <button class="hy-link hy-link-btn hy-link-sm" type="button" data-open-schema="sp-tree" data-jump-label="03 步骤四分仓">查看冷热隔离目录树 ↓</button>
+                  <span class="link-sep" aria-hidden="true">·</span>
+                  <a class="hy-link hy-link-sm" href="#hack-01" data-jump-label="03 步骤四分仓">查看防硬编码特判机制 ↓</a>
+                </div>
               </div>
             </div>
+          </div>
+          <div class="hy-card-footer">
+            <a class="hy-link hy-link-sm" href="./index.html#foldPnR7Stages">主站后端七阶段痛点全景 ↗</a>
+            <a class="hy-link hy-link-sm" href="#sec-schema" data-jump-label="03 预处理流水线">跳至数据包协议 ↓</a>
           </div>
         </div>
       </div>
 
       <!-- Interactive Seed Task Explorer Table -->
-      <div class="hy-card">
+      <div class="hy-card" id="taskExplorerCard">
         <div class="hy-card-header">
           <div class="hy-card-title">
             <span>首期核心算法题目切口清单（支持按阶段与难度阶梯检索）</span>
@@ -1025,6 +1210,7 @@
                 <th>难度</th>
                 <th>考什么核心物理算法问题</th>
                 <th>开发集 (Seen) → 隐藏终审集 (Unseen)</th>
+                <th>源码与规约跳转</th>
                 <th class="num">单题限时</th>
               </tr>
             </thead>
@@ -1049,7 +1235,7 @@
         <p>每道题都被打包成结构完全统一的目录，方便不同团队无缝接入自动化跑分、离线验算和后续强化学习训练。点击下方标签页可切换查看全部五份核心数据格式定义。</p>
       </div>
 
-      <div class="hy-card">
+      <div class="hy-card" id="schemaTabsCard">
         <div class="hy-tabs-list" role="tablist" data-tabgroup="schema">
           <button class="hy-tab-trigger active" data-tab="sp-tree" type="button">1. 标准题包目录树</button>
           <button class="hy-tab-trigger" data-tab="sp-spec" type="button">2. 题目定义 task_spec.json</button>
@@ -1062,7 +1248,10 @@
           <div class="code-panel">
             <div class="code-topbar">
               <span>tasks/DRT-L1-01/ 目录物理隔离结构</span>
-              <button class="hy-btn hy-btn-ghost hy-btn-sm" data-copy-target="code-tree" type="button">复制结构</button>
+              <div class="btn-row">
+                <a class="hy-link hy-link-sm" href="#sec-data" data-jump-label="04 目录树">对应 03 冷热分仓 ↑</a>
+                <button class="hy-btn hy-btn-ghost hy-btn-sm" data-copy-target="code-tree" type="button">复制结构</button>
+              </div>
             </div>
             <pre id="code-tree">tasks/DRT-L1-01/
 ├── public_sandbox/                       <span class="syn-c"># 挂载进智能体断网做题容器（只读配置 + 可写白名单源码）</span>
@@ -1088,7 +1277,10 @@
           <div class="code-panel">
             <div class="code-topbar">
               <span>task_spec.json（定义可改源码范围与硬门禁契约）</span>
-              <button class="hy-btn hy-btn-ghost hy-btn-sm" data-copy-target="code-spec" type="button">复制 JSON</button>
+              <div class="btn-row">
+                <a class="hy-link hy-link-sm" href="#sec-harness" data-jump-label="04 task_spec">对应 05 工位规约 ↓</a>
+                <button class="hy-btn hy-btn-ghost hy-btn-sm" data-copy-target="code-spec" type="button">复制 JSON</button>
+              </div>
             </div>
             <pre id="code-spec">{
   <span class="syn-k">"task_id"</span>: <span class="syn-s">"DRT-L1-01"</span>,
@@ -1123,7 +1315,10 @@
           <div class="code-panel">
             <div class="code-topbar">
               <span>case_manifest.json（电路快照与工艺库防篡改指纹）</span>
-              <button class="hy-btn hy-btn-ghost hy-btn-sm" data-copy-target="code-case" type="button">复制 JSON</button>
+              <div class="btn-row">
+                <a class="hy-link hy-link-sm" href="#sec-data" data-jump-label="04 case_manifest">对应 03 快照预处理 ↑</a>
+                <button class="hy-btn hy-btn-ghost hy-btn-sm" data-copy-target="code-case" type="button">复制 JSON</button>
+              </div>
             </div>
             <pre id="code-case">{
   <span class="syn-k">"case_id"</span>: <span class="syn-s">"unseen_03_dense_core"</span>,
@@ -1150,7 +1345,10 @@
           <div class="code-panel">
             <div class="code-topbar">
               <span>submission_bundle.json（从做题容器唯一导出的交卷凭据）</span>
-              <button class="hy-btn hy-btn-ghost hy-btn-sm" data-copy-target="code-sub" type="button">复制 JSON</button>
+              <div class="btn-row">
+                <a class="hy-link hy-link-sm" href="#sec-antihack" data-jump-label="04 submission_bundle">对应 07 静态守卫 ↓</a>
+                <button class="hy-btn hy-btn-ghost hy-btn-sm" data-copy-target="code-sub" type="button">复制 JSON</button>
+              </div>
             </div>
             <pre id="code-sub">{
   <span class="syn-k">"submission_id"</span>: <span class="syn-s">"sub_20261205_drt_l1_01_r2"</span>,
@@ -1175,7 +1373,10 @@
           <div class="code-panel">
             <div class="code-topbar">
               <span>judge_receipt.json（离线纯净裁判出具的权威成绩单）</span>
-              <button class="hy-btn hy-btn-ghost hy-btn-sm" data-copy-target="code-judge" type="button">复制 JSON</button>
+              <div class="btn-row">
+                <a class="hy-link hy-link-sm" href="#sec-judge" data-jump-label="04 judge_receipt">对应 06 终审签核 ↓</a>
+                <button class="hy-btn hy-btn-ghost hy-btn-sm" data-copy-target="code-judge" type="button">复制 JSON</button>
+              </div>
             </div>
             <pre id="code-judge">{
   <span class="syn-k">"submission_id"</span>: <span class="syn-s">"sub_20261205_drt_l1_01_r2"</span>,
@@ -1226,17 +1427,29 @@
           <tbody>
             <tr>
               <td><span class="hy-badge">主力赛道 · 命令行编程智能体</span></td>
-              <td>Claude Code、Codex CLI、Gemini CLI、Kimi Code、OpenCode、SWE-agent / Terminus2（正交挂载闭源旗舰与主流开源权重模型）</td>
+              <td>
+                <a class="hy-link" href="https://github.com/anthropics/claude-code" target="_blank" rel="noopener noreferrer">Claude Code ↗</a>、
+                <a class="hy-link" href="https://github.com/openai/codex" target="_blank" rel="noopener noreferrer">Codex CLI ↗</a>、
+                <a class="hy-link" href="https://github.com/google-gemini/gemini-cli" target="_blank" rel="noopener noreferrer">Gemini CLI ↗</a>、
+                Kimi Code、
+                <a class="hy-link" href="https://github.com/sst/opencode" target="_blank" rel="noopener noreferrer">OpenCode ↗</a>、
+                <a class="hy-link" href="https://github.com/SWE-agent/SWE-agent" target="_blank" rel="noopener noreferrer">SWE-agent ↗</a> / Terminus2（正交挂载闭源旗舰与主流开源权重模型）
+              </td>
               <td>相同脚手架下哪家基座模型的物理算法推理最强？相同模型下哪种交互脚手架最擅长调优 C++ 求解器？</td>
             </tr>
             <tr>
               <td><span class="hy-badge">进化赛道 · 种群进化代码框架</span></td>
-              <td>OpenEvolve / MAP-Elites 岛屿式代码进化器（维护多样化候选算法库并行变异择优）</td>
+              <td>
+                <a class="hy-link" href="https://github.com/codelion/openevolve" target="_blank" rel="noopener noreferrer">OpenEvolve ↗</a> / MAP-Elites 岛屿式代码进化器（参考 <a class="hy-link" href="https://github.com/ASU-VDA-Lab/GR-Evolve" target="_blank" rel="noopener noreferrer">GR-Evolve ↗</a> 与 <a class="hy-link" href="https://arxiv.org/abs/2504.17801" target="_blank" rel="noopener noreferrer">DREAMPlace Evo ↗</a> 维护多样化候选算法库并行变异择优）
+              </td>
               <td>给更多测试时算力做多分支演化搜索，能否比单线程交互智能体发现跳出局部最优的新型布局布线算子？</td>
             </tr>
             <tr>
               <td><span class="hy-badge">领域对照 · 不改源码外层调参</span></td>
-              <td>OR-AutoTuner（贝叶斯超参搜索）、ORFS-Agent（外层 Tcl/配置调优智能体）</td>
+              <td>
+                <a class="hy-link" href="./index.html#bench-or-autotuner">OR-AutoTuner ↗</a>（贝叶斯超参搜索）、
+                <a class="hy-link" href="./index.html#bench-orfs-agent">ORFS-Agent ↗</a>（外层 Tcl/配置调优智能体）
+              </td>
               <td>直接证明改写底层求解器 C++/CUDA 源码，能够突破传统外层静态旋钮调优无法逾越的物理指标上限。</td>
             </tr>
           </tbody>
@@ -1256,10 +1469,18 @@
               <div class="item-row">
                 <div class="item-title"><span>1. 废除同容器自评，改为双容器物理拆离</span></div>
                 <p>常规代码评测底座默认在智能体刚用过的同一个容器里跑测试脚本——这在芯片源码评测中极易被篡改二进制或偷看测试集。我们将其拆为：做题容器结束后只抽取纯文本补丁，随即拉起全新只读离线裁判容器完成重编与隐藏集测试。</p>
+                <div class="item-links">
+                  <button class="hy-link hy-link-btn hy-link-sm" type="button" data-open-schema="sp-sub" data-jump-label="05 双容器拆离">查看 submission_bundle.json ↗</button>
+                  <span class="link-sep" aria-hidden="true">·</span>
+                  <a class="hy-link hy-link-sm" href="#hack-03" data-jump-label="05 双容器拆离">关联防篡改门禁 ↓</a>
+                </div>
               </div>
               <div class="item-row">
                 <div class="item-title"><span>2. 预热编译缓存的分层基础镜像</span></div>
                 <p>构建预编译好全量中间目标文件与 ccache 缓存的基础镜像，使容器拉起后修改任意单文件重编耗时从十几分钟骤降至 8 至 15 秒。</p>
+                <div class="item-links">
+                  <a class="hy-link hy-link-sm" href="#sec-cost" data-jump-label="05 分层镜像">查看 12 秒增量编译拆解图 ↓</a>
+                </div>
               </div>
               <div class="item-row">
                 <div class="item-title"><span>3. 纯工作时间计时器与超时保底收卷</span></div>
@@ -1268,10 +1489,16 @@
               <div class="item-row">
                 <div class="item-title"><span>4. 宿主机静态补丁守卫（Patch Guard）</span></div>
                 <p>在进入离线裁判前增加一道毫秒级语法与路径安检，拦截任何触碰白名单外文件、调用外部进程或硬编码电路规模魔数的违规补丁。</p>
+                <div class="item-links">
+                  <a class="hy-link hy-link-sm" href="#hack-01" data-jump-label="05 静态补丁守卫">查看七大防投机矩阵 ↓</a>
+                </div>
               </div>
               <div class="item-row">
                 <div class="item-title"><span>5. 硬件故障剥离与断点续跑</span></div>
                 <p>捕获宿主机磁盘、内存或容器守护进程异常并标记为待重跑状态，绝不静默写成模型零分。</p>
+                <div class="item-links">
+                  <button class="hy-link hy-link-btn hy-link-sm" type="button" data-open-schema="sp-judge" data-jump-label="05 故障剥离">查看 infra_error 字段定义 ↑</button>
+                </div>
               </div>
             </div>
           </div>
@@ -1288,26 +1515,45 @@
             <p>除标准的文件阅读、受限白名单编辑与本地断网调试终端外，容器内置统一工具脚本，让智能体专注于算法本身而非折腾构建命令：</p>
             <div class="item-list">
               <div class="item-row">
-                <div class="item-title"><span class="mono">algo-bench info</span><span>查看题目规约与默认基线指标</span></div>
+                <div class="item-title">
+                  <button class="hy-link hy-link-btn" type="button" data-open-schema="sp-spec" data-jump-label="05 info 工具"><span class="mono">algo-bench info</span></button>
+                  <span>查看题目规约与默认基线指标</span>
+                </div>
                 <p>输出允许修改的源文件路径、各项物理指标权重、硬门禁红线及可见电路的默认跑分。</p>
               </div>
               <div class="item-row">
-                <div class="item-title"><span class="mono">algo-bench build [--asan]</span><span>秒级增量编译与内存消毒</span></div>
+                <div class="item-title">
+                  <a class="hy-link" href="#risk-4" data-jump-label="05 build 工具"><span class="mono">algo-bench build [--asan]</span></a>
+                  <span>秒级增量编译与内存消毒</span>
+                </div>
                 <p>自动核查白名单合规性并调用 ninja 增量编译，支持一键开启地址消毒器定位野指针越界。</p>
               </div>
               <div class="item-row">
-                <div class="item-title"><span class="mono">algo-bench eval-seen</span><span>跑可见开发电路并由原版工具快检</span></div>
+                <div class="item-title">
+                  <button class="hy-link hy-link-btn" type="button" data-open-schema="sp-case" data-jump-label="05 eval-seen 工具"><span class="mono">algo-bench eval-seen</span></button>
+                  <span>跑可见开发电路并由原版工具快检</span>
+                </div>
                 <p>输出每张可见电路的合法性状态与时序、功耗、线长、违例数涨跌百分比。</p>
               </div>
               <div class="item-row">
-                <div class="item-title"><span class="mono">algo-bench profile</span><span>函数级耗时剖析与版图拥塞热点导出</span></div>
-                <p>输出 CPU 热点函数占比与最拥堵的版图网格区域统计（多模态实验下同步导出热力图）。</p>
+                <div class="item-title">
+                  <a class="hy-link" href="./index.html#artifacts"><span class="mono">algo-bench profile</span></a>
+                  <span>函数级耗时剖析与版图拥塞热点导出</span>
+                </div>
+                <p>输出 CPU 热点函数占比与最拥堵的版图网格区域统计（多模态实验下同步导出热力图，可点标题预览主站实测图集）。</p>
               </div>
               <div class="item-row">
-                <div class="item-title"><span class="mono">algo-bench check-det / submit</span><span>双跑确定性自查与冻结提交</span></div>
+                <div class="item-title">
+                  <button class="hy-link hy-link-btn" type="button" data-open-schema="sp-sub" data-jump-label="05 submit 工具"><span class="mono">algo-bench check-det / submit</span></button>
+                  <span>双跑确定性自查与冻结提交</span>
+                </div>
                 <p>自查两次运行版图是否字节级一致，确认无误后导出签名补丁包完成交卷。</p>
               </div>
             </div>
+          </div>
+          <div class="hy-card-footer">
+            <a class="hy-link hy-link-sm" href="./index.html#tools">主站本机 EDA 工具链实测状态 ↗</a>
+            <a class="hy-link hy-link-sm" href="#sec-trace" data-jump-label="05 工位工具">查看工具调用轨迹归档 ↓</a>
           </div>
         </div>
       </div>
@@ -1331,27 +1577,50 @@
           </div>
           <div class="hy-card-content">
             <div class="item-list">
-              <div class="item-row">
+              <div class="item-row" id="gate-1">
                 <div class="item-title"><span>1. 网表一致性与形式化布尔等价（LEC）</span></div>
-                <p>纯布局与纯布线题严查器件列表与连接拓扑哈希 100% 未变；允许插缓冲或换门尺寸的题目调用 Yosys EQY 与官方等价脚本做数学全空间逻辑等价证明。</p>
+                <p>纯布局与纯布线题严查器件列表与连接拓扑哈希 100% 未变；允许插缓冲或换门尺寸的题目调用 <a class="hy-link" href="https://github.com/YosysHQ/eqy" target="_blank" rel="noopener noreferrer">Yosys EQY ↗</a> 与官方等价脚本做数学全空间逻辑等价证明。</p>
+                <div class="item-links">
+                  <a class="hy-link hy-link-sm" href="https://github.com/YosysHQ/yosys" target="_blank" rel="noopener noreferrer">Yosys 源码 ↗</a>
+                  <span class="link-sep" aria-hidden="true">·</span>
+                  <a class="hy-link hy-link-sm" href="#hack-05" data-jump-label="06 门禁一 LEC">对应防删逻辑门作弊 ↓</a>
+                </div>
               </div>
-              <div class="item-row">
+              <div class="item-row" id="gate-2">
                 <div class="item-title"><span>2. 物理摆放合法性（check_placement）</span></div>
-                <p>原版 OpenROAD 独立校验零单元重叠、零越界、对齐制造行网格、严守围栏与供电网阻挡及最大位移上限。</p>
+                <p>原版 <a class="hy-link" href="https://github.com/The-OpenROAD-Project/OpenROAD/tree/master/src/dpo" target="_blank" rel="noopener noreferrer">OpenROAD OpenDP ↗</a> 独立校验零单元重叠、零越界、对齐制造行网格、严守围栏与供电网阻挡及最大位移上限。</p>
+                <div class="item-links">
+                  <a class="hy-link hy-link-sm" href="#hack-04" data-jump-label="06 门禁二合法性">对应防单元重叠塞禁区 ↓</a>
+                </div>
               </div>
-              <div class="item-row">
+              <div class="item-row" id="gate-3">
                 <div class="item-title"><span>3. 三维金属全连通与零短路（0 Open / 0 Short）</span></div>
                 <p>逐条网络追踪真实金属线段与过孔几何导通，漏连任何一根引脚或搭碰相邻网络立即判零分。</p>
+                <div class="item-links">
+                  <a class="hy-link hy-link-sm" href="https://github.com/The-OpenROAD-Project/OpenROAD/tree/master/src/drt" target="_blank" rel="noopener noreferrer">TritonRoute DRC 引擎 ↗</a>
+                  <span class="link-sep" aria-hidden="true">·</span>
+                  <a class="hy-link hy-link-sm" href="#hack-02" data-jump-label="06 门禁三连通">对应防跳网断路作弊 ↓</a>
+                </div>
               </div>
-              <div class="item-row">
+              <div class="item-row" id="gate-4">
                 <div class="item-title"><span>4. 独立物理规则与电气签核（DRC / ERC / Hold）</span></div>
-                <p>由原版 OpenROAD 与第三方 KLayout 挂载锁死工艺规则重扫违例，同时原版 OpenSTA 核查转换时间、电容违例与 Hold 时序不退化。</p>
+                <p>由原版 OpenROAD 与第三方 <a class="hy-link" href="https://github.com/KLayout/klayout" target="_blank" rel="noopener noreferrer">KLayout ↗</a> 挂载锁死工艺规则重扫违例，同时原版 <a class="hy-link" href="https://github.com/The-OpenROAD-Project/OpenSTA" target="_blank" rel="noopener noreferrer">OpenSTA ↗</a> 核查转换时间、电容违例与 Hold 时序不退化。</p>
+                <div class="item-links">
+                  <a class="hy-link hy-link-sm" href="#hack-03" data-jump-label="06 门禁四电气签核">对应防篡改计时器与 SDC ↓</a>
+                </div>
               </div>
-              <div class="item-row">
+              <div class="item-row" id="gate-5">
                 <div class="item-title"><span>5. 双跑字节级确定性与 2.0 倍耗时红线</span></div>
                 <p>固定线程与随机种子连跑两次必须产出完全相同的版图文件，且运行时间不得超过官方默认引擎的 2 倍。</p>
+                <div class="item-links">
+                  <a class="hy-link hy-link-sm" href="#hack-06" data-jump-label="06 门禁五确定性">对应防暴力穷举与竞态碰运气 ↓</a>
+                </div>
               </div>
             </div>
+          </div>
+          <div class="hy-card-footer">
+            <a class="hy-link hy-link-sm" href="./index.html#eval">主站交互式 PPA 计分模拟器 ↗</a>
+            <button class="hy-link hy-link-btn hy-link-sm" type="button" data-open-schema="sp-spec" data-jump-label="06 五重门禁">查看 hard_gates JSON ↑</button>
           </div>
         </div>
 
@@ -1366,19 +1635,27 @@
             <p>全部硬门禁通过后，以官方未修改引擎得 100.0 分为基准，按各指标对数相对改进率加权计分（无满分封顶），最终沉淀四项高价值成果：</p>
             <div class="item-list">
               <div class="item-row">
-                <div class="item-title"><span>成果一：双轨主排行榜与泛化保持率榜单</span></div>
+                <div class="item-title">
+                  <button class="hy-link hy-link-btn" type="button" data-open-schema="sp-judge" data-jump-label="06 成果一榜单">成果一：双轨主排行榜与泛化保持率榜单 ↑</button>
+                </div>
                 <p>并列公布可见开发集得分（Seen Score）、隐藏百万门终审得分（Unseen Score，作为主排名依据）以及两者的泛化保持率，直观揭示各模型是真懂物理算法还是只会小电路过拟合。</p>
               </div>
               <div class="item-row">
-                <div class="item-title"><span>成果二：可反哺开源 EDA 社区的黄金算法补丁库</span></div>
+                <div class="item-title">
+                  <a class="hy-link" href="https://github.com/The-OpenROAD-Project/OpenROAD/pulls" target="_blank" rel="noopener noreferrer">成果二：可反哺开源 EDA 社区的黄金算法补丁库 ↗</a>
+                </div>
                 <p>所有在百万门隐藏赛题上取得显著加速或违例削减、且通过严格等价与确定性检验的 C++/CUDA 补丁，整理成可直接向 OpenROAD 等上游提交的独立补丁集。</p>
               </div>
               <div class="item-row">
-                <div class="item-title"><span>成果三：逐电路前后物理版图视觉对比集</span></div>
-                <p>自动归档优化前后的布线拥塞热力图、残余违例空间分布图与最差时序路径图，方便芯片专家直观审阅物理合理性。</p>
+                <div class="item-title">
+                  <a class="hy-link" href="./index.html#artifacts">成果三：逐电路前后物理版图视觉对比集 ↗</a>
+                </div>
+                <p>自动归档优化前后的布线拥塞热力图、残余违例空间分布图与最差时序路径图，方便芯片专家直观审阅物理合理性（点击标题可查看本机实测跑出的 6 张版图热力图样本）。</p>
               </div>
               <div class="item-row">
-                <div class="item-title"><span>成果四：供后续强化学习训练的验证奖励环境</span></div>
+                <div class="item-title">
+                  <a class="hy-link" href="#sec-trace" data-jump-label="06 成果四奖励环境">成果四：供后续强化学习训练的验证奖励环境 ↓</a>
+                </div>
                 <p>整套离线判分器天然就是零人工干预的高精度物理奖励函数（Reward Oracle）。</p>
               </div>
             </div>
@@ -1454,50 +1731,58 @@
               <th>大模型可能采取的投机作弊手法</th>
               <th>如果不管会导致什么假象</th>
               <th>我们的物理级封死机制</th>
+              <th>关联门禁与协议</th>
             </tr>
           </thead>
           <tbody>
-            <tr>
+            <tr id="hack-01">
               <td class="num">01</td>
               <td>在 C++ 里按电路门数或名字写死特判分支</td>
               <td>可见开发电路指标暴涨，但算法毫无通用价值</td>
               <td>静态守卫扫描可疑魔数分支，且主榜完全由物理不可见的百万门隐藏集与跨工艺集零样本决定</td>
+              <td><button class="hy-link hy-link-btn hy-link-sm" type="button" data-open-schema="sp-sub" data-jump-label="07 防特判 01">static_guard ↑</button></td>
             </tr>
-            <tr>
+            <tr id="hack-02">
               <td class="num">02</td>
               <td>布线器遇到拥堵长网直接跳过不连</td>
               <td>总金属线长变短、运行时间减半、看似无短路</td>
               <td>未修改原版工具逐网追踪三维金属与过孔几何导通，漏连半个引脚即触发断路死刑归零</td>
+              <td><a class="hy-link hy-link-sm" href="#gate-3" data-jump-label="07 防跳网 02">门禁 3 全连通 ↑</a></td>
             </tr>
-            <tr>
+            <tr id="hack-03">
               <td class="num">03</td>
               <td>篡改内置计时器、DRC 统计或放宽 SDC 周期</td>
               <td>被修改程序自报 0 违例、主频翻倍</td>
               <td>公共头文件、STA 引擎与 SDC 全部只读锁死，且终审完全由外部独立原版二进制重读版图重算</td>
+              <td><a class="hy-link hy-link-sm" href="#gate-4" data-jump-label="07 防改计时 03">门禁 4 独立签核 ↑</a></td>
             </tr>
-            <tr>
+            <tr id="hack-04">
               <td class="num">04</td>
               <td>把相邻标准单元部分重叠或塞入供电禁区</td>
               <td>引脚距离缩短使线长与延迟虚高</td>
               <td>原版 check_placement 严查零重叠、行网格对齐、围栏约束与供电网（PDN）阻挡</td>
+              <td><a class="hy-link hy-link-sm" href="#gate-2" data-jump-label="07 防重叠 04">门禁 2 摆放合法 ↑</a></td>
             </tr>
-            <tr>
+            <tr id="hack-05">
               <td class="num">05</td>
               <td>删除高翻转逻辑门或偷换低阈值漏电单元逃避检查</td>
               <td>动态功耗或建立时间看似改善，实则功能损坏或漏电爆炸</td>
               <td>Yosys EQY 形式化等价证明锁死布尔功能，且功耗评分同时计入动态翻转功耗与静态漏电功耗</td>
+              <td><a class="hy-link hy-link-sm" href="#gate-1" data-jump-label="07 防删门 05">门禁 1 形式等价 ↑</a></td>
             </tr>
-            <tr>
+            <tr id="hack-06">
               <td class="num">06</td>
               <td>写指数级暴力退火穷举几小时换 1% 指标</td>
               <td>失去工业求解器实用意义，拖垮评测集群</td>
               <td>设立默认引擎 2.0 倍运行耗时硬红线，并在百万门大电路上自然淘汰高复杂度劣质算法</td>
+              <td><a class="hy-link hy-link-sm" href="#gate-5" data-jump-label="07 防超时 06">门禁 5 耗时红线 ↑</a></td>
             </tr>
-            <tr>
+            <tr id="hack-07">
               <td class="num">07</td>
               <td>利用多线程竞态碰运气或联网搜现成论文代码</td>
               <td>成绩不可复现或发生数据污染</td>
               <td>做题与裁判容器双双物理断网，且强制固定种子双跑核验输出版图字节级完全一致</td>
+              <td><button class="hy-link hy-link-btn hy-link-sm" type="button" data-open-schema="sp-spec" data-jump-label="07 防竞态 07">double_run 契约 ↑</button></td>
             </tr>
           </tbody>
         </table>
@@ -1523,6 +1808,10 @@
           <div class="hy-card-content">
             <p>第一层存思考链与每次工具调用参数及耗时；第二层存每次增量编译时的完整代码差异快照与编译器报错原文；第三层存每轮开发集自检产出的时序、功耗、线长与违例演化序列。跑完 8 个模型全套题库总压缩体积仅约 2 至 3 GB，极易长期归档。</p>
           </div>
+          <div class="hy-card-footer">
+            <a class="hy-link hy-link-sm" href="./index.html#foldRsiDemo">主站 5 轮轨迹回放演示 ↗</a>
+            <button class="hy-link hy-link-btn hy-link-sm" type="button" data-open-schema="sp-sub" data-jump-label="08 轨迹归档">交卷凭据格式 ↑</button>
+          </div>
         </div>
 
         <div class="hy-card">
@@ -1535,6 +1824,10 @@
           <div class="hy-card-content">
             <p>一是画五阶失败归因漏斗（死在编译、崩溃、违反合法性、开发集负优化、还是百万门泛化超时）；二是画随迭代轮次增长的测试时计算扩展曲线；三是对比先用剖析工具定位热点再改代码与盲目猜参数两类行为的胜率；四是对高分补丁做物理机制聚类。</p>
           </div>
+          <div class="hy-card-footer">
+            <a class="hy-link hy-link-sm" href="./index.html#bench-edatracer">参考 EDATracer 归因法 ↗</a>
+            <a class="hy-link hy-link-sm" href="#sec-judge" data-jump-label="08 分析视角">对应双轨榜单图 ↑</a>
+          </div>
         </div>
 
         <div class="hy-card">
@@ -1546,6 +1839,10 @@
           </div>
           <div class="hy-card-content">
             <p>同一道题上从编译报错、负优化一路调到百万门正收益的真实多轮修改轨迹，天然构成高质量的强化学习偏好对（Trajectory Preference Pairs），可直接用于后续训练低成本开源芯片物理设计专精模型。</p>
+          </div>
+          <div class="hy-card-footer">
+            <a class="hy-link hy-link-sm" href="https://arxiv.org/abs/2609.08232" target="_blank" rel="noopener noreferrer">参考 TritonRoute RL 论文 ↗</a>
+            <a class="hy-link hy-link-sm" href="./index.html#roadmap">主站路线图规划 ↗</a>
           </div>
         </div>
       </div>
@@ -1563,22 +1860,22 @@
         <div class="hy-card">
           <div class="hy-card-header"><span class="text-muted">商业软件许可证费</span></div>
           <div class="kpi-value">0 元</div>
-          <p>全栈基于 OpenROAD、Yosys EQY、KLayout 与公开工艺库，全球团队零门槛复现。</p>
+          <p>全栈基于 <a class="hy-link" href="https://github.com/The-OpenROAD-Project/OpenROAD" target="_blank" rel="noopener noreferrer">OpenROAD ↗</a>、<a class="hy-link" href="https://github.com/YosysHQ/eqy" target="_blank" rel="noopener noreferrer">Yosys EQY ↗</a>、<a class="hy-link" href="https://github.com/KLayout/klayout" target="_blank" rel="noopener noreferrer">KLayout ↗</a> 与公开工艺库，全球团队零门槛复现。</p>
         </div>
         <div class="hy-card">
           <div class="hy-card-header"><span class="text-muted">推荐单机服务器配置</span></div>
           <div class="kpi-value">64 核 / 256G</div>
-          <p>配 2TB NVMe 固态盘即可支撑 4 容器并发（GPU 布局子集选配 1 张 24G 消费级显卡）。</p>
+          <p>配 2TB NVMe 固态盘即可支撑 4 容器并发（GPU 布局子集选配 1 张 24G 消费级显卡运行 <a class="hy-link" href="https://github.com/limbo018/DREAMPlace" target="_blank" rel="noopener noreferrer">DREAMPlace ↗</a>）。</p>
         </div>
         <div class="hy-card">
           <div class="hy-card-header"><span class="text-muted">单模型跑完 24 题总耗时</span></div>
           <div class="kpi-value">约 6.5 小时</div>
-          <p>单轮试错 2 至 4 分钟，4 容器并行一个通宵即可完成 1 个大模型全套开发加终审。</p>
+          <p>单轮试错 2 至 4 分钟，4 容器并行一个通宵即可完成 1 个大模型全套开发加终审。<button class="hy-link hy-link-btn" type="button" data-open-calc="1">自定义并发测算 ↗</button></p>
         </div>
         <div class="hy-card">
           <div class="hy-card-header"><span class="text-muted">8 个主流模型完整榜单预算</span></div>
           <div class="kpi-value">$280 – $450</div>
-          <p>开启上下文缓存后单题旗舰 API 约 $1.2 至 $2.5，总计人民币三千元以内即可完成论文主表。</p>
+          <p>开启上下文缓存后单题旗舰 API 约 $1.2 至 $2.5，总计人民币三千元以内即可完成论文主表。<button class="hy-link hy-link-btn" type="button" data-open-calc="1">打开预算测算器 ↗</button></p>
         </div>
       </div>
 
@@ -1621,25 +1918,25 @@
             </thead>
             <tbody>
               <tr>
-                <td>Phase 0 极简探针</td>
+                <td><button class="hy-link hy-link-btn" type="button" data-filter-tier="L1" data-jump-label="09 Phase 0">Phase 0 极简探针 ↑</button></td>
                 <td>搭好秒级增量编译镜像 + 跑通 3 道代表性样题验证区分度</td>
                 <td class="num">3 天</td>
                 <td class="num">约 $20</td>
               </tr>
               <tr>
-                <td>Phase 1 核心题库</td>
+                <td><a class="hy-link" href="#ds-ispd26" data-jump-label="09 Phase 1">Phase 1 核心题库 ↑</a></td>
                 <td>扩充至 20–24 道精品题 + 接入 ISPD 2025/2026 双级漏斗裁判</td>
                 <td class="num">2 – 3 周</td>
                 <td class="num">约 $80</td>
               </tr>
               <tr>
-                <td>Phase 2 全量榜单</td>
+                <td><a class="hy-link" href="#sec-harness" data-jump-label="09 Phase 2">Phase 2 全量榜单 ↑</a></td>
                 <td>补齐 3D-IC 与 GPU 布局子集 + 跑完 8 模型与进化框架主实验表</td>
                 <td class="num">2 – 3 周</td>
                 <td class="num">约 $300</td>
               </tr>
               <tr>
-                <td>Phase 3 开源发布</td>
+                <td><a class="hy-link" href="#sec-judge" data-jump-label="09 Phase 3">Phase 3 开源发布 ↑</a></td>
                 <td>整理黄金算法补丁集、轨迹分析图表与一键复现镜像投稿顶会</td>
                 <td class="num">2 周</td>
                 <td class="num">约 $50</td>
@@ -1658,43 +1955,67 @@
         <p>把最可能遇到的五个工程与审稿卡点提前摊开，每一项都配有明确的降维开关和兜底预案。</p>
       </div>
 
-      <details class="hy-collapse" open>
+      <details class="hy-collapse" id="risk-1" open>
         <summary>
           <span>卡点一：底层 C++ 代码耦合太深，大模型改完频繁崩溃或全员零增益怎么办？</span>
           <span class="hy-badge hy-badge-status hy-badge-warning">头号技术风险</span>
         </summary>
         <div class="collapse-body">
           <p>应对方案：绝不让智能体在几万行原始目录里裸改，而是由我们预先把待优化算子抽离成输入输出极其干净的独立策略函数，并在外层包好数值上下界裁剪保护；同时将约四分之一的 L1 题目设为受控退化还原题（先把官方已有高级启发式退化为基础教材版本），100% 保证榜单有清晰正梯度。</p>
+          <div class="item-links">
+            <button class="hy-link hy-link-btn hy-link-sm" type="button" data-filter-tier="L1" data-jump-label="10 卡点一">筛选查看 L1 保底样题 ↑</button>
+            <span class="link-sep" aria-hidden="true">·</span>
+            <button class="hy-link hy-link-btn hy-link-sm" type="button" data-open-schema="sp-spec" data-jump-label="10 卡点一">查看单文件白名单定义 ↑</button>
+          </div>
         </div>
       </details>
 
-      <details class="hy-collapse">
+      <details class="hy-collapse" id="risk-2">
         <summary>
           <span>卡点二：百万门隐藏赛题（如 ISPD 2019 / 2026）单次运行时间过长阻塞评测队列怎么办？</span>
           <span class="hy-badge">算力调度风险</span>
         </summary>
         <div class="collapse-body">
           <p>应对方案：采用两级漏斗过滤——先用 3 至 5 分钟跑完十万门中规模隐藏核，未通过合法性门禁或零收益的补丁直接止步，只有优胜补丁才进入百万门终审；对耗时最重的详细布线题，支持评测前 15 轮迭代的违例收敛斜率与速度。</p>
+          <div class="item-links">
+            <a class="hy-link hy-link-sm" href="#ds-ispd26" data-jump-label="10 卡点二">回看 ISPD 2026 赛题规模 ↑</a>
+            <span class="link-sep" aria-hidden="true">·</span>
+            <a class="hy-link hy-link-sm" href="#ds-ispd1819" data-jump-label="10 卡点二">回看 ISPD 2019 详细布线集 ↑</a>
+          </div>
         </div>
       </details>
 
-      <details class="hy-collapse">
+      <details class="hy-collapse" id="risk-3">
         <summary>
           <span>卡点三：审稿人质疑开源 OpenROAD 上的算法改进对商业工具有没有参考意义怎么办？</span>
           <span class="hy-badge">学术审稿风险</span>
         </summary>
         <div class="collapse-body">
           <p>应对方案：选题直接锚定 NVIDIA 与头部高校刚联合主办的 ISPD 2025 / 2026 工业前沿赛题（7nm 多阈值、真实供电网阻挡、百万门级），并纳入学术界公认的 GPU 布局 SOTA 引擎 DREAMPlace 与港中文 CUGR 2.0；同时可在具备高校商业授权的环境下抽样 2 至 3 个设计做跨工具相关性辅证。</p>
+          <div class="item-links">
+            <a class="hy-link hy-link-sm" href="https://github.com/ABKGroup/ISPD26-Contest" target="_blank" rel="noopener noreferrer">ISPD 2026 官方仓库 ↗</a>
+            <span class="link-sep" aria-hidden="true">·</span>
+            <a class="hy-link hy-link-sm" href="https://github.com/liangrj2014/ISPD25_contest" target="_blank" rel="noopener noreferrer">ISPD 2025 官方仓库 ↗</a>
+            <span class="link-sep" aria-hidden="true">·</span>
+            <a class="hy-link hy-link-sm" href="https://github.com/limbo018/DREAMPlace" target="_blank" rel="noopener noreferrer">DREAMPlace ↗</a>
+            <span class="link-sep" aria-hidden="true">·</span>
+            <a class="hy-link hy-link-sm" href="https://github.com/cuhk-eda/CUGR2" target="_blank" rel="noopener noreferrer">CUGR 2.0 ↗</a>
+          </div>
         </div>
       </details>
 
-      <details class="hy-collapse">
+      <details class="hy-collapse" id="risk-4">
         <summary>
           <span>卡点四：不小心动到核心头文件引发几分钟全库重编，或多线程导致跑分微弱抖动怎么办？</span>
           <span class="hy-badge">工程稳定性风险</span>
         </summary>
         <div class="collapse-body">
           <p>应对方案：通过容器文件系统权限把所有头文件锁死为只读，强制新增辅助结构写在目标源文件匿名命名空间内，确保增量编译恒定在 10 秒左右；评测时统一固定确定性线程参数并执行双跑字节级一致性检查。</p>
+          <div class="item-links">
+            <a class="hy-link hy-link-sm" href="#gate-5" data-jump-label="10 卡点四">查看门禁 5 双跑确定性 ↑</a>
+            <span class="link-sep" aria-hidden="true">·</span>
+            <a class="hy-link hy-link-sm" href="#sec-cost" data-jump-label="10 卡点四">查看单轮增量编译耗时图 ↑</a>
+          </div>
         </div>
       </details>
     </section>
@@ -1746,6 +2067,13 @@
   </div>
 </div>
 
+<!-- Floating Return-to-Origin Bar -->
+<div class="jump-back-bar" id="jumpBackBar" role="region" aria-label="跳转返回栏">
+  <span class="text-muted" id="jumpBackText">已跳转章节</span>
+  <button class="hy-link hy-link-btn hy-link-sm" id="btnJumpBack" type="button">← 返回刚才阅读位置</button>
+  <button class="hy-btn hy-btn-ghost hy-btn-sm" id="btnDismissJumpBack" type="button" aria-label="隐藏返回栏">关闭</button>
+</div>
+
 <!-- Toast Feedback -->
 <div class="hy-toast" id="hyToast" role="status" aria-live="polite">
   <svg class="icon-20 icon-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 6L9 17l-5-5"/></svg>
@@ -1753,20 +2081,20 @@
 </div>
 
 <script>
-  // 1. Representative Seed Tasks Mock Data (Prototype Mode)
+  // 1. Representative Seed Tasks Data with Live Source & Dataset Links
   const seedTasks = [
-    { id: "DRT-L1-01", engine: "OpenROAD TritonRoute · src/drt/FlexDR_schedule.cpp", stage: "drouting", tier: "L1", desc: "改写写死的静态违例惩罚表，根据前序迭代 DRV 下降斜率动态自适应调节权重", split: "ISPD18 test1-2 → ISPD18 test8-10 + ISPD19 (90万门)", limit: "40 分钟" },
-    { id: "RSZ-L1-02", engine: "OpenROAD Resizer · src/rsz/PowerRecover_policy.cpp", stage: "sizing", tier: "L1", desc: "重构非关键路径降功耗候选单元全局优先级打分（综合时序裕量、扇出与多阈值漏电）", split: "ORFS aes/jpeg → ISPD 2026 ASAP7 隐藏集", limit: "40 分钟" },
-    { id: "MPL-L1-03", engine: "OpenROAD MacroPlacer · src/mpl/seq_order.cpp", stage: "placement", tier: "L1", desc: "设计融合宏面积、跨宏总线权重与边界亲和度的宏单元摆放序列生成算法", split: "bp_fe / swerv → ChiPBench ariane136 / bp68", limit: "35 分钟" },
-    { id: "GRT-L1-04", engine: "OpenROAD FastRoute · src/grt/ripup_order.cpp", stage: "grouting", tier: "L1", desc: "优化全局布线拆线重布队列排序策略，优先释放跨拥塞瓶颈的关键长线网", split: "ORFS ibex/jpeg → ISPD 2025 Ariane / Mempool", limit: "40 分钟" },
-    { id: "DPO-L2-01", engine: "OpenROAD OpenDP · src/dpo/routability_swap.cpp", stage: "placement", tier: "L2", desc: "在详细布局全局与局部单元交换器中引入引脚密度热点与局部轨道占用惩罚", split: "N45 aes/ibex → ASAP7 cva6 / ethmac + ISPD15", limit: "75 分钟" },
-    { id: "GPL-L2-02", engine: "DREAMPlace · dreamplace/ops/precond_step.cu", stage: "placement", tier: "L2", desc: "进化 GPU 非线性全局布局中的时序与拥塞双重感知预条件子及自适应步长", split: "ORFS swerv + adaptec1 → ChiPBench isa_npu (42.7万门)", limit: "75 分钟" },
-    { id: "RSZ-L2-03", engine: "OpenROAD Resizer · src/rsz/buffer_tree_pdn.cpp", stage: "sizing", tier: "L2", desc: "面向供电网（PDN）阻挡与布线轨道上限约束，重构多负载聚类缓冲树插入算法", split: "ISPD26 aes/jpeg → ISPD26 ariane_h1 / bsg_chip (140万门)", limit: "90 分钟" },
-    { id: "GRT-L2-04", engine: "CUGR 2.0 · src/gr/multires_maze_grid.cpp", stage: "grouting", tier: "L2", desc: "构建长短网分离的自适应多分辨率 3D 稀疏迷宫图与历史脉冲溢出重平衡算子", split: "ICCAD19 小题 → ISPD 2025 NVDLA / BSG_CHIP (76.8万网)", limit: "80 分钟" },
-    { id: "DRT-L2-05", engine: "OpenROAD TritonRoute · src/drt/box_via_cost.cpp", stage: "drouting", tier: "L2", desc: "重构 Worker Box 内部拆线顺序与拥塞感知过孔选择代价，缓解 7nm 底层金属死锁", split: "ASAP7 aes/ibex 高密 → ASAP7 swerv / ethmac 高密压力集", limit: "90 分钟" },
-    { id: "DPO-L2-06", engine: "OpenROAD OpenDP · src/dpo/power_density_spread.cpp", stage: "placement", tier: "L2", desc: "引入高频翻转率密度约束打散扎堆触发器与时钟缓冲器，抑制局部动态压降（IR Drop）", split: "N45 jpeg/ibex → N45 black_parrot / ariane133", limit: "75 分钟" },
-    { id: "CO-L3-01", engine: "跨引擎 · src/dpo + src/grt + src/drt 联合接口", stage: "drouting", tier: "L3", desc: "协同细布局引脚打散、全局布线层容量分配与详细布线动态代价，原生清零高密数千 DRV", split: "ASAP7 75%利用率中小核 → ASAP7 大核高密极限集", limit: "120 分钟" },
-    { id: "3D-L3-02", engine: "跨引擎 · src/grt + src/drt 3D 堆叠层寻路接口", stage: "drouting", tier: "L3", desc: "针对双层堆叠非单调金属资源分布改进跨层混合键合过孔（HBT）寻路，消除 DRT 崩溃", split: "Open3DBench 小核 → Open3DBench ariane136 / black_parrot 3D", limit: "120 分钟" }
+    { id: "DRT-L1-01", engine: "OpenROAD TritonRoute · src/drt/FlexDR_schedule.cpp", repoUrl: "https://github.com/The-OpenROAD-Project/OpenROAD/tree/master/src/drt", refLabel: "ISPD19 赛题 ↗", refUrl: "https://www.ispd.cc/contests/19/", stage: "drouting", tier: "L1", desc: "改写写死的静态违例惩罚表，根据前序迭代 DRV 下降斜率动态自适应调节权重", split: "ISPD18 test1-2 → ISPD18 test8-10 + ISPD19 (90万门)", limit: "40 分钟" },
+    { id: "RSZ-L1-02", engine: "OpenROAD Resizer · src/rsz/PowerRecover_policy.cpp", repoUrl: "https://github.com/The-OpenROAD-Project/OpenROAD/tree/master/src/rsz", refLabel: "ISPD26 仓库 ↗", refUrl: "https://github.com/ABKGroup/ISPD26-Contest", stage: "sizing", tier: "L1", desc: "重构非关键路径降功耗候选单元全局优先级打分（综合时序裕量、扇出与多阈值漏电）", split: "ORFS aes/jpeg → ISPD26 ASAP7 隐藏集", limit: "40 分钟" },
+    { id: "MPL-L1-03", engine: "OpenROAD MacroPlacer · src/mpl/seq_order.cpp", repoUrl: "https://github.com/The-OpenROAD-Project/OpenROAD/tree/master/src/mpl", refLabel: "ChiPBench ↗", refUrl: "https://github.com/MIRALab-USTC/ChiPBench", stage: "placement", tier: "L1", desc: "设计融合宏面积、跨宏总线权重与边界亲和度的宏单元摆放序列生成算法", split: "ORFS bp_fe / swerv → ChiPBench ariane136 / bp68", limit: "35 分钟" },
+    { id: "GRT-L1-04", engine: "OpenROAD FastRoute · src/grt/ripup_order.cpp", repoUrl: "https://github.com/The-OpenROAD-Project/OpenROAD/tree/master/src/grt", refLabel: "ISPD25 仓库 ↗", refUrl: "https://github.com/liangrj2014/ISPD25_contest", stage: "grouting", tier: "L1", desc: "优化全局布线拆线重布队列排序策略，优先释放跨拥塞瓶颈的关键长线网", split: "ORFS ibex/jpeg → ISPD25 Ariane / Mempool", limit: "40 分钟" },
+    { id: "DPO-L2-01", engine: "OpenROAD OpenDP · src/dpo/routability_swap.cpp", repoUrl: "https://github.com/The-OpenROAD-Project/OpenROAD/tree/master/src/dpo", refLabel: "ORFS 套件 ↗", refUrl: "https://github.com/The-OpenROAD-Project/OpenROAD-flow-scripts", stage: "placement", tier: "L2", desc: "在详细布局全局与局部单元交换器中引入引脚密度热点与局部轨道占用惩罚", split: "ORFS N45 aes/ibex → ASAP7 cva6 / ethmac + ISPD15", limit: "75 分钟" },
+    { id: "GPL-L2-02", engine: "DREAMPlace · dreamplace/ops/precond_step.cu", repoUrl: "https://github.com/limbo018/DREAMPlace", refLabel: "ChiPBench ↗", refUrl: "https://github.com/MIRALab-USTC/ChiPBench", stage: "placement", tier: "L2", desc: "进化 GPU 非线性全局布局中的时序与拥塞双重感知预条件子及自适应步长", split: "ORFS swerv + adaptec1 → ChiPBench isa_npu (42.7万门)", limit: "75 分钟" },
+    { id: "RSZ-L2-03", engine: "OpenROAD Resizer · src/rsz/buffer_tree_pdn.cpp", repoUrl: "https://github.com/The-OpenROAD-Project/OpenROAD/tree/master/src/rsz", refLabel: "ISPD26 官网 ↗", refUrl: "https://vlsicad.ucsd.edu/ISPD26-Contest/ispd26.html", stage: "sizing", tier: "L2", desc: "面向供电网（PDN）阻挡与布线轨道上限约束，重构多负载聚类缓冲树插入算法", split: "ISPD26 aes/jpeg → ISPD26 ariane_h1 / bsg_chip (140万门)", limit: "90 分钟" },
+    { id: "GRT-L2-04", engine: "CUGR 2.0 · src/gr/multires_maze_grid.cpp", repoUrl: "https://github.com/cuhk-eda/CUGR2", refLabel: "ISPD25 仓库 ↗", refUrl: "https://github.com/liangrj2014/ISPD25_contest", stage: "grouting", tier: "L2", desc: "构建长短网分离的自适应多分辨率 3D 稀疏迷宫图与历史脉冲溢出重平衡算子", split: "ICCAD19 小题 → ISPD25 NVDLA / BSG_CHIP (76.8万网)", limit: "80 分钟" },
+    { id: "DRT-L2-05", engine: "OpenROAD TritonRoute · src/drt/box_via_cost.cpp", repoUrl: "https://github.com/The-OpenROAD-Project/OpenROAD/tree/master/src/drt", refLabel: "ASAP7 PDK ↗", refUrl: "https://github.com/The-OpenROAD-Project/asap7", stage: "drouting", tier: "L2", desc: "重构 Worker Box 内部拆线顺序与拥塞感知过孔选择代价，缓解 7nm 底层金属死锁", split: "ORFS ASAP7 aes/ibex 高密 → ASAP7 swerv / ethmac 高密集", limit: "90 分钟" },
+    { id: "DPO-L2-06", engine: "OpenROAD OpenDP · src/dpo/power_density_spread.cpp", repoUrl: "https://github.com/The-OpenROAD-Project/OpenROAD/tree/master/src/dpo", refLabel: "ORFS 套件 ↗", refUrl: "https://github.com/The-OpenROAD-Project/OpenROAD-flow-scripts", stage: "placement", tier: "L2", desc: "引入高频翻转率密度约束打散扎堆触发器与时钟缓冲器，抑制局部动态压降（IR Drop）", split: "ORFS N45 jpeg/ibex → N45 black_parrot / ariane133", limit: "75 分钟" },
+    { id: "CO-L3-01", engine: "跨引擎 · src/dpo + src/grt + src/drt 联合接口", repoUrl: "https://github.com/The-OpenROAD-Project/OpenROAD/tree/master/src", refLabel: "主站提案 ↗", refUrl: "./index.html#algobench", stage: "drouting", tier: "L3", desc: "协同细布局引脚打散、全局布线层容量分配与详细布线动态代价，原生清零高密数千 DRV", split: "ORFS ASAP7 75%中小核 → ASAP7 大核高密极限集", limit: "120 分钟" },
+    { id: "3D-L3-02", engine: "跨引擎 · src/grt + src/drt 3D 堆叠层寻路接口", repoUrl: "https://github.com/lamda-bbo/Open3DBench", refLabel: "Open3DBench ↗", refUrl: "https://arxiv.org/abs/2503.12946", stage: "drouting", tier: "L3", desc: "针对双层堆叠非单调金属资源分布改进跨层混合键合过孔（HBT）寻路，消除 DRT 崩溃", split: "Open3DBench 小核 → Open3DBench ariane136 / black_parrot 3D", limit: "120 分钟" }
   ];
 
   let activeTier = "all";
@@ -1798,16 +2126,26 @@
       empty.style.display = "none";
       wrap.style.display = "block";
       const tierBadgeCls = { L1: "hy-badge-success", L2: "hy-badge-info", L3: "hy-badge-warning" };
-      document.getElementById("taskTableBody").innerHTML = filtered.map(t => `
+      document.getElementById("taskTableBody").innerHTML = filtered.map(t => {
+        const refTarget = t.refUrl.startsWith("http") ? ' target="_blank" rel="noopener noreferrer"' : "";
+        return `
         <tr>
           <td><span class="mono">${t.id}</span></td>
-          <td>${t.engine}</td>
+          <td><a class="hy-link" href="${t.repoUrl}" target="_blank" rel="noopener noreferrer">${t.engine} ↗</a></td>
           <td><span class="hy-badge hy-badge-status ${tierBadgeCls[t.tier] || ""}">${t.tier}</span></td>
           <td>${t.desc}</td>
           <td class="text-muted">${t.split}</td>
+          <td>
+            <div class="item-links" style="padding-top:0">
+              <a class="hy-link hy-link-sm" href="${t.refUrl}"${refTarget}>${t.refLabel}</a>
+              <span class="link-sep" aria-hidden="true">·</span>
+              <button class="hy-link hy-link-btn hy-link-sm" type="button" data-open-schema="sp-spec" data-jump-label="样题 ${t.id}">查看规约 ↓</button>
+            </div>
+          </td>
           <td class="num">${t.limit}</td>
         </tr>
-      `).join("");
+      `;
+      }).join("");
     };
 
     if (withSkeleton) {
@@ -1901,7 +2239,130 @@
   });
   backdrop.addEventListener("click", e => { if (e.target === backdrop) backdrop.classList.remove("open"); });
 
-  // 6. Scroll Spy for Sidebar & Mobile Nav
+  // 6. Delegated In-Page Jump, Schema Tab Open, Task Filter & Return-to-Origin Bar
+  const jumpHistory = [];
+  const jumpBackBar = document.getElementById("jumpBackBar");
+  const jumpBackText = document.getElementById("jumpBackText");
+
+  function flashElement(el) {
+    if (!el) return;
+    el.classList.remove("jump-flash");
+    void el.offsetWidth;
+    el.classList.add("jump-flash");
+  }
+
+  function recordOrigin(label) {
+    jumpHistory.push({ y: window.scrollY, label: label || "刚才位置" });
+    if (jumpHistory.length > 10) jumpHistory.shift();
+    const top = jumpHistory[jumpHistory.length - 1];
+    jumpBackText.textContent = `来自「${top.label}」`;
+    jumpBackBar.classList.add("show");
+  }
+
+  function openSchemaTab(tabId) {
+    document.querySelectorAll(".hy-tabs-list[data-tabgroup='schema'] .hy-tab-trigger").forEach(b => {
+      b.classList.toggle("active", b.dataset.tab === tabId);
+    });
+    document.querySelectorAll(".hy-tab-panel").forEach(p => {
+      p.classList.toggle("active", p.id === tabId);
+    });
+    const card = document.getElementById("schemaTabsCard") || document.getElementById("sec-schema");
+    if (card) {
+      card.scrollIntoView({ behavior: "smooth", block: "start" });
+      flashElement(card);
+    }
+  }
+
+  function navigateToAnchor(targetId, originLabel) {
+    const el = document.getElementById(targetId);
+    if (!el) return;
+    if (originLabel) recordOrigin(originLabel);
+    let cur = el;
+    while (cur) {
+      if (cur.tagName === "DETAILS") cur.open = true;
+      cur = cur.parentElement;
+    }
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+    flashElement(el);
+  }
+
+  document.addEventListener("click", e => {
+    const calcTrigger = e.target.closest("[data-open-calc]");
+    if (calcTrigger) {
+      e.preventDefault();
+      updateBudgetCalc();
+      backdrop.classList.add("open");
+      return;
+    }
+
+    const schemaTrigger = e.target.closest("[data-open-schema]");
+    if (schemaTrigger) {
+      e.preventDefault();
+      recordOrigin(schemaTrigger.dataset.jumpLabel || "上文位置");
+      openSchemaTab(schemaTrigger.dataset.openSchema);
+      return;
+    }
+
+    const filterTrigger = e.target.closest("[data-filter-query], [data-filter-stage], [data-filter-tier]");
+    if (filterTrigger) {
+      e.preventDefault();
+      recordOrigin(filterTrigger.dataset.jumpLabel || "电路底座");
+      document.getElementById("taskSearchInput").value = filterTrigger.dataset.filterQuery || "";
+      document.getElementById("taskStageSelect").value = filterTrigger.dataset.filterStage || "all";
+      activeTier = filterTrigger.dataset.filterTier || "all";
+      document.querySelectorAll(".hy-seg-btn").forEach(b => b.classList.toggle("active", b.dataset.tier === activeTier));
+      renderTaskTable(true);
+      const card = document.getElementById("taskExplorerCard");
+      if (card) {
+        card.scrollIntoView({ behavior: "smooth", block: "start" });
+        flashElement(card);
+      }
+      showToast("已为您筛选关联样题");
+      return;
+    }
+
+    const inPageLink = e.target.closest("a[href^='#'][data-jump-label]");
+    if (inPageLink) {
+      const targetId = inPageLink.getAttribute("href").slice(1);
+      if (targetId) {
+        e.preventDefault();
+        history.replaceState(null, "", "#" + targetId);
+        navigateToAnchor(targetId, inPageLink.dataset.jumpLabel);
+      }
+    }
+  });
+
+  document.getElementById("btnJumpBack").addEventListener("click", () => {
+    const prev = jumpHistory.pop();
+    if (!prev) {
+      jumpBackBar.classList.remove("show");
+      return;
+    }
+    window.scrollTo({ top: prev.y, behavior: "smooth" });
+    if (jumpHistory.length === 0) {
+      jumpBackBar.classList.remove("show");
+    } else {
+      jumpBackText.textContent = `来自「${jumpHistory[jumpHistory.length - 1].label}」`;
+    }
+  });
+  document.getElementById("btnDismissJumpBack").addEventListener("click", () => {
+    jumpHistory.length = 0;
+    jumpBackBar.classList.remove("show");
+  });
+
+  if (location.hash && location.hash.length > 1) {
+    const initTarget = document.getElementById(location.hash.slice(1));
+    if (initTarget) {
+      let cur = initTarget;
+      while (cur) {
+        if (cur.tagName === "DETAILS") cur.open = true;
+        cur = cur.parentElement;
+      }
+      setTimeout(() => initTarget.scrollIntoView({ behavior: "smooth", block: "start" }), 100);
+    }
+  }
+
+  // 7. Scroll Spy for Sidebar & Mobile Nav
   const navLinks = document.querySelectorAll("#sideNav .nav-item, #mobileNav .nav-item");
   const obs = new IntersectionObserver(entries => {
     entries.forEach(entry => {
