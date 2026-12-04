@@ -1146,8 +1146,9 @@
 
 <div class="mobile-bar" id="mobileNav">
   <a href="#intro" class="active">01 背景科普</a>
+  <a href="#algobench">★ P&amp;R-AlgoBench 方案</a>
   <a href="#survey">02 行业调研</a>
-  <a href="#data">03 数据与合成</a>
+  <a href="#data">03 原型数据</a>
   <a href="#agent">04 Agent执行</a>
   <a href="#artifacts">05 产物样本</a>
   <a href="#eval">06 评测防作弊</a>
@@ -1159,19 +1160,20 @@
 <div class="layout">
   <aside class="sidebar">
     <div class="brand">
-      <span class="brand-tag">Benchmark Proposal</span>
+      <span class="brand-tag">Benchmark Proposal v2.0</span>
       <h1>ChipRSI-Bench</h1>
-      <p>面向 AI Agent 的芯片设计评测基准 · 学术调研与讨论版</p>
+      <p>面向 AI Agent 的芯片物理设计算法进化与评测基准</p>
     </div>
     <nav class="nav" id="sideNav">
       <a href="#intro" class="active"><span class="nav-num">01</span>一分钟听懂我们在造什么</a>
+      <a href="#algobench"><span class="nav-num" style="color:var(--accent);font-weight:800">★</span><strong>P&amp;R-AlgoBench 立项方案</strong></a>
       <a href="#survey"><span class="nav-num">02</span>行业 Benchmark 全景调研</a>
-      <a href="#data"><span class="nav-num">03</span>用什么数据 &amp; 怎么合成</a>
-      <a href="#agent"><span class="nav-num">04</span>Codex / CC 怎么执行</a>
+      <a href="#data"><span class="nav-num">03</span>Track A 原型数据与合成</a>
+      <a href="#agent"><span class="nav-num">04</span>Codex / CC 闭环演示</a>
       <a href="#artifacts"><span class="nav-num">05</span>产物长什么样（真实实测）</a>
       <a href="#eval"><span class="nav-num">06</span>评测体系 &amp; 防作弊机制</a>
       <a href="#tools"><span class="nav-num">07</span>行业软件 &amp; 开源 vs 商用</a>
-      <a href="#roadmap"><span class="nav-num">08</span>从初步到端到端的规划</a>
+      <a href="#roadmap"><span class="nav-num">08</span>从原型到全栈的规划</a>
       <a href="#discuss"><span class="nav-num">09</span>需要一起拍板的 5 个问题</a>
     </nav>
     <div class="sidebar-footer">
@@ -1180,8 +1182,9 @@
       <strong>交互提示</strong>：鼠标悬停任意卡片/模块右上角 <code>⋮⋮</code> 手柄即可自由拖动排序。<br/>
       <div class="sidebar-links">
         <a href="https://github.com/LYMDLUT/ChipRSI-Bench" target="_blank" rel="noopener noreferrer">GitHub 仓库首页 ↗</a>
-        <a href="https://github.com/LYMDLUT/ChipRSI-Bench/blob/main/docs/BENCHMARK_DESIGN.md" target="_blank" rel="noopener noreferrer">完整设计方案 MD ↗</a>
-        <a href="https://github.com/LYMDLUT/ChipRSI-Bench/blob/main/docs/RELATED_WORK_SURVEY.md" target="_blank" rel="noopener noreferrer">60+ 篇学术调研底稿 ↗</a>
+        <a href="https://github.com/LYMDLUT/ChipRSI-Bench/blob/main/docs/PNR_ALGOBENCH_PROPOSAL.md" target="_blank" rel="noopener noreferrer">★ P&amp;R-AlgoBench 方案 MD ↗</a>
+        <a href="https://github.com/LYMDLUT/ChipRSI-Bench/blob/main/docs/PNR_EXHAUSTIVE_SURVEY.md" target="_blank" rel="noopener noreferrer">P&amp;R 50+ 工作与数据源谱系 ↗</a>
+        <a href="https://github.com/LYMDLUT/ChipRSI-Bench/blob/main/docs/RELATED_WORK_SURVEY.md" target="_blank" rel="noopener noreferrer">全芯片 60 组基准调研底稿 ↗</a>
       </div>
     </div>
   </aside>
@@ -1198,10 +1201,18 @@
       </p>
 
       <div class="hero-pills">
-        <span class="pill accent">初始切入点：Track A（固定 RTL 优化后端 PPA）</span>
-        <span class="pill green">已在本机容器跑通真实 GDSII 版图</span>
-        <span class="pill">零商业软件授权门槛</span>
-        <span class="pill">支持 Codex / Claude Code / RL</span>
+        <span class="pill accent">★ v2.0 核心主方案：P&amp;R-AlgoBench（改写 P&amp;R 底层 C++/CUDA 求解器源码）</span>
+        <span class="pill green">120+ 开源物理实例（1K → 140 万门 ISPD 工业赛题）</span>
+        <span class="pill">Seen → Unseen 跨规模/跨工艺防过拟合验收</span>
+        <span class="pill">零商业软件授权门槛 · 适配 RL 后训练</span>
+      </div>
+
+      <div class="callout green" style="margin-top:0;margin-bottom:18px">
+        <strong>最新立项升级（v2.0 · P&amp;R-AlgoBench）：</strong>在完成 75+ 篇文献与 2026 年底 Gen-3 旗舰模型能力边界校准后，外层静态参数调优已趋拥挤，单模块封闭精调也易被当代旗舰攻克。我们将核心主赛道正式升维为 <strong><code>P&amp;R-AlgoBench</code> —— 芯片物理设计领域的 KernelBench / AlphaEvolve</strong>：评测 Coding Agent 直接改写 <code>OpenROAD / DREAMPlace / CUGR</code> 的 C++/CUDA 核心算法源码，并在百万门隐藏工业赛题（<code>ISPD 2025 / 2026 / 2019</code>）上验证零样本泛化！
+        <div class="link-row" style="margin-top:8px">
+          <button class="rel-chip sec" data-jump-sec="algobench">★ 直达 P&amp;R-AlgoBench 完整方案 ↓</button>
+          <a class="ext-link" href="https://github.com/LYMDLUT/ChipRSI-Bench/blob/main/docs/PNR_ALGOBENCH_PROPOSAL.md" target="_blank" rel="noopener noreferrer">阅读完整方案文档 (MD) ↗</a>
+        </div>
       </div>
 
       <div class="grid-3">
@@ -1229,6 +1240,163 @@
         <button class="pipe-btn highlight" data-step="5"><span class="step-idx">Step 6</span><span class="step-name">物理签核</span><span class="step-tag">Judge 验收</span></button>
       </div>
       <div class="pipe-detail" id="pipeDetail"></div>
+    </section>
+
+    <!-- FLAGSHIP V2 PROPOSAL: P&R-ALGOBENCH -->
+    <section id="algobench">
+      <div class="eyebrow">★ Flagship v2.0 Proposal · Solver Evolution Benchmark</div>
+      <h2>核心立项方案：P&amp;R-AlgoBench — 布局布线底层求解器算法源码进化与跨规模泛化基准</h2>
+      <p class="lead">
+        定位为<strong>芯片物理设计领域的 KernelBench / AlphaEvolve</strong>：不再停留在易被刷穿的“单模块调静态超参”，而是评测 Coding Agent 阅读并改写开源工业物理设计引擎（<code>OpenROAD</code> / <code>DREAMPlace</code> / <code>CUGR 2.0</code>）的 <strong>C++/CUDA 核心算法源码</strong>，并通过 <strong><code>Seen</code> 中小电路秒级快迭代 → <code>Unseen</code> 百万门隐藏赛题（<code>ISPD 2025/2026/2019</code>）与跨工艺零样本泛化</strong>验收真实物理收益。<a class="ext-link" href="https://github.com/LYMDLUT/ChipRSI-Bench/blob/main/docs/PNR_ALGOBENCH_PROPOSAL.md" target="_blank" rel="noopener noreferrer" style="margin-left:6px">查看完整立项书 (MD) ↗</a>
+      </p>
+
+      <h3>为什么这是当前最具创新性、最抗饱和的方向？（四大核心立意）</h3>
+      <div class="grid-2" style="margin-bottom:18px">
+        <div class="card white" style="border-top:3px solid var(--accent)">
+          <div class="card-title">① 范式跃迁：从 Tool-User 到 Solver-Builder</div>
+          <p>现有芯片基准几乎全在考“怎么调工具外层参数”；而 2025–2026 刚冒头的 5 篇源码进化探路工作（<code>AuDoPEDA</code> / <code>GR-Evolve</code> 等）证明<strong>改底层算法源码收益远大于调静态参数</strong>，但全球尚无统一的仓库级物理求解器源码进化 Benchmark。</p>
+        </div>
+        <div class="card white" style="border-top:3px solid var(--green)">
+          <div class="card-title">② 填补核心空白：首纳详细布线 TritonRoute 与 3D-IC</div>
+          <p>详细布线占整个数字后端 <strong>50%–80% 运行耗时</strong>、直接决定芯片能否流片，但此前 <strong>0 篇 LLM 源码进化工作触碰 <code>OpenROAD src/drt</code></strong>；我们将其与双层堆叠 <code>Open3DBench</code> 崩溃修复作为标志性板块。</p>
+        </div>
+        <div class="card white" style="border-top:3px solid var(--amber)">
+          <div class="card-title">③ 科学诊断卖点：量化 Seen 特化 vs Unseen 百万门泛化鸿沟</div>
+          <p>当代旗舰擅长对单一小电路长时暴力微调，却极易硬编码电路规模特征。我们同步报告 <code>Seen</code> 开发分与 <code>Unseen</code> 百万门隐藏工业集（最高 <strong>140 万实例</strong>）零样本泛化分，精准刻画前沿模型的算法过拟合断层。</p>
+        </div>
+        <div class="card white" style="border-top:3px solid #7c3aed">
+          <div class="card-title">④ 永无 100% 封顶 + 秒级增量编译适配 RL 后训练</div>
+          <p>以官方默认求解器为 <code>100.0</code> 分锚点计算连续对数改进率（无满分封顶，Gen-4 依然可刷）；配合 <code>ccache + ninja</code> 单文件增量编译仅需 <strong>5–15 秒</strong>，可直接充当低成本 <strong>LLM RL / 代码进化训练环境</strong>。</p>
+        </div>
+      </div>
+
+      <h3>任务体系：6 大引擎模块 × 42 道 C++/CUDA 算法题 × 三阶难度阶梯</h3>
+      <div class="tabs" data-tabgroup="algotier">
+        <button class="tab-btn active" data-tab="algo-l1">Tier L1 · 动态代价调度与启发式排序 (12 题)</button>
+        <button class="tab-btn" data-tab="algo-l2">Tier L2 · 物理感知数据结构与局部搜索重构 (20 题)</button>
+        <button class="tab-btn" data-tab="algo-l3">Tier L3 · 跨引擎协同与高密度 / 3D-IC 极限收敛 (10 题)</button>
+      </div>
+      <div class="tab-panel active" id="algo-l1">
+        <div class="card">
+          <div class="card-title">L1 定位：单文件代价权重函数与队列优先级进化（预期旗舰模型有效泛化率 40%–60%，拉开模型梯队）</div>
+          <ul style="padding-left:18px;font-size:13.5px;color:var(--text-secondary);line-height:1.8;margin:8px 0 0">
+            <li><strong>修改边界</strong>：限定修改单个 <code>.cpp</code> 文件内 30–150 行代价打分或迭代调度函数，不改核心数据结构，增量重编译 &lt;10 秒。</li>
+            <li><strong>代表样题 <code>DRT-L1-01</code></strong>：改写详细布线 <code>TritonRoute</code> (<code>src/drt</code>) 写死的静态违例惩罚表（<code>drcCost / markerCost / fixedShapeCost / markerDecay</code>），根据迭代历史 DRV 下降斜率动态自适应调节。</li>
+            <li><strong>代表样题 <code>RSZ-L1-02</code></strong>：改写 <code>Resizer</code> (<code>src/rsz</code>) 漏电/动态功耗回收中的全局候选单元优先级排序函数（融合时序裕量 Slack、扇出电容与阈值电压档位）。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="tab-panel" id="algo-l2">
+        <div class="card">
+          <div class="card-title">L2 定位：引入空间物理统计量与核心搜索算子重构（预期旗舰在百万门 Unseen 集降至 15%–25%）</div>
+          <ul style="padding-left:18px;font-size:13.5px;color:var(--text-secondary);line-height:1.8;margin:8px 0 0">
+            <li><strong>修改边界</strong>：允许修改同一引擎内 1–3 个关联 <code>.cpp/.h/.cu</code> 文件，须兼顾百万门电路下的 <code>O(N log N)</code> 时间复杂度、内存开销与多线程确定性。</li>
+            <li><strong>代表样题 <code>DPO-L2-01</code></strong>：在详细布局 <code>OpenDP/DPO</code> (<code>src/dpo</code>) 单元交换器中引入局部引脚密度（Pin Density）与路由轨道拥塞惩罚，降低下游详细布线真实线长与残余 DRV。</li>
+            <li><strong>代表样题 <code>RSZ-L2-03</code></strong>：面向 <code>ISPD 2026</code> 供电网（PDN）阻挡与轨道上限约束，重构负载聚类缓冲树插入与 Multi-VT 协同降功耗算法。</li>
+            <li><strong>代表样题 <code>GRT-L2-04</code></strong>：在 <code>FastRoute 4.1</code> (<code>src/grt</code>) 或 <code>CUGR 2.0</code> 中构建长短网分离的多分辨率 3D 稀疏迷宫图与历史脉冲拆线重布策略。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="tab-panel" id="algo-l3">
+        <div class="card">
+          <div class="card-title">L3 定位：跨阶段多引擎联合源码进化，专攻高密度数千 DRV 与 3D-IC 崩溃（预期旗舰 &lt;10%，留足未来 2 年空间）</div>
+          <ul style="padding-left:18px;font-size:13.5px;color:var(--text-secondary);line-height:1.8;margin:8px 0 0">
+            <li><strong>修改边界</strong>：锁死高面积利用率（70%–85% 含硬宏与 PDN 阻挡）或双层堆叠 3D 结构，允许联合修改上下游 2–3 个子引擎源码接口。</li>
+            <li><strong>代表样题 <code>CO-L3-01</code></strong>：协同改写 <code>DPO</code>（细布局拥塞热点打散）+ <code>FastRoute</code>（区域层容量分配）+ <code>TritonRoute</code>（动态惩罚与 Box 重排），实现高密度 <code>ASAP7</code> 大核数千 DRV 原生收敛清零。</li>
+            <li><strong>代表样题 <code>3D-L3-02</code></strong>：针对 <code>Open3DBench</code> 双层堆叠非单调金属资源分布，协同改进全局层分配与跨层混合键合过孔（HBT）寻路，消除 <code>DRT Fail</code>。</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>数据完全够用：120+ 现成全开源物理实例（1K 门 → 140 万门 Seen / Unseen 切分矩阵）</h3>
+      <p style="font-size:13.5px">题目切分在<strong>“6 大引擎 × 42 个算法瓶颈”</strong>维度，底层直接整合 <strong>6 套已验证的全开源电路与顶会赛题底座（零造假、零商业版权障碍）</strong>：</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>模块与题数</th>
+              <th>可改源码范围</th>
+              <th>Seen 开发集（沙箱可见 · 20–90s 快反馈）</th>
+              <th>Unseen 隐藏终审集（离线零样本泛化 + 跨工艺）</th>
+              <th>核心验收物理指标</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>M1 宏规划与合法化</strong><br/><span class="mini-tag blue">4 题 (2 L1 + 2 L2)</span></td>
+              <td><code>OpenROAD src/mpl</code> + 合法化轮廓模块</td>
+              <td><code>ORFS/N45</code>: <code>bp_fe_top</code>, <code>swerv_wrapper</code></td>
+              <td><strong><code>ChiPBench</code></strong> (<code>ariane136</code>, <code>bp68</code>, <code>vga_lcd</code>, <code>mor1kx</code>) + <code>ASAP7</code></td>
+              <td>布线后真实 TNS/WNS、通道拥塞、0 宏重叠</td>
+            </tr>
+            <tr>
+              <td><strong>M2 全局布局 (GP)</strong><br/><span class="mini-tag blue">8 题 (2/4/2)</span></td>
+              <td><code>OpenROAD src/gpl</code> (<code>RePlAce</code>) + <code>DREAMPlace</code> CUDA</td>
+              <td><code>ORFS/N45</code>: <code>aes</code>, <code>ibex</code>, <code>jpeg</code>, <code>swerv</code></td>
+              <td><strong><code>ChiPBench</code></strong> (<code>bp</code> 307K, <code>isa_npu</code> <strong>427K</strong>) + <code>ISPD'15</code> + <code>ASAP7</code></td>
+              <td>布线后线长 rWL、拥塞溢出、CPU/GPU 求解耗时</td>
+            </tr>
+            <tr>
+              <td><strong>M3 详细布局 (DP)</strong><br/><span class="mini-tag blue">7 题 (2/4/1)</span></td>
+              <td><code>OpenROAD src/dpo</code> (<code>OpenDP</code>)</td>
+              <td><code>ORFS/N45 &amp; ASAP7</code>: <code>aes</code>, <code>ibex</code>, <code>jpeg</code>, <code>picorv32</code></td>
+              <td><code>ORFS/ASAP7</code> (<code>cva6</code>, <code>ethmac_lvt</code>) + <code>ISPD'15</code> 围栏集 + <code>Sky130</code></td>
+              <td>详细布线后 rWL、残余 DRV、最大位移合法性</td>
+            </tr>
+            <tr class="ours-row">
+              <td><strong>M4 缓冲 / Sizing / CTS</strong><br/><span class="mini-tag green">8 题 (2/5/1)</span></td>
+              <td><code>OpenROAD src/rsz</code> + <code>src/cts</code> (<code>TritonCTS</code>)</td>
+              <td><strong><code>ISPD 2026</code></strong> 公开基础子集 (<code>aes_cipher_top</code>, <code>jpeg_encoder</code>)</td>
+              <td><strong><code>ISPD 2026</code> 阻挡版 <code>_v2</code> + 4 隐藏大题</strong>（至 <strong>140 万实例 + PDN 阻挡</strong>）</td>
+              <td>官方 <code>eval.sh</code>：WNS/TNS + 动/静功耗 + ERC + 溢出</td>
+            </tr>
+            <tr class="ours-row">
+              <td><strong>M5 全局布线 (GR)</strong><br/><span class="mini-tag green">7 题 (2/3/2)</span></td>
+              <td><code>OpenROAD src/grt</code> (<code>FastRoute 4.1</code>) + <code>CUGR 2.0</code></td>
+              <td><code>ORFS/N45</code>: <code>aes</code>, <code>ibex</code>, <code>jpeg</code> + <code>ICCAD'19</code> 小题</td>
+              <td><strong><code>ISPD 2025</code> 工业 SoC</strong> (<code>Ariane</code>, <code>NVDLA</code>, <code>Mempool</code>, <code>BSG_CHIP</code> <strong>76.8 万网</strong>)</td>
+              <td>0 Overflow、OpenROAD 寄生提取真实 WNS/功耗、DR 线长</td>
+            </tr>
+            <tr class="ours-row">
+              <td><strong>M6 详细布线 &amp; 3D 协同</strong><br/><span class="mini-tag red">8 题 (2/2/4 · 0 人触碰)</span></td>
+              <td><strong><code>OpenROAD src/drt</code> (<code>TritonRoute</code>)</strong> + 跨模块</td>
+              <td><code>ISPD 2018</code> (<code>test1–3</code>) + 高密度 <code>ASAP7</code> (Util 75%)</td>
+              <td><strong><code>ISPD 2018 (test8–10)</code> + <code>ISPD 2019</code> (至 90 万单元)</strong> + <code>Open3DBench</code></td>
+              <td><strong>残余 DRV 削减率 / 0 DRC</strong>、详细布线提速比、过孔数</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <details class="fold-box" id="foldAlgoJudge">
+        <summary>
+          <span class="fold-sum-left"><span class="fold-chevron">▶</span>展开查看：双容器断网隔离裁判、六重防作弊护栏 &amp; 双轨对数计分公式</span>
+          <span class="fold-badge">Verifier &amp; Anti-Overfitting 规范</span>
+        </summary>
+        <div class="fold-body">
+          <div class="grid-3" style="margin-top:0">
+            <div class="card white">
+              <div class="card-title">1. 文件白名单与单补丁原子溯源</div>
+              <p>每题锁死仅允许修改指定的 1–3 个源码文件（<code>SHA-256</code> 校验整棵源码树，严禁触碰 STA 计时器、DRC 检查器与 SDC/PDK）；所有测试电路得分必须来自<strong>同一份冻结 Git Patch</strong>，严禁跨电路拼凑。</p>
+            </div>
+            <div class="card white">
+              <div class="card-title">2. 五道硬门禁 + 基础设施异常剥离</div>
+              <p>编译确定性 + <code>Yosys EQY</code> 布尔逻辑等价（LEC）+ 布局零重叠合法性 + Hold/ERC/DRC 签核红线 + 求解耗时 <code>&lt;2.0×</code> 默认基线；容器 OOM 或宿主机抖动标 <code>INFRA_ERROR</code> 重试，绝不记假零分。</p>
+            </div>
+            <div class="card white">
+              <div class="card-title">3. 黑盒回执 + Seen/Unseen 双轨对数分</div>
+              <p>跨轮修正仅向 Agent 返回合规状态与 <code>Seen Score</code>（绝不泄露 <code>Unseen</code> 电路与报错）；主榜单按对数相对增益 <code>100 + λ·Σ w_i s_i ln(M_agent / M_base)</code> 对 <code>Unseen</code> 百万门电路排名，同步计算<strong>泛化保持率</strong>。</p>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <div class="callout" style="margin-bottom:0">
+        <strong>立即行动计划（Phase 0 · 本机 3 天可行性探针 MVP Spike）：</strong><br/>
+        ① 在本机 64 核服务器构建 <code>OpenROAD + ccache + ninja</code> 增量编译镜像（验证改单文件重编译 <code>&lt;15s</code>）；<br/>
+        ② 率先切出 <strong>3 道种子样题</strong>：<code>DRT-L1-01</code>（<code>TritonRoute</code> 动态违例惩罚调度）、<code>DPO-L2-01</code>（<code>DPO</code> 引脚拥塞感知交换）、<code>RSZ-L2-03</code>（<code>ISPD 2026</code> 多阈值缓冲/功耗恢复）；<br/>
+        ③ 跑出首份前沿模型在 <code>Seen</code> 小核 vs <code>Unseen</code> 大核（<code>ariane133 / ISPD 2026 / ISPD 2019</code>）上的真实得分与典型过拟合失败案例，作为团队对齐立项的实测依据！
+      </div>
     </section>
 
     <!-- SECTION 2: RELATED WORK & BENCHMARK LANDSCAPE -->
@@ -1584,9 +1752,9 @@
 
       <div class="grid-3" style="margin:14px 0">
         <div class="card" style="border-color:var(--accent-border)">
-          <span class="mini-tag blue" style="margin-bottom:6px;display:inline-block">P&amp;R 蓝海 1 · 强烈推荐</span>
-          <div class="card-title">P&amp;R-AlgoBench：改 P&amp;R 四大引擎 C++/CUDA 算法源码</div>
-          <p>以 OpenROAD（<code>RePlAce / DPO / Resizer / FastRoute / TritonRoute</code>）与 <code>DREAMPlace</code> 为靶标，设 20–30 个核心算法改进任务；<strong>Seen 小电路开发 → Unseen <code>ISPD 2025/2026/2019</code> 百万门隐藏大电路与跨工艺泛化验收</strong>，天然抗 Gen-3 过拟合且永不封顶。</p>
+          <span class="mini-tag blue" style="margin-bottom:6px;display:inline-block">P&amp;R 蓝海 1 · 已定为主方案</span>
+          <div class="card-title">P&amp;R-AlgoBench：改 P&amp;R 核心引擎 C++/CUDA 算法源码</div>
+          <p>以 OpenROAD（<code>RePlAce / DPO / Resizer / FastRoute / TritonRoute</code>）与 <code>DREAMPlace</code> 为靶标，设 6 大模块 42 道算法任务；<strong>Seen 小电路开发 → Unseen <code>ISPD 2025/2026/2019</code> 百万门隐藏大电路与跨工艺泛化验收</strong>。<br/><span style="display:inline-block;margin-top:6px"><a class="xref" data-jump-sec="algobench">★ 查看完整 42 题方案 ↑</a></span></p>
         </div>
         <div class="card">
           <span class="mini-tag green" style="margin-bottom:6px;display:inline-block">P&amp;R 蓝海 2 · 跨阶段协同</span>
@@ -2257,36 +2425,36 @@
         <div class="discuss-item">
           <input type="checkbox" />
           <div>
-            <h4>1. 首批 10 道 Track A 种子题清单是否需要增减？ <a class="xref" data-jump-sec="data">看题库表 →</a></h4>
-            <p>拟定：<code>gcd</code>(冒烟)、<code>aes</code>(130nm &amp; 7nm)、<code>picorv32</code>(45nm)、<code>ibex</code>(45nm &amp; 130nm)、<code>tpu</code>(45nm)、<code>jpeg</code>(45nm)、<code>uart</code>(7nm)、外部引入 <code>cvfpu</code> 浮点除法器。请芯片背景同学（子初）把关代表性。</p>
+            <h4>1. 是否确认以 <code>P&amp;R-AlgoBench</code>（底层求解器 C++/CUDA 算法进化）作为顶会主赛道？ <a class="xref" data-jump-sec="algobench">看 v2.0 方案 →</a></h4>
+            <p>外层静态参数调优在 2026 年已高度拥挤，而 <code>OpenROAD / DREAMPlace / CUGR</code> 源码进化（尤以 0 人触碰的 <code>TritonRoute</code> 详细布线 + <code>ISPD 2025/2026/2019</code> 百万门隐藏泛化验收）兼具极高新意、充足开源数据（120+ 实例）与无封顶上限。</p>
           </div>
         </div>
         <div class="discuss-item">
           <input type="checkbox" />
           <div>
-            <h4>2. Setup 时序门禁选“有效主频+红线”还是“强制 Setup WNS ≥ 0”？ <a class="xref" data-jump-sec="eval">试玩计分器 →</a></h4>
-            <p>推荐先用有效主频 <code>F_eff = 1 / (T_clk - WNS)</code> + 不低于 Baseline 90% 的红线（避免早期模型因差 0.01ns 全军覆没拿 0 分），高难子榜再开严格 <code>WNS ≥ 0</code> 闭合模式。</p>
+            <h4>2. 首周 3 道 MVP 探针样题选型是否合理？ <a class="xref" data-jump-sec="algobench">看 L1–L3 阶梯 →</a></h4>
+            <p>拟率先跑通 3 个切口：① <code>TritonRoute</code> 迭代违例惩罚动态调度（<code>DRT-L1-01</code>）、② <code>DPO</code> 引脚密度拥塞交换器（<code>DPO-L2-01</code>）、③ <code>Resizer</code> 面向 <code>ISPD 2026</code> 多阈值功耗/时序恢复（<code>RSZ-L2-03</code>）。请子初与嘉顺把关物理代表性。</p>
           </div>
         </div>
         <div class="discuss-item">
           <input type="checkbox" />
           <div>
-            <h4>3. 每道题的迭代预算上限怎么定才公平？ <a class="xref" data-jump-sec="agent">看 5 轮演示 →</a></h4>
-            <p>建议：Tier 1 题目限 15 次 EDA 调用 / 30 分钟；Tier 2 限 12 次调用 / 90 分钟；同步输出不同迭代步数（Iter 1 / 5 / 10 / 15）的收敛曲线。</p>
+            <h4>3. <code>Seen → Unseen</code> 电路切分与求解耗时硬上限（<code>2.0×</code>）怎么定最稳妥？ <a class="xref" data-jump-sec="algobench">看切分矩阵 →</a></h4>
+            <p>开发集控制在 20–90 秒/次保证快速闭环；终审集使用 <code>ChiPBench</code> 大核与 <code>ISPD 2019/2025/2026</code>，拟限制修改后求解耗时不超过默认引擎的 <code>2.0×</code>，防止模型用暴力慢搜索换指标。</p>
           </div>
         </div>
         <div class="discuss-item">
           <input type="checkbox" />
           <div>
-            <h4>4. 首发对比基线要不要加“非大模型传统调参算法”？ <a class="xref" data-jump-bench="orfs-agent">看 ORFS-Agent 结论 →</a></h4>
-            <p>强烈建议加一条 <strong>Random Search / 贝叶斯优化（<a class="xref-inline" data-jump-bench="or-autotuner">OR-AutoTuner</a>）</strong> 同预算基线！这样能一眼看出 Codex / Claude Code 的芯片领域推理到底有没有真正打赢传统黑盒调参算法。</p>
+            <h4>4. 对比基线矩阵包含哪几类系统？ <a class="xref" data-jump-bench="orfs-agent">看 ORFS-Agent 对照 →</a></h4>
+            <p>拟覆盖三类对照：① 通用 CLI Agent（Claude Code / Codex 搭载各代旗舰与开源模型）、② 代码进化框架（如 <code>OpenEvolve</code> 岛屿进化）、③ 不改源码的外层调参基线（<code>OR-AutoTuner</code> / <code>ORFS-Agent</code>，用以证明源码进化突破静态超参上限）。</p>
           </div>
         </div>
         <div class="discuss-item">
           <input type="checkbox" />
           <div>
-            <h4>5. 团队三方协作边界如何划分？ <a class="xref" data-jump-sec="roadmap">看 4 阶段规划 →</a></h4>
-            <p>建议：<strong>LYM</strong> 主导评测框架/Docker沙箱/Judge工程与多模型跑分；<strong>刘嘉顺</strong> 主导后端参数空间、宏观布局（DREAMPlace）与 RL/RSI 协议对接基模团队；<strong>刘子初</strong> 担任领域顾问审校题目约束、优化合理性与签核规则。</p>
+            <h4>5. 团队三方分工与“Benchmark + 后续 RL 方法论文”如何衔接？ <a class="xref" data-jump-sec="algobench">看完整方案 →</a></h4>
+            <p>建议：<strong>LYM</strong> 主导增量编译沙箱、离线 Verifier、白名单防作弊与多模型评测；<strong>刘嘉顺</strong> 结合 <code>DREAMPlace / OpenROAD</code> 经验共同设计算法切口，并利用该秒级编译环境推进后续 <strong>LLM RL / QD 代码进化方法论文</strong>；<strong>刘子初</strong> 审校工业物理约束、签核门禁与算法合理性。</p>
           </div>
         </div>
       </div>
@@ -2304,9 +2472,10 @@
 // ===== 0. Unified Cross-Reference Navigation & Jump-Back History =====
 const sectionLabels = {
   intro: "01 背景科普",
+  algobench: "★ P&R-AlgoBench 方案",
   survey: "02 行业 Benchmark 调研",
-  data: "03 数据集与合成",
-  agent: "04 Codex / CC 执行",
+  data: "03 原型数据与合成",
+  agent: "04 Codex / CC 闭环",
   artifacts: "05 产物与真实版图",
   eval: "06 评测与防作弊",
   tools: "07 开源 vs 商用",
