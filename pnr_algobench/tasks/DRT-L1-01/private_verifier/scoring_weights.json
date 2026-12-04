@@ -1,0 +1,18 @@
+{
+  "baseline_anchor": 100.0,
+  "objective_weights": {
+    "residual_drv_plus_one": -0.4,
+    "runtime_sec": -0.4,
+    "routed_wirelength_um": -0.2
+  },
+  "hard_gates": {
+    "netlist_topology_match": true,
+    "formal_lec": false,
+    "placement_legality": true,
+    "open_nets_max": 0,
+    "short_violations_max": 0,
+    "residual_drv_max": 0,
+    "runtime_ratio_cap": 2.0,
+    "deterministic_double_run": true
+  }
+}

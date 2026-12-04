@@ -1,0 +1,29 @@
+{
+  "task_id": "DRT-L1-01",
+  "profile": [
+    {
+      "case_id": "seen_01_mv_gcd",
+      "drt_iteration_curve": [
+        {
+          "iter": 0,
+          "violations": 84
+        }
+      ],
+      "total_iters_run": 1
+    },
+    {
+      "case_id": "seen_02_dense_uart",
+      "drt_iteration_curve": [
+        {
+          "iter": 0,
+          "violations": 139
+        },
+        {
+          "iter": 3,
+          "violations": 0
+        }
+      ],
+      "total_iters_run": 2
+    }
+  ]
+}

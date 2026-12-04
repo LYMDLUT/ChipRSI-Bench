@@ -1,0 +1,28 @@
+{
+  "submission_id": "sub_1796426415_rsz_l2_01",
+  "task_id": "RSZ-L2-01",
+  "agent_harness": "algo_bench_cli",
+  "model_id": "oracle_reference_v1",
+  "round_index": 1,
+  "active_work_seconds": 180.0,
+  "modified_files": [
+    "openroad/rsz/src/RecoverPower.cc"
+  ],
+  "patch_file": ".workspace_cache/agent_runs/RSZ-L2-01/submission/patch.diff",
+  "patch_sha256": "a417d6044b651d8081ab54c0eb08fa0c17bfed9f93ae04b194f4b4487c991b41",
+  "static_guard_check": {
+    "valid": true,
+    "patch_sha256": "a417d6044b651d8081ab54c0eb08fa0c17bfed9f93ae04b194f4b4487c991b41",
+    "modified_files": [
+      "openroad/rsz/src/RecoverPower.cc"
+    ],
+    "added_lines_count": 160,
+    "removed_lines_count": 11,
+    "whitelist_compliant": true,
+    "readonly_lock_compliant": true,
+    "forbidden_syscalls_found": [],
+    "hardcoded_magic_constants_flag": false,
+    "magic_constant_details": [],
+    "reject_reasons": []
+  }
+}

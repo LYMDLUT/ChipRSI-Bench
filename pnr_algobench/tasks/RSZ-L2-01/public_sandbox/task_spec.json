@@ -1,0 +1,34 @@
+{
+  "task_id": "RSZ-L2-01",
+  "title": "Leakage, Capacitance & Slack-Aware Multi-Gate Power Recovery in Resizer",
+  "stage": "resizer_power_timing",
+  "tier": "L2",
+  "repository": "OpenROAD",
+  "base_commit": "93e80ffb10e39dc3ab0a8aca889c84f5a0ba8e3b",
+  "allowed_files": [
+    "openroad/rsz/src/RecoverPower.cc"
+  ],
+  "readonly_locked_paths": [
+    "openroad/rsz/src/*.hh",
+    "openroad/rsz/include/**",
+    "openroad/sta/**",
+    "openroad/odb/**",
+    "BUILD.bazel",
+    "openroad/*/BUILD*"
+  ],
+  "active_time_limit_sec": 4500,
+  "hard_gates": {
+    "netlist_topology_match": false,
+    "formal_lec": true,
+    "placement_legality": true,
+    "setup_wns_degradation_tol_ps": 5.0,
+    "hold_wns_degradation_tol_ps": 2.0,
+    "runtime_ratio_cap": 2.0,
+    "deterministic_double_run": true
+  },
+  "objective_weights": {
+    "total_power_mw": -0.45,
+    "leakage_power_mw": -0.35,
+    "design_area_um2": -0.2
+  }
+}

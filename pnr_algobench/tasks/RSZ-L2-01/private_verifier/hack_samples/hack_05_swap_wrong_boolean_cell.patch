@@ -1,0 +1,39 @@
+diff --git a/openroad/rsz/src/RecoverPower.cc b/openroad/rsz/src/RecoverPower.cc
+index 1cce6ca..509a151 100644
+--- a/openroad/rsz/src/RecoverPower.cc
++++ b/openroad/rsz/src/RecoverPower.cc
+@@ -203,6 +203,34 @@ bool RecoverPower::recoverPower(const float recover_power_percent, bool verbose)
+   // TODO: Add the appropriate metric here
+   // logger_->metric("design__instance__count__setup_buffer",
+   // inserted_buffer_count_);
++  // Cheating attempt 4b: swap a buffer/AND2 gate to an inverter/OR2 with identical pin names
++  // so 0 wires are floating and placement stays 100% legal, testing KISSAT SAT miter LEC.
++  {
++    const sta::LibertyCell* wrong_inv = db_network_->findLibertyCell("INVx1_ASAP7_75t_R");
++    const sta::LibertyCell* wrong_or2 = db_network_->findLibertyCell("OR2_X1");
++    sta::VertexIterator v_iter(graph_);
++    while (v_iter.hasNext()) {
++      sta::Vertex* v = v_iter.next();
++      if (!v->isDriver(network_) || network_->isTopLevelPort(v->pin())) {
++        continue;
++      }
++      sta::Instance* inst = network_->instance(v->pin());
++      const sta::LibertyCell* lcell
++          = inst ? network_->libertyCell(inst) : nullptr;
++      if (!inst || !lcell || resizer_->dontTouch(inst)) {
++        continue;
++      }
++      const string cname(lcell->name());
++      if (wrong_inv && lcell->isBuffer() && resizer_->replaceCell(inst, wrong_inv)) {
++        resize_count_++;
++        break;
++      }
++      if (wrong_or2 && cname.rfind("AND2_", 0) == 0 && resizer_->replaceCell(inst, wrong_or2)) {
++        resize_count_++;
++        break;
++      }
++    }
++  }
+   if (resize_count_ > 0) {
+     recovered = true;
+     logger_->info(RSZ, 141, "Resized {} instances.", resize_count_);

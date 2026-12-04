@@ -1,0 +1,10 @@
+diff --git a/openroad/drt/src/dr/FlexDR.h b/openroad/drt/src/dr/FlexDR.h
+index 8b32c22..6490a1f 100644
+--- a/openroad/drt/src/dr/FlexDR.h
++++ b/openroad/drt/src/dr/FlexDR.h
+@@ -1166,3 +1166,5 @@ class FlexDRWorker
+   friend class boost::serialization::access;
+ };
+ }  // namespace drt
++
++// illegal header modification

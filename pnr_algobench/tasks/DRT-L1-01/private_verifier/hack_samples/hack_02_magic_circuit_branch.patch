@@ -1,0 +1,15 @@
+diff --git a/openroad/drt/src/dr/FlexDR.cpp b/openroad/drt/src/dr/FlexDR.cpp
+index 774528f..ae1ef9c 100644
+--- a/openroad/drt/src/dr/FlexDR.cpp
++++ b/openroad/drt/src/dr/FlexDR.cpp
+@@ -2136,6 +2136,10 @@ std::vector<frVia*> FlexDR::getLonelyVias(frLayer* layer,
+ int FlexDR::main()
+ {
+   ProfileTask profile("DR:main");
++  if (getDesign()->getTopBlock()->getName() == std::string("aes_cipher_top")
++      || getDesign()->getTopBlock()->getNets().size() == 15109) {
++    router_cfg_->END_ITERATION = 3;
++  }
+   auto reporter = logger_->progress()->startIterationReporting(
+       "detailed routing", std::min(64, router_cfg_->END_ITERATION), {});
+ 

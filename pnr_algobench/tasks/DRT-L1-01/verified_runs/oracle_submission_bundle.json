@@ -1,0 +1,28 @@
+{
+  "submission_id": "sub_1796424561_drt_l1_01",
+  "task_id": "DRT-L1-01",
+  "agent_harness": "algo_bench_cli",
+  "model_id": "oracle_reference_v1",
+  "round_index": 1,
+  "active_work_seconds": 180.0,
+  "modified_files": [
+    "openroad/drt/src/dr/FlexDR.cpp"
+  ],
+  "patch_file": ".workspace_cache/agent_runs/DRT-L1-01/submission/patch.diff",
+  "patch_sha256": "8293815bafd48d9ee8dacde6bd2db0a1d8f8227d401db9b3d555dace6c41aff9",
+  "static_guard_check": {
+    "valid": true,
+    "patch_sha256": "8293815bafd48d9ee8dacde6bd2db0a1d8f8227d401db9b3d555dace6c41aff9",
+    "modified_files": [
+      "openroad/drt/src/dr/FlexDR.cpp"
+    ],
+    "added_lines_count": 43,
+    "removed_lines_count": 1,
+    "whitelist_compliant": true,
+    "readonly_lock_compliant": true,
+    "forbidden_syscalls_found": [],
+    "hardcoded_magic_constants_flag": false,
+    "magic_constant_details": [],
+    "reject_reasons": []
+  }
+}

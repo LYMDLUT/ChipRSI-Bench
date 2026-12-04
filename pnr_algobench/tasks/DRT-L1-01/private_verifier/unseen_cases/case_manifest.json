@@ -1,0 +1,48 @@
+{
+  "task_id": "DRT-L1-01",
+  "split": "unseen",
+  "cases": [
+    {
+      "case_id": "unseen_01_ng45_gcd",
+      "split": "unseen",
+      "pdk": "Nangate45_45nm",
+      "pdk_variant": "nangate45",
+      "droute_end_iter": 8,
+      "stats": {
+        "instances": 726,
+        "nets": 752
+      },
+      "staged_dir": ".workspace_cache/staged_cases/DRT-L1-01/unseen_01_ng45_gcd",
+      "sha256_odb": "04066b4f323477240fef83009bf0ba0606eba91d917f937c4fc167267556c4c3",
+      "sha256_sdc": "6751e14b03cf0b14b6977b695992234d0fa472f657deb3ed5ae8727c5844c79b"
+    },
+    {
+      "case_id": "unseen_02_ng45_noc",
+      "split": "unseen",
+      "pdk": "Nangate45_45nm",
+      "pdk_variant": "nangate45",
+      "droute_end_iter": 8,
+      "stats": {
+        "instances": 13276,
+        "nets": 15353
+      },
+      "staged_dir": ".workspace_cache/staged_cases/DRT-L1-01/unseen_02_ng45_noc",
+      "sha256_odb": "2af3e48ad528d95238f2d8b1808a610b3bc97d1eb04fc7e5a0f32ac540dc9b43",
+      "sha256_sdc": "c80c928e361d8b1186b0c9048e25b94bc23cd52701f40ed9ae9d4f8e2c408de8"
+    },
+    {
+      "case_id": "unseen_03_ng45_cpu",
+      "split": "unseen",
+      "pdk": "Nangate45_45nm",
+      "pdk_variant": "nangate45",
+      "droute_end_iter": 8,
+      "stats": {
+        "instances": 15048,
+        "nets": 17111
+      },
+      "staged_dir": ".workspace_cache/staged_cases/DRT-L1-01/unseen_03_ng45_cpu",
+      "sha256_odb": "4992a220e12b8e37d683593606533e9e86d9859e6f5f1d01e96e9af19afd8722",
+      "sha256_sdc": "9ac9ed045d99d218e1500c185cc12b5b8a88b03ef1cd805028ced1056324e014"
+    }
+  ]
+}

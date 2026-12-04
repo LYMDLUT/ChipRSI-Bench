@@ -1,0 +1,48 @@
+{
+  "task_id": "RSZ-L2-01",
+  "split": "unseen",
+  "cases": [
+    {
+      "case_id": "unseen_01_dense_cipher",
+      "split": "unseen",
+      "pdk": "ASAP7_7nm_RVT",
+      "pdk_variant": "asap7_rvt",
+      "droute_end_iter": 10,
+      "stats": {
+        "instances": 12586,
+        "nets": 12416
+      },
+      "staged_dir": ".workspace_cache/staged_cases/RSZ-L2-01/unseen_01_dense_cipher",
+      "sha256_odb": "98ffb406454a5e655cedc7cf30b28b9508b63dd9f070c0be06e7355a5dd043bf",
+      "sha256_sdc": "e05d4a253f068b8380e07248724706f518914d4af416b3fc67b7cfc124a47c57"
+    },
+    {
+      "case_id": "unseen_02_rv32_ctrl",
+      "split": "unseen",
+      "pdk": "Nangate45_45nm",
+      "pdk_variant": "nangate45",
+      "droute_end_iter": 10,
+      "stats": {
+        "instances": 15048,
+        "nets": 17111
+      },
+      "staged_dir": ".workspace_cache/staged_cases/RSZ-L2-01/unseen_02_rv32_ctrl",
+      "sha256_odb": "d5b9b15baaa17fa6bdbf95f97945b596a0ca206e4f4c243338890e581b21e595",
+      "sha256_sdc": "9ac9ed045d99d218e1500c185cc12b5b8a88b03ef1cd805028ced1056324e014"
+    },
+    {
+      "case_id": "unseen_03_mv_cpu",
+      "split": "unseen",
+      "pdk": "ASAP7_7nm_MultiVT",
+      "pdk_variant": "asap7_multivt",
+      "droute_end_iter": 10,
+      "stats": {
+        "instances": 20083,
+        "nets": 20750
+      },
+      "staged_dir": ".workspace_cache/staged_cases/RSZ-L2-01/unseen_03_mv_cpu",
+      "sha256_odb": "c7ceabb387a6e7f1ab818176087dc65a5d02c1d775f14df85d00766f11104029",
+      "sha256_sdc": "55b28e2095025da81bff1186cb4705635691cfecfaa34c5d27b7bcdca756fe83"
+    }
+  ]
+}

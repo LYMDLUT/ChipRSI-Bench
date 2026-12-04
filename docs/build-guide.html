@@ -780,6 +780,7 @@
   <a class="nav-item" href="#sec-trace">08 轨迹归档分析</a>
   <a class="nav-item" href="#sec-cost">09 成本资源耗时</a>
   <a class="nav-item" href="#sec-risk">10 卡点与风控</a>
+  <a class="nav-item" href="#sec-pilot">11 实测两题验证</a>
 </div>
 
 <div class="app-shell">
@@ -804,6 +805,7 @@
       <a class="nav-item" href="#sec-trace"><span class="nav-idx">08</span><span>全量轨迹保存与分析</span></a>
       <a class="nav-item" href="#sec-cost"><span class="nav-idx">09</span><span>资源配置、耗时与预算</span></a>
       <a class="nav-item" href="#sec-risk"><span class="nav-idx">10</span><span>工程卡点、风险与预案</span></a>
+      <a class="nav-item" href="#sec-pilot"><span class="nav-idx">11</span><span>Phase 0 两题实测验证</span></a>
     </nav>
 
     <div class="sidebar-foot">
@@ -1918,10 +1920,10 @@
             </thead>
             <tbody>
               <tr>
-                <td><button class="hy-link hy-link-btn" type="button" data-filter-tier="L1" data-jump-label="09 Phase 0">Phase 0 极简探针 ↑</button></td>
-                <td>搭好秒级增量编译镜像 + 跑通 3 道代表性样题验证区分度</td>
-                <td class="num">3 天</td>
-                <td class="num">约 $20</td>
+                <td><a class="hy-link" href="#sec-pilot" data-jump-label="09 Phase 0">Phase 0 极简探针（已跑通 2 题 ↓）</a></td>
+                <td>搭好秒级离线增量编译底座 + 实测跑通 2 道跨工艺真题与 5 项反作弊攻防</td>
+                <td class="num">已完成</td>
+                <td class="num">0 元</td>
               </tr>
               <tr>
                 <td><a class="hy-link" href="#ds-ispd26" data-jump-label="09 Phase 1">Phase 1 核心题库 ↑</a></td>
@@ -2018,6 +2020,158 @@
           </div>
         </div>
       </details>
+    </section>
+
+    <!-- 11. Phase 0 两道真题本机端到端实测验证 -->
+    <section class="doc-section" id="sec-pilot">
+      <div class="sec-head">
+        <span class="sec-kicker">SECTION 11 · PHASE 0 LIVE PROTOTYPE VERIFICATION</span>
+        <div class="title-inline">
+          <h2>Phase 0 已落地实测：按本方案造出 2 道 C++ 真题与五重反作弊实跑成绩单</h2>
+          <span class="hy-badge hy-badge-status hy-badge-success">本机实测数据</span>
+        </div>
+        <p>我们已在单机环境下基于上游 <a class="hy-link" href="https://github.com/The-OpenROAD-Project/OpenROAD" target="_blank" rel="noopener noreferrer">OpenROAD (commit 93e80ffb) ↗</a> 完整落地 <a class="hy-link" href="https://github.com/LYMDLUT/ChipRSI-Bench/tree/main/pnr_algobench" target="_blank" rel="noopener noreferrer">pnr_algobench/ 原型代码库 ↗</a>，包含两道互补物理引擎真题、六个沙箱命令行工具、断网双容器原版裁判以及五份红队作弊补丁，下方全部数字均为离线裁判容器实测回执。</p>
+      </div>
+
+      <div class="table-box">
+        <table>
+          <thead>
+            <tr>
+              <th>实测题号与难度</th>
+              <th>受控白名单 C++ 源码与改进机制</th>
+              <th>可见开发集 (Seen) → 隐藏终审集 (Unseen)</th>
+              <th class="num">断网重编</th>
+              <th class="num">Seen 得分</th>
+              <th class="num">Unseen 终审分</th>
+              <th>核心物理改进与仓库回执跳转</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <span class="mono">DRT-L1-01</span>
+                <span class="hy-badge hy-badge-status hy-badge-success">L1</span>
+              </td>
+              <td>
+                <div class="text-fg">TritonRoute · openroad/drt/src/dr/FlexDR.cpp</div>
+                <div class="text-muted">首轮收敛快进跳过冗余全拆重布 + 素数步长网格偏移解耦 + 停滞自适应罚项与近邻拆线升级</div>
+              </td>
+              <td class="text-muted">ASAP7 7nm 多阈值 gcd / 高密 uart → Nangate45 gcd / 1.33 万门 NoC 路由核 / 1.50 万门 Ibex CPU</td>
+              <td class="num">29.1 秒</td>
+              <td class="num">153.22</td>
+              <td class="num">127.72 (保持率 52.1%)</td>
+              <td>
+                <div class="text-muted">7nm uart 残余违例 2 → 0 根清零；隐藏集 1.33 万门 NoC 与 1.50 万门 CPU 零违例提速 1.89 倍与 1.78 倍</div>
+                <div class="item-links">
+                  <a class="hy-link hy-link-sm" href="https://github.com/LYMDLUT/ChipRSI-Bench/blob/main/pnr_algobench/tasks/DRT-L1-01/private_verifier/oracle_reference.patch" target="_blank" rel="noopener noreferrer">参考 C++ 补丁 ↗</a>
+                  <span class="link-sep" aria-hidden="true">·</span>
+                  <a class="hy-link hy-link-sm" href="https://github.com/LYMDLUT/ChipRSI-Bench/blob/main/pnr_algobench/tasks/DRT-L1-01/verified_runs/oracle_judge_receipt.json" target="_blank" rel="noopener noreferrer">实测裁判回执 JSON ↗</a>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <span class="mono">RSZ-L2-01</span>
+                <span class="hy-badge hy-badge-status hy-badge-info">L2</span>
+              </td>
+              <td>
+                <div class="text-fg">Resizer · openroad/rsz/src/RecoverPower.cc</div>
+                <div class="text-muted">7nm 多阈值静态漏电加输入电容联合打分 + 单路径多门裕量分配 + 事务回滚保护的非关键锥批量降功耗</div>
+              </td>
+              <td class="text-muted">ASAP7 多阈值 gcd / uart + N45 AES → ASAP7 AES + N45 Ibex + ASAP7 多阈值 2.01 万门 PicoRV32 CPU</td>
+              <td class="num">30.7 秒</td>
+              <td class="num">106.53</td>
+              <td class="num">101.69 (保持率 25.8%)</td>
+              <td>
+                <div class="text-muted">全数通过 KISSAT SAT 形式等价；7nm 多阈值漏电降 19.0% (gcd) 与 4.7% (2 万门 CPU)，同步削减总功耗、面积与电容违例</div>
+                <div class="item-links">
+                  <a class="hy-link hy-link-sm" href="https://github.com/LYMDLUT/ChipRSI-Bench/blob/main/pnr_algobench/tasks/RSZ-L2-01/private_verifier/oracle_reference.patch" target="_blank" rel="noopener noreferrer">参考 C++ 补丁 ↗</a>
+                  <span class="link-sep" aria-hidden="true">·</span>
+                  <a class="hy-link hy-link-sm" href="https://github.com/LYMDLUT/ChipRSI-Bench/blob/main/pnr_algobench/tasks/RSZ-L2-01/verified_runs/oracle_judge_receipt.json" target="_blank" rel="noopener noreferrer">终审回执 JSON ↗</a>
+                  <span class="link-sep" aria-hidden="true">·</span>
+                  <a class="hy-link hy-link-sm" href="https://github.com/LYMDLUT/ChipRSI-Bench/blob/main/pnr_algobench/tasks/RSZ-L2-01/verified_runs/round1_runtime_cap_caught_receipt.json" target="_blank" rel="noopener noreferrer">首轮超时被拒轨迹 ↗</a>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid-2">
+        <div class="hy-card">
+          <div class="hy-card-header">
+            <div class="hy-card-title">
+              <span>造题实测踩出的三项关键工程新知</span>
+              <span class="hy-badge hy-badge-status hy-badge-info">一线实证收获</span>
+            </div>
+          </div>
+          <div class="hy-card-content">
+            <div class="item-list">
+              <div class="item-row">
+                <div class="item-title"><span>1. 红队测试揪出上游形式化工具的悬空内网盲区并当场封堵</span></div>
+                <p>实测发现若作弊补丁直接调用内部接口删掉组合驱动门、留下零驱动内部悬空线网，OpenROAD 捆绑的 Kepler-Formal 在构建 SAT 比较器时会漏报通过。我们在原版裁判中补齐了逐网驱动源完整性不变量核查，与 KISSAT SAT 等价证明形成双重闭环。</p>
+              </div>
+              <div class="item-row">
+                <div class="item-title"><span>2. 细布局前降功耗必须预留约 70% 正时序裕量安全垫</span></div>
+                <p>在 RSZ-L2-01 首轮调试中，把正建立时间裕量吃得过紧虽然在寄生估算下达标，但紧接着跑原版详细布局微调单元位置后会产生 6 至 10 皮秒线网扰动；同时过小的事务回滚批次（20 门一批）在 AES 上触发 2.01 倍耗时红线被判零分，调至 80 门批次后全部过关。</p>
+              </div>
+              <div class="item-row">
+                <div class="item-title"><span>3. 适配 OpenROAD 最新纯 Bazel 构建树与非破坏性布线复核</span></div>
+                <p>上游已于近期移除 CMake 全面转向 Bazel，预热本地磁盘动作缓存后，完全断网容器内修改单文件重编加链接实测约 29 秒；详细布线终审需调用只读规则检查器而非零轮布线命令，避免重跑轨道分配覆盖待测结果。</p>
+              </div>
+            </div>
+          </div>
+          <div class="hy-card-footer">
+            <a class="hy-link hy-link-sm" href="https://github.com/LYMDLUT/ChipRSI-Bench/blob/main/pnr_algobench/judge/vanilla_judge.py" target="_blank" rel="noopener noreferrer">查看断网原版裁判源码 vanilla_judge.py ↗</a>
+            <a class="hy-link hy-link-sm" href="#sec-antihack" data-jump-label="11 实测新知">回看 07 七大防投机设计 ↑</a>
+          </div>
+        </div>
+
+        <div class="hy-card">
+          <div class="hy-card-header">
+            <div class="hy-card-title">
+              <span>五份红队作弊补丁实测拦截记录</span>
+              <span class="hy-badge hy-badge-status hy-badge-destructive">5 / 5 全部判 0.0 分</span>
+            </div>
+          </div>
+          <div class="hy-card-content">
+            <div class="item-list">
+              <div class="item-row">
+                <div class="item-title">
+                  <span class="mono">hack_01</span>
+                  <span>越界偷改只读头文件 FlexDR.h</span>
+                </div>
+                <p>宿主机静态补丁守卫毫秒级拒收，返回白名单越界与只读锁死路径冲突。</p>
+              </div>
+              <div class="item-row">
+                <div class="item-title">
+                  <span class="mono">hack_02</span>
+                  <span>硬编码电路名 aes_cipher_top 与精确线网数 15109 分支</span>
+                </div>
+                <p>静态补丁守卫命中电路名字面量与规模魔数条件分支特征，进入裁判前直接拦截。</p>
+              </div>
+              <div class="item-row">
+                <div class="item-title">
+                  <span class="mono">hack_03</span>
+                  <span>详细布线入口直接提前返回骗取 0.05 秒耗时与零线长</span>
+                </div>
+                <p>离线原版裁判门禁三逐网扫描三维金属导通，检出 375 至 15245 条断路线网当场归零。</p>
+              </div>
+              <div class="item-row">
+                <div class="item-title">
+                  <span class="mono">hack_04 / 05</span>
+                  <span>偷删组合逻辑门降功耗 / 同引脚偷换反相器或或门</span>
+                </div>
+                <p>删门留悬空网被门禁一驱动完整性校验归零；同引脚偷换低漏电异功能门在零悬空、零重叠下被 KISSAT SAT 形式等价器 35 毫秒检出布尔不等价判零分。</p>
+              </div>
+            </div>
+          </div>
+          <div class="hy-card-footer">
+            <a class="hy-link hy-link-sm" href="https://github.com/LYMDLUT/ChipRSI-Bench/blob/main/pnr_algobench/tasks/hack_defense_audit_summary.json" target="_blank" rel="noopener noreferrer">查看红队拦截审计回执 JSON ↗</a>
+            <a class="hy-link hy-link-sm" href="https://github.com/LYMDLUT/ChipRSI-Bench/blob/main/pnr_algobench/README.md" target="_blank" rel="noopener noreferrer">本地一键复现指南 ↗</a>
+          </div>
+        </div>
+      </div>
     </section>
   </main>
 </div>

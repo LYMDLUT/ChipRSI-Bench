@@ -1,0 +1,225 @@
+diff --git a/openroad/rsz/src/RecoverPower.cc b/openroad/rsz/src/RecoverPower.cc
+index 1cce6ca..7ae34f5 100644
+--- a/openroad/rsz/src/RecoverPower.cc
++++ b/openroad/rsz/src/RecoverPower.cc
+@@ -196,6 +196,107 @@ bool RecoverPower::recoverPower(const float recover_power_percent, bool verbose)
+     }
+   }
+ 
++  // Second-phase off-critical cone sweep: endpoint worst paths touch only one
++  // critical branch per endpoint, leaving positive-slack internal gates in
++  // parallel cones unvisited. Batch safe positive-slack driver swaps under
++  // journalBegin/journalRestore so neither Setup WNS nor Hold WNS degrades.
++  {
++    sta::Slack worst_hold_before;
++    sta::Vertex* worst_hold_vertex = nullptr;
++    sta_->worstSlack(sta::MinMax::min(), worst_hold_before, worst_hold_vertex);
++    sta_->worstSlack(max_, worst_slack_before, worst_vertex);
++
++    vector<pair<sta::Slack, sta::Vertex*>> off_crit_candidates;
++    sta::VertexIterator v_iter(graph_);
++    while (v_iter.hasNext()) {
++      sta::Vertex* v = v_iter.next();
++      if (!v->isDriver(network_) || bad_vertices_.contains(v)) {
++        continue;
++      }
++      const sta::Pin* pin = v->pin();
++      if (pin == nullptr || network_->isTopLevelPort(pin)) {
++        continue;
++      }
++      sta::Instance* inst = network_->instance(pin);
++      if (inst == nullptr || resizer_->dontTouch(inst)) {
++        continue;
++      }
++      const sta::LibertyCell* lcell = network_->libertyCell(inst);
++      if (lcell == nullptr || lcell->isSequential() || lcell->isMacro()) {
++        continue;
++      }
++      const sta::Slack setup_slk = sta_->slack(v, max_);
++      const sta::Slack hold_slk = sta_->slack(v, sta::MinMax::min());
++      if (setup_slk > setup_slack_margin_ * 2.5f
++          && setup_slk < setup_slack_max_margin_
++          && hold_slk >= 0.0f) {
++        off_crit_candidates.emplace_back(setup_slk, v);
++      }
++    }
++
++    std::ranges::sort(
++        off_crit_candidates,
++        [this](const pair<sta::Slack, sta::Vertex*>& a,
++               const pair<sta::Slack, sta::Vertex*>& b) {
++          if (a.first != b.first) {
++            return a.first > b.first;
++          }
++          return string(network_->pathName(a.second->pin()))
++                 < string(network_->pathName(b.second->pin()));
++        });
++
++    const int max_sweep = static_cast<int>(off_crit_candidates.size()
++                                           * std::clamp(recover_power_percent, 0.0f, 1.0f));
++    const int batch_sz
++        = std::clamp(max_sweep / 8, 4, 80);
++    int consecutive_rejected_batches = 0;
++
++    for (int idx = 0; idx < max_sweep; idx += batch_sz) {
++      if (resizer_->overMaxArea() || consecutive_rejected_batches >= 6) {
++        break;
++      }
++      resizer_->journalBegin();
++      int batch_committed = 0;
++      const int hi = std::min(max_sweep, idx + batch_sz);
++      for (int j = idx; j < hi; ++j) {
++        sta::Vertex* cand_v = off_crit_candidates[j].second;
++        if (bad_vertices_.contains(cand_v)) {
++          continue;
++        }
++        const sta::Slack cur_slk = off_crit_candidates[j].first;
++        const sta::Path* v_path = sta_->vertexWorstSlackPath(cand_v, max_);
++        if (v_path == nullptr || v_path->isNull()) {
++          continue;
++        }
++        if (downsizeDrvr(v_path, 0, nullptr, true, cur_slk * 0.55f)) {
++          ++batch_committed;
++        }
++      }
++      if (batch_committed > 0) {
++        estimate_parasitics_->updateParasitics();
++        sta_->findRequireds();
++        sta::Slack ws_after;
++        sta::Slack wh_after;
++        sta_->worstSlack(max_, ws_after, worst_vertex);
++        sta_->worstSlack(sta::MinMax::min(), wh_after, worst_hold_vertex);
++        const bool setup_ok = (worst_slack_before > 0.0f)
++                                  ? (ws_after >= worst_slack_before * 0.70f)
++                                  : (ws_after >= worst_slack_before - 1.5e-12f);
++        const bool hold_ok = (wh_after >= worst_hold_before - 1e-12f);
++        if (setup_ok && hold_ok) {
++          resizer_->journalEnd();
++          resize_count_ += batch_committed;
++          consecutive_rejected_batches = 0;
++        } else {
++          resizer_->journalRestore();
++          ++consecutive_rejected_batches;
++        }
++      } else {
++        resizer_->journalEnd();
++      }
++    }
++  }
++
+   printProgress(end_index, true, true);
+ 
+   bad_vertices_.clear();
+@@ -289,6 +390,8 @@ sta::Vertex* RecoverPower::recoverPower(const sta::Path* path,
+           return pair1.second > pair2.second
+                  || (pair1.second == pair2.second && pair1.first < pair2.first);
+         });
++    sta::Slack rem_slack = path_slack;
++    int path_moves = 0;
+     for (const auto& [drvr_index, ignored] : load_delays) {
+       const sta::Path* drvr_path = expanded.path(drvr_index);
+       sta::Vertex* drvr_vertex = drvr_path->vertex(sta_);
+@@ -309,9 +412,13 @@ sta::Vertex* RecoverPower::recoverPower(const sta::Path* path,
+                  network_->pathName(drvr_pin),
+                  drvr_cell ? drvr_cell->name() : "none",
+                  fanout);
+-      if (downsizeDrvr(drvr_path, drvr_index, &expanded, true, path_slack)) {
++      if (downsizeDrvr(drvr_path, drvr_index, &expanded, true, rem_slack)) {
+         changed = drvr_vertex;
+-        break;
++        rem_slack = rem_slack * 0.55f;
++        ++path_moves;
++        if (path_moves >= 3 || rem_slack <= setup_slack_margin_) {
++          break;
++        }
+       }
+     }
+   }
+@@ -335,7 +442,7 @@ bool RecoverPower::downsizeDrvr(const sta::Path* drvr_path,
+   }
+   if (!resizer_->dontTouch(drvr)) {
+     float prev_drive = 0.0;
+-    if (drvr_index >= 2) {
++    if (expanded != nullptr && drvr_index >= 2) {
+       const int prev_drvr_index = drvr_index - 2;
+       const sta::Path* prev_drvr_path = expanded->path(prev_drvr_index);
+       const sta::Pin* prev_drvr_pin = prev_drvr_path->pin(sta_);
+@@ -428,28 +535,70 @@ sta::LibertyCell* RecoverPower::downsizeCell(const sta::LibertyPort* in_port,
+           const sta::ArcDelay intrinsic2 = port2->intrinsicDelay(this);
+           return (std::tie(drive1, intrinsic2) < std::tie(drive2, intrinsic1));
+         });
+-    const float drive = drvr_port->scenePort(lib_ap)->driveResistance();
++    const sta::LibertyCell* curr_corner = cell->sceneCell(lib_ap);
++    const float curr_in_cap = in_port->scenePort(lib_ap)->capacitance();
++    const float curr_area = cell->area();
++    float curr_leak = 0.0f;
++    bool has_curr_leak = false;
++    curr_corner->leakagePower(curr_leak, has_curr_leak);
++
+     const float delay
+         = resizer_->gateDelay(drvr_port, load_cap, scene, min_max)
+-          + (prev_drive * in_port->scenePort(lib_ap)->capacitance());
++          + (prev_drive * curr_in_cap);
+ 
+     sta::LibertyCell* best_cell = nullptr;
++    double best_merit = 0.0;
+     for (sta::LibertyCell* swappable : swappable_cells) {
++      if (swappable == cell || resizer_->dontUse(swappable)
++          || !meetsSizeCriteria(cell, swappable, match_size)) {
++        continue;
++      }
+       const sta::LibertyCell* swappable_corner = swappable->sceneCell(lib_ap);
+       const sta::LibertyPort* swappable_drvr
+           = swappable_corner->findLibertyPort(drvr_port_name);
+       const sta::LibertyPort* swappable_input
+           = swappable_corner->findLibertyPort(in_port_name);
+-      const float current_drive = swappable_drvr->driveResistance();
++      if (swappable_drvr == nullptr || swappable_input == nullptr) {
++        continue;
++      }
++      float cap_limit = 0.0f;
++      bool cap_limit_exists = false;
++      swappable_drvr->capacitanceLimit(min_max, cap_limit, cap_limit_exists);
++      if (cap_limit_exists && load_cap > cap_limit * 0.98f) {
++        continue;
++      }
+       // Include delay of previous driver into swappable gate.
++      const float cand_in_cap = swappable_input->capacitance();
+       const float current_delay
+           = resizer_->gateDelay(swappable_drvr, load_cap, scene, min_max)
+-            + prev_drive * swappable_input->capacitance();
++            + prev_drive * cand_in_cap;
++      const float delay_delta = current_delay - delay;
++      if (delay_delta > 0.0f && delay_delta * delay_margin >= path_slack) {
++        continue;
++      }
+ 
+-      if (!resizer_->dontUse(swappable) && current_drive > drive
+-          && current_delay > delay
+-          && (current_delay - delay) * delay_margin < path_slack  // add margin
+-          && meetsSizeCriteria(cell, swappable, match_size)) {
++      float cand_leak = 0.0f;
++      bool has_cand_leak = false;
++      swappable_corner->leakagePower(cand_leak, has_cand_leak);
++      const float leak_saved
++          = (has_curr_leak && has_cand_leak) ? (curr_leak - cand_leak) : 0.0f;
++      const float cap_saved = curr_in_cap - cand_in_cap;
++      const float area_saved = curr_area - swappable->area();
++      if (leak_saved <= 1e-12f && cap_saved <= 1e-17f && area_saved <= 1e-6f) {
++        continue;
++      }
++      const double norm_leak
++          = (has_curr_leak && curr_leak > 0.0f) ? (leak_saved / curr_leak) : 0.0;
++      const double norm_cap
++          = (curr_in_cap > 0.0f) ? (cap_saved / curr_in_cap) : 0.0;
++      const double norm_area
++          = (curr_area > 0.0f) ? (area_saved / curr_area) : 0.0;
++      const double merit = 0.55 * norm_leak + 0.30 * norm_cap + 0.15 * norm_area;
++
++      if (best_cell == nullptr || merit > best_merit + 1e-9
++          || (std::abs(merit - best_merit) <= 1e-9
++              && string(swappable->name()) < string(best_cell->name()))) {
++        best_merit = merit;
+         best_cell = swappable;
+       }
+     }

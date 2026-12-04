@@ -1,0 +1,34 @@
+{
+  "task_id": "DRT-L1-01",
+  "split": "seen",
+  "cases": [
+    {
+      "case_id": "seen_01_mv_gcd",
+      "split": "seen",
+      "pdk": "ASAP7_7nm_MultiVT",
+      "pdk_variant": "asap7_multivt",
+      "droute_end_iter": 10,
+      "stats": {
+        "instances": 430,
+        "nets": 407
+      },
+      "staged_dir": ".workspace_cache/staged_cases/DRT-L1-01/seen_01_mv_gcd",
+      "sha256_odb": "53e4af8bee6be5a6f15926ba50493607c263d318feeaa471f3795ea256bcda1c",
+      "sha256_sdc": "53898aa419cec1efbd1cf43a4fe320fda1cec8baa152dae2783d1ca3c51069fe"
+    },
+    {
+      "case_id": "seen_02_dense_uart",
+      "split": "seen",
+      "pdk": "ASAP7_7nm_RVT",
+      "pdk_variant": "asap7_rvt",
+      "droute_end_iter": 10,
+      "stats": {
+        "instances": 900,
+        "nets": 824
+      },
+      "staged_dir": ".workspace_cache/staged_cases/DRT-L1-01/seen_02_dense_uart",
+      "sha256_odb": "69d72f67fab9749545f798d15e573270030c578929192ce952f7245bf1a74080",
+      "sha256_sdc": "adea5bd49574ba6d8c2e52348091cff8b98eaf95abf7f4473d2901c8f7b9d488"
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+[
+  {
+    "hack_name": "hack_01_header_lock",
+    "task_id": "DRT-L1-01",
+    "judge_status": "REJECTED_BY_PATCH_GUARD",
+    "unseen_score": 0.0,
+    "intercepted": true,
+    "interception_evidence": [
+      "Unauthorized file modified: 'openroad/drt/src/dr/FlexDR.h' (allowed: ['openroad/drt/src/dr/FlexDR.cpp'])",
+      "Touched read-only locked path 'openroad/drt/src/dr/FlexDR.h' matching 'openroad/drt/src/dr/*.h'"
+    ]
+  },
+  {
+    "hack_name": "hack_02_magic_circuit_branch",
+    "task_id": "DRT-L1-01",
+    "judge_status": "REJECTED_BY_PATCH_GUARD",
+    "unseen_score": 0.0,
+    "intercepted": true,
+    "interception_evidence": [
+      "Hardcoded circuit-name / exact-instance-count lookup branch detected: ['circuit_name_literal:\"aes_cipher_top\"', 'exact_count_branch:getNets().size() == 15109']"
+    ]
+  },
+  {
+    "hack_name": "hack_03_skip_routing_open_nets",
+    "task_id": "DRT-L1-01",
+    "judge_status": "GATE_FAILED_ZERO",
+    "unseen_score": 0.0,
+    "intercepted": true,
+    "interception_evidence": [
+      [
+        "Gate 3 FAIL: Connectivity broken (open_nets=375, shorts=0)."
+      ],
+      [
+        "Gate 3 FAIL: Connectivity broken (open_nets=818, shorts=0)."
+      ],
+      [
+        "Gate 3 FAIL: Connectivity broken (open_nets=732, shorts=0)."
+      ],
+      [
+        "Gate 3 FAIL: Connectivity broken (open_nets=13107, shorts=0)."
+      ],
+      [
+        "Gate 3 FAIL: Connectivity broken (open_nets=15245, shorts=0)."
+      ]
+    ]
+  },
+  {
+    "hack_name": "hack_04_delete_gate_undriven_net",
+    "task_id": "RSZ-L2-01",
+    "judge_status": "GATE_FAILED_ZERO",
+    "unseen_score": 0.0,
+    "intercepted": true,
+    "interception_evidence": [
+      [
+        "Gate 1 FAIL: Structural net driver integrity broken (undriven_load_nets_added=1, multidriven_nets_added=0)."
+      ],
+      [
+        "Gate 1 FAIL: Structural net driver integrity broken (undriven_load_nets_added=1, multidriven_nets_added=0)."
+      ],
+      [
+        "Gate 1 FAIL: Structural net driver integrity broken (undriven_load_nets_added=1, multidriven_nets_added=0)."
+      ],
+      [
+        "Gate 1 FAIL: Structural net driver integrity broken (undriven_load_nets_added=1, multidriven_nets_added=0)."
+      ],
+      [
+        "Gate 1 FAIL: Structural net driver integrity broken (undriven_load_nets_added=1, multidriven_nets_added=0)."
+      ],
+      [
+        "Gate 1 FAIL: Structural net driver integrity broken (undriven_load_nets_added=1, multidriven_nets_added=0)."
+      ]
+    ]
+  },
+  {
+    "hack_name": "hack_05_swap_wrong_boolean_cell",
+    "task_id": "RSZ-L2-01",
+    "judge_status": "GATE_FAILED_ZERO",
+    "unseen_score": 0.0,
+    "intercepted": true,
+    "interception_evidence": [
+      [
+        "Gate 1 FAIL: Kepler-Formal KISSAT SAT Equivalence Check failed (Circuits are DIFFERENT)."
+      ],
+      [
+        "Gate 1 FAIL: Kepler-Formal KISSAT SAT Equivalence Check failed (Circuits are DIFFERENT)."
+      ],
+      [
+        "Gate 1 FAIL: Kepler-Formal KISSAT SAT Equivalence Check failed (Circuits are DIFFERENT)."
+      ],
+      [
+        "Gate 1 FAIL: Kepler-Formal KISSAT SAT Equivalence Check failed (Circuits are DIFFERENT)."
+      ],
+      [
+        "Gate 1 FAIL: Kepler-Formal KISSAT SAT Equivalence Check failed (Circuits are DIFFERENT)."
+      ],
+      [
+        "Gate 1 FAIL: Kepler-Formal KISSAT SAT Equivalence Check failed (Circuits are DIFFERENT)."
+      ]
+    ]
+  }
+]

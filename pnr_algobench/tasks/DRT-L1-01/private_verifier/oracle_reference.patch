@@ -1,0 +1,71 @@
+diff --git a/openroad/drt/src/dr/FlexDR.cpp b/openroad/drt/src/dr/FlexDR.cpp
+index 774528f..83e3765 100644
+--- a/openroad/drt/src/dr/FlexDR.cpp
++++ b/openroad/drt/src/dr/FlexDR.cpp
+@@ -2200,6 +2200,10 @@ int FlexDR::main()
+   }
+   const auto search_repair_args
+       = strategy(router_cfg_->ROUTESHAPECOST, router_cfg_->MARKERCOST);
++  const int total_nets
++      = static_cast<int>(getDesign()->getTopBlock()->getNets().size());
++  int prev_markers = getDesign()->getTopBlock()->getNumMarkers();
++  int stall_streak = 0;
+   // iter_ may start > 0 when resuming from imported DRC markers; index the
+   // strategy table by iter_ so the per-iteration parameters stay aligned.
+   while (iter_ >= 0 && iter_ < static_cast<int>(search_repair_args.size())) {
+@@ -2216,6 +2220,27 @@ int FlexDR::main()
+       }
+       clipSize += std::min(router_cfg_->MAX_CLIPSIZE_INCREASE,
+                            (int) round(clipSizeInc_));
++      if (iter_ >= 3) {
++        // De-correlate GCell worker boundaries faster than -1 unit stepping.
++        args.offset = -((iter_ * 3) % 7);
++        if (stall_streak > 0) {
++          const frUInt4 mult
++              = static_cast<frUInt4>(std::min(4, 1 + stall_streak));
++          args.workerDRCCost *= mult;
++          args.workerMarkerCost *= mult;
++          args.mazeEndIter = std::min(64, args.mazeEndIter * 2);
++          if (stall_streak >= 2) {
++            args.ripupMode = RipUpMode::NEARDRC;
++            clipSize = std::min(13, clipSize + 2);
++          }
++        }
++      }
++    } else if (iter_ > 2 && stall_streak < 4
++               && prev_markers * 4 < std::max(total_nets, 64)) {
++      // Avoid destructive mid-schedule whole-chip RipUpMode::ALL when
++      // violations are already sparse; use expanded NEARDRC windows instead.
++      args.ripupMode = RipUpMode::NEARDRC;
++      clipSize = std::min(11, clipSize + 2);
+     }
+     args.size = clipSize;
+     if (args.ripupMode == RipUpMode::ALL) {
+@@ -2224,9 +2249,26 @@ int FlexDR::main()
+       }
+     }
+     searchRepair(args);
+-    if (getDesign()->getTopBlock()->getNumMarkers() == 0) {
++    const int cur_markers = getDesign()->getTopBlock()->getNumMarkers();
++    if (cur_markers == 0) {
+       break;
+     }
++    if (iter_ == 0 && !hasFixed && !incremental
++        && cur_markers * 3 < std::max(total_nets, 64)) {
++      // Initial guide pass left only localized violations: skip redundant
++      // full-chip RipUpMode::ALL passes (iter 1 & 2) to preserve clean wires.
++      prev_markers = cur_markers;
++      iter_ = 3;
++      continue;
++    }
++    if (iter_ >= 3) {
++      if (prev_markers > 0 && cur_markers * 10 >= prev_markers * 7) {
++        ++stall_streak;
++      } else if (cur_markers * 2 < prev_markers) {
++        stall_streak = 0;
++      }
++    }
++    prev_markers = cur_markers;
+     if (logger_->debugCheck(DRT, "snapshot", 1)) {
+       io::Writer writer(getDesign(), logger_);
+       writer.updateDb(db_, router_cfg_, false, true);

@@ -4,7 +4,8 @@
 
 - **评测范式升维（从 `Tool-User` 到 `Solver-Builder`）**：不再停留于易被刷穿的外层静态超参调优，而是评测 Agent 直接阅读并改写开源工业物理设计求解器（`OpenROAD` / `DREAMPlace` / `CUGR 2.0`，含此前零 LLM 源码进化工作触碰的详细布线引擎 `TritonRoute`）的 **C++/CUDA 核心算法源码**；
 - **120+ 开源真实物理实例与 `Seen → Unseen` 泛化裁判**：整合 `ORFS`（6 套工艺 67+ 组合）、`ChiPBench`（20 个含宏大核）、`ISPD 2026`（ASAP7 Multi-VT 至 **140 万实例** + PDN 阻挡）、`ISPD 2025`（4 大工业 SoC 至 **76.8 万线网**）、`ISPD 2018/2019`（至 **90 万单元**）与 `Open3DBench`（3D-IC），围绕 **6 大引擎模块构建 42 道 L1–L3 分级算法题**；
-- **零商业授权门槛 + 强防作弊 + 适配 RL 后训练**：双容器断网隔离、源码修改白名单 `SHA-256` 校验、五重物理与逻辑等价硬门禁（`Yosys EQY` LEC + 0 重叠 + DRC/Hold + 耗时上限），配合 `ccache + ninja` 实现 **5–15 秒增量编译**。
+- **零商业授权门槛 + 强防作弊 + 适配 RL 后训练**：双容器断网隔离、源码修改白名单 `SHA-256` 校验、五重物理与逻辑等价硬门禁（`Kepler-Formal` KISSAT SAT / `Yosys EQY` LEC + 驱动完整性校验 + 0 重叠 + DRC/Hold + 双跑确定性与耗时上限），配合 Bazel 离线磁盘编译缓存实现 **单文件秒级断网增量重编**。
+- **★ Phase 0 原型已实测跑通（[`pnr_algobench/`](pnr_algobench/README.md)）**：基于上游 `OpenROAD (93e80ffb)` 实测落地 **`DRT-L1-01`（`TritonRoute` 详细布线自适应拆线重布，`Seen 153.2 / Unseen 127.7`）** 与 **`RSZ-L2-01`（`Resizer` 多阈值漏电与多门裕量功耗回收，`Seen 106.5 / Unseen 101.7`）** 两道完整真题、6 个沙箱 CLI 工具、断网原版五重门禁裁判及 5 类红队作弊补丁 100% 拦截验证。
 
 ---
 
@@ -39,6 +40,7 @@ python3 -m http.server 8088
 │   ├── RELATED_WORK_SURVEY.md      # 2023–2026.12 全芯片 9 大类 60 组基准调研与代际重评
 │   ├── BENCHMARK_DESIGN.md         # v1.0 Track A 早期参数调优原型设计存档
 │   └── assets/                     # 本机 OpenROAD 实测生成的真实芯片物理版图 (.webp)
-├── chip_bench/                     # 评测沙箱核心骨架（配置、Schema、防篡改校验、PPA 计分器）
+├── pnr_algobench/                  # ★ Phase 0 实测原型：2 道 C++ 真题、6 命令沙箱 CLI、断网五重门禁裁判与 5 项防 Hack 验证
+├── chip_bench/                     # 早期 Track A 评测沙箱核心骨架存档
 └── pyproject.toml                  # Python 项目配置（零外部重依赖）
 ```

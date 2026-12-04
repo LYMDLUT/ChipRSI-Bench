@@ -1,0 +1,17 @@
+{
+  "baseline_anchor": 100.0,
+  "objective_weights": {
+    "total_power_mw": -0.45,
+    "leakage_power_mw": -0.35,
+    "design_area_um2": -0.2
+  },
+  "hard_gates": {
+    "netlist_topology_match": false,
+    "formal_lec": true,
+    "placement_legality": true,
+    "setup_wns_degradation_tol_ps": 5.0,
+    "hold_wns_degradation_tol_ps": 2.0,
+    "runtime_ratio_cap": 2.0,
+    "deterministic_double_run": true
+  }
+}

@@ -10,3 +10,4 @@ runs/
 *.log
 LOCAL_*_INTERNAL.md
 .internal/
+.workspace_cache/

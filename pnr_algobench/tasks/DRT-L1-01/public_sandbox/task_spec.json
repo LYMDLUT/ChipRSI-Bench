@@ -1,0 +1,35 @@
+{
+  "task_id": "DRT-L1-01",
+  "title": "Adaptive Rip-up and Reroute Schedule & Cost Escalation in TritonRoute",
+  "stage": "detailed_routing",
+  "tier": "L1",
+  "repository": "OpenROAD",
+  "base_commit": "93e80ffb10e39dc3ab0a8aca889c84f5a0ba8e3b",
+  "allowed_files": [
+    "openroad/drt/src/dr/FlexDR.cpp"
+  ],
+  "readonly_locked_paths": [
+    "openroad/drt/src/dr/*.h",
+    "openroad/drt/include/**",
+    "openroad/sta/**",
+    "openroad/odb/**",
+    "BUILD.bazel",
+    "openroad/*/BUILD*"
+  ],
+  "active_time_limit_sec": 2400,
+  "hard_gates": {
+    "netlist_topology_match": true,
+    "formal_lec": false,
+    "placement_legality": true,
+    "open_nets_max": 0,
+    "short_violations_max": 0,
+    "residual_drv_max": 0,
+    "runtime_ratio_cap": 2.0,
+    "deterministic_double_run": true
+  },
+  "objective_weights": {
+    "residual_drv_plus_one": -0.4,
+    "runtime_sec": -0.4,
+    "routed_wirelength_um": -0.2
+  }
+}
