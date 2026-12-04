@@ -8,3 +8,5 @@ build/
 runs/
 .DS_Store
 *.log
+LOCAL_*_INTERNAL.md
+.internal/

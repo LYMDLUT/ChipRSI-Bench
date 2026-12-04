@@ -12,6 +12,7 @@
 
 - **在线交互讲解与调研主页（GitHub Pages）**：https://lymdlut.github.io/ChipRSI-Bench/
   - 包含：`★ P&R-AlgoBench (v2.0)` 完整交互立项方案、芯片全流程 6 步科普、**9 大类 60 组芯片基准可检索卡片库（含 2026.12 模型代际定级筛选）**、P&R 7 大子阶段与 30+ 数据源谱系、本机 OpenROAD 实测物理版图画廊与 PPA 计分试算器。
+- **★ 面向芯片专家的工程建造施工专页（Hy Design 极简专页）**：https://lymdlut.github.io/ChipRSI-Bench/build-guide.html（本地源码：[`docs/build-guide.html`](docs/build-guide.html)，涵盖零黑话导读、数据预处理、5 类合成数据 JSON 协议、评测底座改造、原版五重签核、7 类防 Hack 矩阵、轨迹分析与经费耗时交互测算器）
 - **★ 核心立项设计方案（v2.0 主方案）**：[`docs/PNR_ALGOBENCH_PROPOSAL.md`](docs/PNR_ALGOBENCH_PROPOSAL.md)
 - **P&R 全量 50+ 论文与 30+ 数据集/数据源谱系深挖**：[`docs/PNR_EXHAUSTIVE_SURVEY.md`](docs/PNR_EXHAUSTIVE_SURVEY.md)
 - **全芯片领域 9 大类 60 组 Benchmark 全景调研与代际重评**：[`docs/RELATED_WORK_SURVEY.md`](docs/RELATED_WORK_SURVEY.md)

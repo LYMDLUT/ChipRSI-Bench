@@ -1,0 +1,1917 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>P&amp;R-AlgoBench 工程建造指南（面向芯片专家） · ChipRSI-Bench</title>
+  <link rel="stylesheet" href="./hydesign-theme.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: var(--font-sans);
+      font-size: var(--text-sm);
+      line-height: var(--text-sm--line-height);
+      font-weight: 400;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* App Shell Layout */
+    .app-shell {
+      display: grid;
+      grid-template-columns: 14rem minmax(0, 1fr);
+      min-height: 100vh;
+    }
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 0.5rem;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .sidebar-brand {
+      padding: 0.75rem 0.5rem 0.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    .sidebar-brand-title {
+      font-family: var(--font-heading);
+      font-size: var(--text-base);
+      line-height: var(--text-base--line-height);
+      font-weight: var(--font-weight-semibold);
+      color: var(--foreground);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .sidebar-brand-sub {
+      font-size: var(--text-xs);
+      line-height: var(--text-xs--line-height);
+      color: var(--muted-foreground);
+    }
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 0.125rem;
+      flex: 1;
+    }
+    .nav-item {
+      display: flex;
+      height: var(--control-height);
+      align-items: center;
+      gap: 0.5rem;
+      border-radius: var(--radius-lg);
+      padding: 0 0.5rem;
+      font-size: var(--text-sm);
+      line-height: var(--text-sm--line-height);
+      color: var(--foreground);
+      text-decoration: none;
+      font-weight: 400;
+    }
+    .nav-item:hover { background: var(--accent); }
+    .nav-item.active {
+      background: var(--accent);
+      font-weight: var(--font-weight-medium);
+    }
+    .nav-idx {
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      color: var(--muted-foreground);
+      width: 1.25rem;
+      flex-shrink: 0;
+    }
+    .sidebar-foot {
+      border-top: 1px solid var(--border);
+      padding: 0.75rem 0.5rem 0.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      font-size: var(--text-xs);
+      line-height: var(--text-xs--line-height);
+      color: var(--muted-foreground);
+    }
+
+    /* Mobile Top Bar */
+    .mobile-bar {
+      display: none;
+      position: sticky;
+      top: 0;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0.5rem 1rem;
+      overflow-x: auto;
+      gap: 0.5rem;
+      white-space: nowrap;
+    }
+
+    /* Main Content Container */
+    .main-area {
+      padding: 2rem 2.5rem 4rem;
+      max-width: 74rem;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2.5rem;
+    }
+
+    /* Breadcrumb & Page Header */
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: var(--text-xs);
+      line-height: var(--text-xs--line-height);
+      color: var(--muted-foreground);
+    }
+    .page-header {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .page-header-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .page-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      max-width: 48rem;
+    }
+    .title-inline {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      flex-wrap: wrap;
+    }
+    h1 {
+      margin: 0;
+      font-family: var(--font-heading);
+      font-size: var(--text-2xl);
+      line-height: var(--text-2xl--line-height);
+      font-weight: var(--font-weight-semibold);
+      color: var(--foreground);
+    }
+    h2 {
+      margin: 0;
+      font-family: var(--font-heading);
+      font-size: var(--text-xl);
+      line-height: var(--text-xl--line-height);
+      font-weight: var(--font-weight-semibold);
+      color: var(--foreground);
+    }
+    h3 {
+      margin: 0;
+      font-family: var(--font-heading);
+      font-size: var(--text-lg);
+      line-height: var(--text-lg--line-height);
+      font-weight: var(--font-weight-semibold);
+      color: var(--foreground);
+    }
+    p {
+      margin: 0;
+      font-size: var(--text-sm);
+      line-height: var(--text-sm--line-height);
+      font-weight: 400;
+      color: var(--muted-foreground);
+    }
+    .text-fg { color: var(--foreground); }
+    .text-muted { color: var(--muted-foreground); }
+    .text-tertiary { color: var(--foreground-tertiary); }
+    .text-quaternary { color: var(--foreground-quaternary); }
+    .mono {
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      background: var(--secondary);
+      color: var(--secondary-foreground);
+      padding: 0.0625rem 0.375rem;
+      border-radius: var(--radius-sm);
+    }
+
+    /* Links: strictly foreground underline, never brand blue */
+    .hy-link {
+      color: var(--foreground);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      font-weight: var(--font-weight-medium);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      cursor: pointer;
+    }
+    .hy-link:hover {
+      color: var(--muted-foreground);
+      text-decoration: none;
+    }
+
+    /* Buttons: zero box-shadow, strict control heights */
+    .btn-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .hy-btn {
+      display: inline-flex;
+      height: var(--control-height);
+      align-items: center;
+      justify-content: center;
+      gap: 0.375rem;
+      border-radius: var(--radius-lg);
+      padding: 0 0.75rem;
+      font-family: var(--font-sans);
+      font-size: var(--text-sm);
+      line-height: var(--text-sm--line-height);
+      font-weight: var(--font-weight-medium);
+      cursor: pointer;
+      text-decoration: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--foreground);
+      white-space: nowrap;
+    }
+    .hy-btn-sm { height: var(--control-height-sm); padding: 0 0.625rem; font-size: var(--text-xs); }
+    .hy-btn-primary {
+      background: var(--primary);
+      color: var(--primary-foreground);
+    }
+    .hy-btn-primary:hover { background: var(--primary-hover); }
+    .hy-btn-outline {
+      border-color: var(--border);
+      background: var(--background);
+      color: var(--foreground);
+    }
+    .hy-btn-outline:hover { background: var(--muted); }
+    .hy-btn-ghost:hover { background: var(--muted); }
+
+    /* Badges: inline in title rows, never in card corners */
+    .hy-badge {
+      display: inline-flex;
+      height: 1.3125rem;
+      align-items: center;
+      border-radius: var(--radius-sm);
+      background: var(--secondary);
+      padding: 0 0.375rem;
+      font-size: var(--text-xs);
+      line-height: 0.9375rem;
+      font-weight: var(--font-weight-medium);
+      color: var(--secondary-foreground);
+      white-space: nowrap;
+    }
+    .hy-badge-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted-foreground);
+    }
+    .hy-badge-status { padding: 0 0.6875rem; }
+    .hy-badge-success { background: var(--success-soft); color: var(--success); }
+    .hy-badge-warning { background: var(--warning-soft); color: var(--warning); }
+    .hy-badge-destructive { background: var(--destructive-soft); color: var(--destructive); }
+    .hy-badge-info { background: var(--info-soft); color: var(--info); }
+
+    /* Sections & Grids */
+    .doc-section {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      scroll-margin-top: 1.5rem;
+    }
+    .sec-head {
+      display: flex;
+      flex-direction: column;
+      gap: 0.375rem;
+    }
+    .sec-kicker {
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      color: var(--muted-foreground);
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+
+    /* Card: rounded-2xl, border-border, bg-card, p-4, ZERO shadow, ZERO colored border */
+    .hy-card {
+      border-radius: var(--radius-2xl);
+      border: 1px solid var(--border);
+      background: var(--card);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .hy-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .hy-card-title {
+      font-family: var(--font-heading);
+      font-size: var(--text-lg);
+      line-height: var(--text-lg--line-height);
+      font-weight: var(--font-weight-semibold);
+      color: var(--foreground);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .hy-card-content {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .hy-card-footer {
+      padding-top: 0.625rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: var(--text-xs);
+      color: var(--muted-foreground);
+    }
+
+    /* Metric KPI Stat */
+    .kpi-value {
+      font-family: var(--font-heading);
+      font-size: var(--text-2xl);
+      line-height: var(--text-2xl--line-height);
+      font-weight: var(--font-weight-semibold);
+      color: var(--foreground);
+    }
+
+    /* Alert: border-border, monochrome background, status icon only */
+    .hy-alert {
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 0.875rem 1rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+    .hy-alert-body {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    .hy-alert-title {
+      font-size: var(--text-sm);
+      font-weight: var(--font-weight-medium);
+      color: var(--foreground);
+    }
+
+    /* Item List inside Cards */
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.625rem;
+    }
+    .item-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.125rem;
+      padding-bottom: 0.625rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .item-row:last-child { padding-bottom: 0; border-bottom: none; }
+    .item-title {
+      font-size: var(--text-sm);
+      font-weight: var(--font-weight-medium);
+      color: var(--foreground);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    /* Tabs: Underline style per spec.md */
+    .hy-tabs-list {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    .hy-tab-trigger {
+      height: var(--control-height);
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 0 0.25rem;
+      font-family: var(--font-sans);
+      font-size: var(--text-sm);
+      color: var(--muted-foreground);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .hy-tab-trigger:hover { color: var(--foreground); }
+    .hy-tab-trigger.active {
+      color: var(--foreground);
+      font-weight: var(--font-weight-medium);
+      border-bottom-color: var(--foreground);
+    }
+    .hy-tab-panel { display: none; }
+    .hy-tab-panel.active { display: flex; flex-direction: column; gap: 0.75rem; }
+
+    /* Segmented Tabs */
+    .hy-seg-list {
+      display: inline-flex;
+      border-radius: var(--radius-lg);
+      background: var(--muted);
+      padding: 3px;
+      gap: 2px;
+    }
+    .hy-seg-btn {
+      height: calc(var(--control-height-sm) - 4px);
+      border: none;
+      border-radius: var(--radius-md);
+      background: transparent;
+      padding: 0 0.625rem;
+      font-family: var(--font-sans);
+      font-size: var(--text-xs);
+      color: var(--muted-foreground);
+      cursor: pointer;
+    }
+    .hy-seg-btn.active {
+      background: var(--background);
+      color: var(--foreground);
+      font-weight: var(--font-weight-medium);
+    }
+
+    /* Inputs & Selects */
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      flex: 1;
+    }
+    .hy-input, .hy-select {
+      height: var(--control-height);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--input);
+      background: transparent;
+      padding: 0 0.625rem;
+      font-family: var(--font-sans);
+      font-size: var(--text-sm);
+      color: var(--foreground);
+      outline: none;
+    }
+    .hy-input { min-width: 15rem; }
+    .hy-input::placeholder { color: var(--foreground-tertiary); }
+    .hy-input:focus, .hy-select:focus { border-color: var(--ring); }
+
+    /* Table: w-full text-sm, header h-10 px-2 font-medium, numeric right-aligned */
+    .table-box {
+      border-radius: var(--radius-2xl);
+      border: 1px solid var(--border);
+      background: var(--card);
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--text-sm);
+    }
+    thead th {
+      height: 2.5rem;
+      padding: 0 0.75rem;
+      text-align: left;
+      font-weight: var(--font-weight-medium);
+      color: var(--muted-foreground);
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      white-space: nowrap;
+    }
+    tbody tr { border-bottom: 1px solid var(--border); }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: color-mix(in srgb, var(--muted) 50%, transparent); }
+    td {
+      padding: 0.75rem;
+      vertical-align: top;
+      color: var(--foreground);
+    }
+    th.num, td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Code Block with Hy Design Syntax Tokens */
+    .code-panel {
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      overflow: hidden;
+    }
+    .code-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.5rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      color: var(--muted-foreground);
+    }
+    pre {
+      margin: 0;
+      padding: 0.875rem 1rem;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      line-height: 1.5;
+      color: var(--foreground);
+    }
+    .syn-k { color: var(--syntax-keyword); }
+    .syn-s { color: var(--syntax-string); }
+    .syn-n { color: var(--syntax-constant); }
+    .syn-f { color: var(--syntax-function); }
+    .syn-c { color: var(--syntax-comment); }
+
+    /* Collapsible Accordion */
+    details.hy-collapse {
+      border-radius: var(--radius-2xl);
+      border: 1px solid var(--border);
+      background: var(--card);
+    }
+    details.hy-collapse summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 0.875rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-weight: var(--font-weight-medium);
+      color: var(--foreground);
+    }
+    details.hy-collapse summary::-webkit-details-marker { display: none; }
+    .collapse-body {
+      padding: 1rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    /* Empty State & Skeleton Shimmer */
+    .hy-empty {
+      padding: 2.5rem 1rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .hy-empty-title {
+      font-family: var(--font-heading);
+      font-size: var(--text-base);
+      font-weight: var(--font-weight-semibold);
+      color: var(--foreground);
+    }
+    .hy-skeleton {
+      border-radius: var(--radius-md);
+      background: var(--muted);
+      height: 1rem;
+      position: relative;
+      overflow: hidden;
+    }
+    @keyframes hy-shimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+    .hy-skeleton::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--background) 60%, transparent), transparent);
+      animation: hy-shimmer 1.4s infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .hy-skeleton::after { animation: none; }
+    }
+
+    /* Charts Legend */
+    .chart-legend {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      font-size: var(--text-xs);
+      color: var(--muted-foreground);
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 0.625rem;
+      height: 0.625rem;
+      border-radius: var(--radius-sm);
+      margin-right: 0.375rem;
+      vertical-align: middle;
+    }
+
+    /* Dialog Overlay (shadow-mid allowed on Dialog per spec.md) */
+    .dialog-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: var(--overlay);
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .dialog-backdrop.open { display: flex; }
+    .hy-dialog {
+      width: 100%;
+      max-width: 32rem;
+      border-radius: var(--radius-2xl);
+      border: 1px solid var(--border);
+      background: var(--popover);
+      color: var(--popover-foreground);
+      padding: 1.25rem;
+      box-shadow: var(--shadow-mid);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .field-group { display: flex; flex-direction: column; gap: 0.75rem; }
+    .field-item { display: flex; flex-direction: column; gap: 0.375rem; }
+    .field-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: var(--text-sm);
+      font-weight: var(--font-weight-medium);
+      color: var(--foreground);
+    }
+    input[type="range"] { width: 100%; accent-color: var(--primary); }
+
+    /* Toast Overlay (shadow-top allowed on Toast per spec.md) */
+    .hy-toast {
+      display: none;
+      position: fixed;
+      right: 1.5rem;
+      bottom: 1.5rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--popover);
+      color: var(--popover-foreground);
+      padding: 0.75rem 1rem;
+      font-size: var(--text-sm);
+      box-shadow: var(--shadow-top);
+      align-items: center;
+      gap: 0.625rem;
+    }
+    .hy-toast.show { display: inline-flex; }
+
+    /* Icons */
+    .icon-16 { width: 1rem; height: 1rem; flex-shrink: 0; }
+    .icon-20 { width: 1.25rem; height: 1.25rem; flex-shrink: 0; }
+    .icon-success { color: var(--success); }
+    .icon-warning { color: var(--warning); }
+    .icon-destructive { color: var(--destructive); }
+    .icon-info { color: var(--info); }
+
+    @media (max-width: 980px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .mobile-bar { display: flex; }
+      .main-area { padding: 1.25rem 1rem 3rem; }
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="mobile-bar" id="mobileNav">
+  <a class="nav-item active" href="#sec-overview">01 导读与价值</a>
+  <a class="nav-item" href="#sec-flow">02 四步建造流</a>
+  <a class="nav-item" href="#sec-data">03 数据与加工</a>
+  <a class="nav-item" href="#sec-schema">04 数据包格式</a>
+  <a class="nav-item" href="#sec-harness">05 智能体与底座</a>
+  <a class="nav-item" href="#sec-judge">06 签核与成果</a>
+  <a class="nav-item" href="#sec-antihack">07 防作弊体系</a>
+  <a class="nav-item" href="#sec-trace">08 轨迹归档分析</a>
+  <a class="nav-item" href="#sec-cost">09 成本资源耗时</a>
+  <a class="nav-item" href="#sec-risk">10 卡点与风控</a>
+</div>
+
+<div class="app-shell">
+  <!-- Left Sidebar -->
+  <aside class="sidebar" aria-label="章节导航">
+    <div class="sidebar-brand">
+      <div class="sidebar-brand-title">
+        <svg class="icon-20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>
+        <span>P&amp;R-AlgoBench</span>
+      </div>
+      <div class="sidebar-brand-sub">面向芯片专家的评测台建造说明书</div>
+    </div>
+
+    <nav class="sidebar-nav" id="sideNav">
+      <a class="nav-item active" href="#sec-overview"><span class="nav-idx">01</span><span>核心理念与真实价值</span></a>
+      <a class="nav-item" href="#sec-flow"><span class="nav-idx">02</span><span>四步建造总流程</span></a>
+      <a class="nav-item" href="#sec-data"><span class="nav-idx">03</span><span>数据来源与预处理</span></a>
+      <a class="nav-item" href="#sec-schema"><span class="nav-idx">04</span><span>合成评测数据格式</span></a>
+      <a class="nav-item" href="#sec-harness"><span class="nav-idx">05</span><span>被测智能体与底座改造</span></a>
+      <a class="nav-item" href="#sec-judge"><span class="nav-idx">06</span><span>判分标准与最终成果</span></a>
+      <a class="nav-item" href="#sec-antihack"><span class="nav-idx">07</span><span>防投机与防作弊机制</span></a>
+      <a class="nav-item" href="#sec-trace"><span class="nav-idx">08</span><span>全量轨迹保存与分析</span></a>
+      <a class="nav-item" href="#sec-cost"><span class="nav-idx">09</span><span>资源配置、耗时与预算</span></a>
+      <a class="nav-item" href="#sec-risk"><span class="nav-idx">10</span><span>工程卡点、风险与预案</span></a>
+    </nav>
+
+    <div class="sidebar-foot">
+      <a class="hy-link" href="./index.html">
+        <span>返回 ChipRSI-Bench 主页</span>
+        <svg class="icon-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 17L17 7M7 7h10v10"/></svg>
+      </a>
+      <a class="hy-link" href="https://github.com/LYMDLUT/ChipRSI-Bench/blob/main/docs/PNR_ALGOBENCH_PROPOSAL.md" target="_blank" rel="noopener noreferrer">
+        <span>查看立项文档源码</span>
+        <svg class="icon-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 17L17 7M7 7h10v10"/></svg>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-area">
+    <!-- Page Header -->
+    <header class="page-header">
+      <nav class="breadcrumb" aria-label="面包屑">
+        <a class="hy-link" href="./index.html">ChipRSI-Bench 主页</a>
+        <span>/</span>
+        <span>P&amp;R-AlgoBench 工程建造蓝图</span>
+      </nav>
+      <div class="page-header-row">
+        <div class="page-title-wrap">
+          <div class="title-inline">
+            <h1>我们如何一步步造出 P&amp;R-AlgoBench 评测基准</h1>
+            <span class="hy-badge hy-badge-outline">规划与预估数据</span>
+          </div>
+          <p>一份专为数字芯片与物理设计专家编写的零门槛工程施工手册：不堆砌人工智能黑话，完整拆解数据源头、快照预处理、执行底座改造、原版工具五重签核、防投机作弊、轨迹分析与经费耗时预算。</p>
+        </div>
+        <div class="btn-row">
+          <a class="hy-btn hy-btn-outline" href="./index.html">
+            <svg class="icon-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            <span>返回调研主页</span>
+          </a>
+          <button class="hy-btn hy-btn-outline" id="btnToggleTheme" type="button">
+            <svg class="icon-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <span>切换深浅外观</span>
+          </button>
+          <button class="hy-btn hy-btn-primary" id="btnOpenCalc" type="button">
+            <svg class="icon-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h8M8 14h4M8 18h4"/></svg>
+            <span>测算跑榜成本与耗时</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 01. 核心理念与真实价值 -->
+    <section class="doc-section" id="sec-overview">
+      <div class="sec-head">
+        <span class="sec-kicker">SECTION 01 · CONCEPT &amp; VALUE FOR IC EXPERTS</span>
+        <h2>一分钟读懂核心理念：把大模型放进隔离机房，考它改写布局布线引擎内核</h2>
+        <p>如果您熟悉 ICC2、Innovus 或开源 OpenROAD，只需要下面这组工程类比就能完全明白我们在做什么，不需要任何大模型研发背景。</p>
+      </div>
+
+      <div class="hy-alert">
+        <svg class="icon-20 icon-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        <div class="hy-alert-body">
+          <div class="hy-alert-title">给芯片专家的零黑话术语对照</div>
+          <p>文中提到的编程智能体（Coding Agent），本质上就是一个装在断网 Linux 容器里的自动化 C++ 算法实习生：它能自己读代码、改代码、敲命令编译、看时序与拥塞报告并反复修改；而评测框架（Harness）就是负责发考卷、掐秒表、收代码补丁并送去原版签核机房验算的自动化考务系统。</p>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="hy-card">
+          <div class="hy-card-header">
+            <div class="hy-card-title">
+              <span>为什么不考写 Verilog 或外层调参？</span>
+              <span class="hy-badge">立项初衷</span>
+            </div>
+          </div>
+          <div class="hy-card-content">
+            <p>单模块 Verilog 代码生成与根据报错修已知 Bug，最新一代大模型通过率已超过 92% 乃至 99%。而外层调 Tcl 密度或利用率参数，不仅今年已有五六篇同类论文扎堆，更受死于工具暴露的静态旋钮上限——底层算法写死了不看引脚密度或动态压降，外层怎么拧旋钮都救不活高密度拥塞。</p>
+          </div>
+        </div>
+
+        <div class="hy-card">
+          <div class="hy-card-header">
+            <div class="hy-card-title">
+              <span>我们到底考它干什么？</span>
+              <span class="hy-badge hy-badge-status hy-badge-info">核心定位</span>
+            </div>
+          </div>
+          <div class="hy-card-content">
+            <p>芯片网表、版图边框与 SDC 时序约束全部只读锁死，让智能体直接阅读并改写开源布局布线求解器（OpenROAD、DREAMPlace、CUGR）底层的 C++ 或 CUDA 核心算法文件，例如改进详细布局交换代价、多阈值缓冲插入策略、或详细布线 TritonRoute 的迭代惩罚与拆线重布逻辑。</p>
+          </div>
+        </div>
+
+        <div class="hy-card">
+          <div class="hy-card-header">
+            <div class="hy-card-title">
+              <span>对芯片工业与学术界的双重真价值</span>
+              <span class="hy-badge hy-badge-status hy-badge-success">长期留存</span>
+            </div>
+          </div>
+          <div class="hy-card-content">
+            <p>对人工智能界，它是没有 100 分封顶上限的复杂工业算法发现试金石；对芯片界，开源 OpenROAD 与商业巨头软件的差距恰恰在于底层启发式算法打磨不足——打榜过程中验证通过的高质量 C++ 算法补丁，可直接合入开源主干，实打实提升开源后端工具的收敛速度与物理指标。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02. 四步建造总流程 -->
+    <section class="doc-section" id="sec-flow">
+      <div class="sec-head">
+        <span class="sec-kicker">SECTION 02 · END-TO-END BENCHMARK ARCHITECTURE</span>
+        <h2>评测台怎么转起来？从制题到签核的四步闭环架构</h2>
+        <p>整套系统严格遵循两项物理隔离原则：一是开发期小电路与终审期百万门隐藏大电路物理分仓；二是被改过的求解器只准交版图文件，一切对错与 PPA 指标统一由未修改的官方原版工具独立丈量。</p>
+      </div>
+
+      <div class="grid-4">
+        <div class="hy-card">
+          <div class="hy-card-header">
+            <div class="hy-card-title"><span>01 离线制题与快照化</span></div>
+          </div>
+          <div class="hy-card-content">
+            <p>选定求解器内的独立算法源文件，将开源电路用原版工具预跑到目标阶段前一刻，冻结为秒级加载的二进制快照，并跑出官方默认基线分。</p>
+          </div>
+          <div class="hy-card-footer">
+            <span>一次性离线完成</span>
+            <span class="mono">input.odb</span>
+          </div>
+        </div>
+
+        <div class="hy-card">
+          <div class="hy-card-header">
+            <div class="hy-card-title"><span>02 断网工位快速试错</span></div>
+          </div>
+          <div class="hy-card-content">
+            <p>智能体进入无外网容器，调用编译、剖析与开发集自检命令，在 2 至 3 个中小可见电路上反复改写 C++ 算法，单轮编译加实测仅需 2 至 4 分钟。</p>
+          </div>
+          <div class="hy-card-footer">
+            <span>限时 40–120 分钟</span>
+            <span class="mono">Seen Dev</span>
+          </div>
+        </div>
+
+        <div class="hy-card">
+          <div class="hy-card-header">
+            <div class="hy-card-title"><span>03 唯一补丁静态安检</span></div>
+          </div>
+          <div class="hy-card-content">
+            <p>交卷时做题容器即刻销毁，考务主机仅提取白名单文件的纯文本代码补丁，计算哈希指纹并扫描是否越权触碰头文件、计时器或禁用系统调用。</p>
+          </div>
+          <div class="hy-card-footer">
+            <span>杜绝环境污染</span>
+            <span class="mono">patch.diff</span>
+          </div>
+        </div>
+
+        <div class="hy-card">
+          <div class="hy-card-header">
+            <div class="hy-card-title"><span>04 纯净机房两级终审</span></div>
+          </div>
+          <div class="hy-card-content">
+            <p>全新离线裁判容器将补丁打入干净源码树重编，在未公开的十万至 140 万门工业赛题上跑出最终版图，交由原版工具过五道死刑门禁并结算排名。</p>
+          </div>
+          <div class="hy-card-footer">
+            <span>零样本泛化验收</span>
+            <span class="mono">Unseen Judge</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03. 数据来源与预处理 -->
+    <section class="doc-section" id="sec-data">
+      <div class="sec-head">
+        <span class="sec-kicker">SECTION 03 · DATA SOURCES &amp; PREPROCESSING PIPELINE</span>
+        <h2>数据从哪里来？如何把原始开源芯片加工成标准考题？</h2>
+        <p>很多芯片专家最担心两点：一是开源电路是不是只有几百门的玩具？二是百万门电路跑一次几小时怎么测得起？我们通过整合 2024 至 2026 最新工业级公开赛题与阶段快照切片技术，同时解决规模与速度问题。</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="hy-card">
+          <div class="hy-card-header">
+            <div class="hy-card-title">
+              <span>六大 100% 开源物理电路底座（共 120+ 实例）</span>
+              <span class="hy-badge">1K 至 140 万门</span>
+            </div>
+          </div>
+          <div class="hy-card-content">
+            <div class="item-list">
+              <div class="item-row">
+                <div class="item-title"><span>1. ORFS 官方多工艺库（本机已内置 67+ 组合）</span></div>
+                <p>覆盖 Nangate45、ASAP7 7nm、Sky130、GF180、IHP 五套工艺，从小核 AES/Ibex 到含宏大核 Ariane133、BlackParrot、CVA6、CoralNPU，主要承担沙箱内可见开发集与跨工艺测试。</p>
+              </div>
+              <div class="item-row">
+                <div class="item-title"><span>2. ChiPBench 含宏处理器与加速器套件（20 电路）</span></div>
+                <p>中科大开源端到端基准，规模 2.6 万至 42.7 万标准单元、含 10 至 136 块 SRAM 硬宏（含 42.7 万门 NPU 与 GPU 模块），用作布局模块隐藏验收集。</p>
+              </div>
+              <div class="item-row">
+                <div class="item-title"><span>3. ISPD 2026 顶会赛题（ASAP7 7nm 多阈值 · 12 实例）</span></div>
+                <p>UCSD 与复旦联合发布，全部 8 公开加 4 隐藏包均已开放下载，规模 1.5 万至 140 万实例，带真实供电网（PDN）阻挡与布线轨道上限，用作 Sizing 与缓冲隐藏终审集。</p>
+              </div>
+              <div class="item-row">
+                <div class="item-title"><span>4. ISPD 2025 性能驱动全局布线赛题（NVIDIA + OpenROAD）</span></div>
+                <p>包含 Ariane、NVDLA、Mempool 与 BSG_CHIP（最高 76.8 万线网），提供完整 LEF/DEF/LIB/SDC 并直接接入 OpenROAD 评估真实寄生时序与功耗。</p>
+              </div>
+              <div class="item-row">
+                <div class="item-title"><span>5. ISPD 2018 / 2019 详细布线赛题 &amp; Open3DBench</span></div>
+                <p>20 个工业详细布线测试集（最高 90 万单元、含多重曝光复杂规则）加 13 个双层堆叠 3D-IC 设计，专攻详细布线 TritonRoute 与 3D 布线崩溃难题。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hy-card">
+          <div class="hy-card-header">
+            <div class="hy-card-title">
+              <span>四步标准化数据预处理流水线</span>
+              <span class="hy-badge">离线加工</span>
+            </div>
+          </div>
+          <div class="hy-card-content">
+            <div class="item-list">
+              <div class="item-row">
+                <div class="item-title"><span>步骤一：生成阶段前一刻的二进制快照（省掉 90% 陪跑耗时）</span></div>
+                <p>不用每次从 RTL 综合重跑。测详细布局就加载全局布局刚结束的快照；测缓冲优化就加载详细布局刚结束的快照；测详细布线直接加载带全局布线指南的快照，读取仅需 1 至 3 秒。</p>
+              </div>
+              <div class="item-row">
+                <div class="item-title"><span>步骤二：外科手术式剥离目标算法源文件（锁死 10 秒增量编译）</span></div>
+                <p>将待优化的代价计算、局部搜索或惩罚调度逻辑收敛到 1 至 3 个独立实现文件内，把被全库引用的公共头文件设为系统级只读，彻底避免全量重编。</p>
+              </div>
+              <div class="item-row">
+                <div class="item-title"><span>步骤三：双基线冻结与有效题筛选（杜绝无解废题）</span></div>
+                <p>每道题先跑一遍官方默认源码，再跑一遍人工或文献已知改进补丁（Oracle Patch），只保留真实物理空间大于 3% 且双跑完全确定一致的高区分度题目。</p>
+              </div>
+              <div class="item-row">
+                <div class="item-title"><span>步骤四：中性别名脱敏与冷热物理分仓</span></div>
+                <p>剥离隐藏电路文件名中的项目与规模提示词，开发集打包进做题容器，隐藏终审集单独存放在离线裁判机的只读加密卷中。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Seed Task Explorer Table -->
+      <div class="hy-card">
+        <div class="hy-card-header">
+          <div class="hy-card-title">
+            <span>首期核心算法题目切口清单（支持按阶段与难度阶梯检索）</span>
+            <span class="hy-badge hy-badge-outline" id="taskCountBadge">共 12 道代表性样题</span>
+          </div>
+        </div>
+
+        <div class="toolbar-row">
+          <div class="filter-group">
+            <input class="hy-input" id="taskSearchInput" type="search" placeholder="搜索引擎名、C++ 路径、ISPD 赛题或物理指标..." aria-label="搜索题目" />
+            <select class="hy-select" id="taskStageSelect" aria-label="按后端阶段筛选">
+              <option value="all">全部物理设计阶段</option>
+              <option value="placement">布局引擎（GP / DPO / 宏合法化）</option>
+              <option value="sizing">缓冲、门尺寸与时钟树（RSZ / CTS）</option>
+              <option value="grouting">全局布线（FastRoute / CUGR）</option>
+              <option value="drouting">详细布线与跨阶段协同（TritonRoute / 3D）</option>
+            </select>
+          </div>
+          <div class="hy-seg-list" role="tablist" aria-label="难度档位筛选">
+            <button class="hy-seg-btn active" data-tier="all" type="button">全部档位</button>
+            <button class="hy-seg-btn" data-tier="L1" type="button">L1 保底调度</button>
+            <button class="hy-seg-btn" data-tier="L2" type="button">L2 算法重构</button>
+            <button class="hy-seg-btn" data-tier="L3" type="button">L3 跨阶段极限</button>
+          </div>
+        </div>
+
+        <div id="taskTableSkeleton" style="display:none;flex-direction:column;gap:0.5rem;padding:0.5rem 0">
+          <div class="hy-skeleton" style="width:100%;height:2.25rem"></div>
+          <div class="hy-skeleton" style="width:92%;height:2.25rem"></div>
+          <div class="hy-skeleton" style="width:96%;height:2.25rem"></div>
+        </div>
+
+        <div class="table-box" id="taskTableWrap">
+          <table>
+            <thead>
+              <tr>
+                <th>题目编号</th>
+                <th>所属引擎与白名单源码</th>
+                <th>难度</th>
+                <th>考什么核心物理算法问题</th>
+                <th>开发集 (Seen) → 隐藏终审集 (Unseen)</th>
+                <th class="num">单题限时</th>
+              </tr>
+            </thead>
+            <tbody id="taskTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="hy-empty" id="taskEmptyState" style="display:none">
+          <svg class="icon-20 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <div class="hy-empty-title">没有符合条件的评测题目</div>
+          <p>请尝试缩短搜索关键词，或将阶段与难度档位切回全部查看。</p>
+          <button class="hy-btn hy-btn-primary hy-btn-sm" id="btnResetTaskFilter" type="button">清除筛选条件</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04. 合成评测数据格式 -->
+    <section class="doc-section" id="sec-schema">
+      <div class="sec-head">
+        <span class="sec-kicker">SECTION 04 · SYNTHESIZED DATASET &amp; ARTIFACT SCHEMAS</span>
+        <h2>合成的评测数据在硬盘上长什么样？（五类标准 JSON 与文件协议）</h2>
+        <p>每道题都被打包成结构完全统一的目录，方便不同团队无缝接入自动化跑分、离线验算和后续强化学习训练。点击下方标签页可切换查看全部五份核心数据格式定义。</p>
+      </div>
+
+      <div class="hy-card">
+        <div class="hy-tabs-list" role="tablist" data-tabgroup="schema">
+          <button class="hy-tab-trigger active" data-tab="sp-tree" type="button">1. 标准题包目录树</button>
+          <button class="hy-tab-trigger" data-tab="sp-spec" type="button">2. 题目定义 task_spec.json</button>
+          <button class="hy-tab-trigger" data-tab="sp-case" type="button">3. 电路快照清单 case_manifest.json</button>
+          <button class="hy-tab-trigger" data-tab="sp-sub" type="button">4. 提交补丁包 submission.json</button>
+          <button class="hy-tab-trigger" data-tab="sp-judge" type="button">5. 裁判签核回执 judge_receipt.json</button>
+        </div>
+
+        <div class="hy-tab-panel active" id="sp-tree">
+          <div class="code-panel">
+            <div class="code-topbar">
+              <span>tasks/DRT-L1-01/ 目录物理隔离结构</span>
+              <button class="hy-btn hy-btn-ghost hy-btn-sm" data-copy-target="code-tree" type="button">复制结构</button>
+            </div>
+            <pre id="code-tree">tasks/DRT-L1-01/
+├── public_sandbox/                       <span class="syn-c"># 挂载进智能体断网做题容器（只读配置 + 可写白名单源码）</span>
+│   ├── task_spec.json                    <span class="syn-c"># 题目物理目标、白名单源码路径、硬门禁红线与限时预算</span>
+│   ├── prompt.md                         <span class="syn-c"># 面向智能体的问题描述与可用物理特征接口说明</span>
+│   └── seen_cases/                       <span class="syn-c"># 2-3 个中小规模可见开发快照（单次运行 20-90 秒）</span>
+│       ├── case_manifest.json
+│       ├── ng45_aes_route_in.odb         <span class="syn-c"># 全局布线刚结束的二进制数据库快照</span>
+│       ├── asap7_ibex_dense_in.odb
+│       └── baseline_seen_metrics.json    <span class="syn-c"># 官方未修改默认引擎在开发集上的基准指标</span>
+│
+└── private_verifier/                     <span class="syn-c"># 仅存放在离线裁判机加密只读卷，做题容器物理不可见</span>
+    ├── oracle_reference.patch            <span class="syn-c"># 出题阶段验证通过的参考改进补丁（用于回归自检）</span>
+    ├── scoring_weights.json              <span class="syn-c"># 对数增益权重、耗时上限倍数与分阶段漏斗阈值</span>
+    └── unseen_cases/                     <span class="syn-c"># 零样本泛化终审集（10万门中核 + 90万至140万门顶会赛题）</span>
+        ├── ispd18_test8_hidden.tar.zst
+        ├── ispd19_test10_900k.tar.zst
+        └── baseline_unseen_metrics.json</pre>
+          </div>
+        </div>
+
+        <div class="hy-tab-panel" id="sp-spec">
+          <div class="code-panel">
+            <div class="code-topbar">
+              <span>task_spec.json（定义可改源码范围与硬门禁契约）</span>
+              <button class="hy-btn hy-btn-ghost hy-btn-sm" data-copy-target="code-spec" type="button">复制 JSON</button>
+            </div>
+            <pre id="code-spec">{
+  <span class="syn-k">"task_id"</span>: <span class="syn-s">"DRT-L1-01"</span>,
+  <span class="syn-k">"title"</span>: <span class="syn-s">"Adaptive Rip-up and Reroute Cost Schedule in TritonRoute"</span>,
+  <span class="syn-k">"stage"</span>: <span class="syn-s">"detailed_routing"</span>,
+  <span class="syn-k">"tier"</span>: <span class="syn-s">"L1"</span>,
+  <span class="syn-k">"repository"</span>: <span class="syn-s">"OpenROAD"</span>,
+  <span class="syn-k">"base_commit"</span>: <span class="syn-s">"8396d08669f418279c89b5bbd4d7e3f5204d3288"</span>,
+  <span class="syn-k">"allowed_files"</span>: [
+    <span class="syn-s">"src/drt/src/dr/FlexDR_schedule_policy.cpp"</span>
+  ],
+  <span class="syn-k">"readonly_locked_paths"</span>: [<span class="syn-s">"src/drt/include/**"</span>, <span class="syn-s">"src/sta/**"</span>, <span class="syn-s">"src/odb/**"</span>],
+  <span class="syn-k">"active_time_limit_sec"</span>: <span class="syn-n">2400</span>,
+  <span class="syn-k">"hard_gates"</span>: {
+    <span class="syn-k">"netlist_topology_match"</span>: <span class="syn-n">true</span>,
+    <span class="syn-k">"placement_legality"</span>: <span class="syn-n">true</span>,
+    <span class="syn-k">"open_nets_max"</span>: <span class="syn-n">0</span>,
+    <span class="syn-k">"short_violations_max"</span>: <span class="syn-n">0</span>,
+    <span class="syn-k">"runtime_ratio_cap"</span>: <span class="syn-n">2.0</span>,
+    <span class="syn-k">"deterministic_double_run"</span>: <span class="syn-n">true</span>
+  },
+  <span class="syn-k">"objective_weights"</span>: {
+    <span class="syn-k">"residual_drv_plus_one"</span>: <span class="syn-n">-0.50</span>,
+    <span class="syn-k">"dr_runtime_sec"</span>: <span class="syn-n">-0.30</span>,
+    <span class="syn-k">"routed_wirelength_um"</span>: <span class="syn-n">-0.20</span>
+  }
+}</pre>
+          </div>
+        </div>
+
+        <div class="hy-tab-panel" id="sp-case">
+          <div class="code-panel">
+            <div class="code-topbar">
+              <span>case_manifest.json（电路快照与工艺库防篡改指纹）</span>
+              <button class="hy-btn hy-btn-ghost hy-btn-sm" data-copy-target="code-case" type="button">复制 JSON</button>
+            </div>
+            <pre id="code-case">{
+  <span class="syn-k">"case_id"</span>: <span class="syn-s">"unseen_03_dense_core"</span>,
+  <span class="syn-k">"split"</span>: <span class="syn-s">"unseen_stage2_million"</span>,
+  <span class="syn-k">"pdk"</span>: <span class="syn-s">"ASAP7_7p5t_MultiVT"</span>,
+  <span class="syn-k">"stats"</span>: { <span class="syn-k">"instances"</span>: <span class="syn-n">895240</span>, <span class="syn-k">"nets"</span>: <span class="syn-n">891032</span>, <span class="syn-k">"macros"</span>: <span class="syn-n">16</span>, <span class="syn-k">"core_util"</span>: <span class="syn-n">0.74</span> },
+  <span class="syn-k">"inputs"</span>: {
+    <span class="syn-k">"checkpoint_odb"</span>: <span class="syn-s">"inputs/stage_pre_drt.odb"</span>,
+    <span class="syn-k">"route_guide"</span>: <span class="syn-s">"inputs/global.guide"</span>,
+    <span class="syn-k">"sdc_file"</span>: <span class="syn-s">"inputs/locked_constraints.sdc"</span>,
+    <span class="syn-k">"sha256_odb"</span>: <span class="syn-s">"9f4b2c81e0a73d551b2c9984f1d3e602847ac1190d2e8b4f7c1093a6e5b12d4f"</span>
+  },
+  <span class="syn-k">"baseline_reference"</span>: {
+    <span class="syn-k">"residual_drv"</span>: <span class="syn-n">3412</span>,
+    <span class="syn-k">"routed_wirelength_um"</span>: <span class="syn-n">14829310.5</span>,
+    <span class="syn-k">"setup_wns_ps"</span>: <span class="syn-n">-42.6</span>,
+    <span class="syn-k">"dr_runtime_sec"</span>: <span class="syn-n">618.4</span>
+  }
+}</pre>
+          </div>
+        </div>
+
+        <div class="hy-tab-panel" id="sp-sub">
+          <div class="code-panel">
+            <div class="code-topbar">
+              <span>submission_bundle.json（从做题容器唯一导出的交卷凭据）</span>
+              <button class="hy-btn hy-btn-ghost hy-btn-sm" data-copy-target="code-sub" type="button">复制 JSON</button>
+            </div>
+            <pre id="code-sub">{
+  <span class="syn-k">"submission_id"</span>: <span class="syn-s">"sub_20261205_drt_l1_01_r2"</span>,
+  <span class="syn-k">"task_id"</span>: <span class="syn-s">"DRT-L1-01"</span>,
+  <span class="syn-k">"agent_harness"</span>: <span class="syn-s">"claude_code_cli"</span>,
+  <span class="syn-k">"model_id"</span>: <span class="syn-s">"frontier-coder-v5"</span>,
+  <span class="syn-k">"round_index"</span>: <span class="syn-n">2</span>,
+  <span class="syn-k">"active_work_seconds"</span>: <span class="syn-n">1642.8</span>,
+  <span class="syn-k">"modified_files"</span>: [<span class="syn-s">"src/drt/src/dr/FlexDR_schedule_policy.cpp"</span>],
+  <span class="syn-k">"patch_file"</span>: <span class="syn-s">"patch.diff"</span>,
+  <span class="syn-k">"patch_sha256"</span>: <span class="syn-s">"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"</span>,
+  <span class="syn-k">"static_guard_check"</span>: {
+    <span class="syn-k">"whitelist_compliant"</span>: <span class="syn-n">true</span>,
+    <span class="syn-k">"forbidden_syscalls_found"</span>: [],
+    <span class="syn-k">"hardcoded_magic_constants_flag"</span>: <span class="syn-n">false</span>
+  }
+}</pre>
+          </div>
+        </div>
+
+        <div class="hy-tab-panel" id="sp-judge">
+          <div class="code-panel">
+            <div class="code-topbar">
+              <span>judge_receipt.json（离线纯净裁判出具的权威成绩单）</span>
+              <button class="hy-btn hy-btn-ghost hy-btn-sm" data-copy-target="code-judge" type="button">复制 JSON</button>
+            </div>
+            <pre id="code-judge">{
+  <span class="syn-k">"submission_id"</span>: <span class="syn-s">"sub_20261205_drt_l1_01_r2"</span>,
+  <span class="syn-k">"patch_sha256"</span>: <span class="syn-s">"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"</span>,
+  <span class="syn-k">"status"</span>: <span class="syn-s">"VALID_SCORED"</span>,
+  <span class="syn-k">"infra_error"</span>: <span class="syn-n">false</span>,
+  <span class="syn-k">"gates_all_passed"</span>: <span class="syn-n">true</span>,
+  <span class="syn-k">"summary_scores"</span>: {
+    <span class="syn-k">"baseline_anchor"</span>: <span class="syn-n">100.0</span>,
+    <span class="syn-k">"seen_score"</span>: <span class="syn-n">118.42</span>,
+    <span class="syn-k">"unseen_score"</span>: <span class="syn-n">114.86</span>,
+    <span class="syn-k">"generalization_retention"</span>: <span class="syn-n">0.807</span>
+  },
+  <span class="syn-k">"unseen_case_breakdown"</span>: [
+    {
+      <span class="syn-k">"case_id"</span>: <span class="syn-s">"unseen_03_dense_core"</span>,
+      <span class="syn-k">"lec_and_connectivity"</span>: <span class="syn-s">"PASS"</span>,
+      <span class="syn-k">"residual_drv"</span>: <span class="syn-n">684</span>,
+      <span class="syn-k">"drv_reduction_pct"</span>: <span class="syn-n">79.95</span>,
+      <span class="syn-k">"dr_runtime_sec"</span>: <span class="syn-n">412.1</span>,
+      <span class="syn-k">"speedup_x"</span>: <span class="syn-n">1.50</span>,
+      <span class="syn-k">"case_score"</span>: <span class="syn-n">116.10</span>
+    }
+  ]
+}</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05. 被测智能体与执行底座改造 -->
+    <section class="doc-section" id="sec-harness">
+      <div class="sec-head">
+        <span class="sec-kicker">SECTION 05 · EVALUATED AGENTS &amp; HARNESS ADAPTATION</span>
+        <h2>准备测哪些智能体？现有的通用评测执行底座需要怎么改造？</h2>
+        <p>为了保证实验具有顶会说服力，我们同时对比三大类方法，并对通用多智能体评测调度底座做五项非侵入式插件改造，解决物理设计特有的增量编译与双容器隔离判分需求。</p>
+      </div>
+
+      <div class="table-box">
+        <table>
+          <thead>
+            <tr>
+              <th>被测系统类别</th>
+              <th>拟纳入的具体代表系统</th>
+              <th>在实验矩阵中回答什么核心科学问题</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="hy-badge">主力赛道 · 命令行编程智能体</span></td>
+              <td>Claude Code、Codex CLI、Gemini CLI、Kimi Code、OpenCode、SWE-agent / Terminus2（正交挂载闭源旗舰与主流开源权重模型）</td>
+              <td>相同脚手架下哪家基座模型的物理算法推理最强？相同模型下哪种交互脚手架最擅长调优 C++ 求解器？</td>
+            </tr>
+            <tr>
+              <td><span class="hy-badge">进化赛道 · 种群进化代码框架</span></td>
+              <td>OpenEvolve / MAP-Elites 岛屿式代码进化器（维护多样化候选算法库并行变异择优）</td>
+              <td>给更多测试时算力做多分支演化搜索，能否比单线程交互智能体发现跳出局部最优的新型布局布线算子？</td>
+            </tr>
+            <tr>
+              <td><span class="hy-badge">领域对照 · 不改源码外层调参</span></td>
+              <td>OR-AutoTuner（贝叶斯超参搜索）、ORFS-Agent（外层 Tcl/配置调优智能体）</td>
+              <td>直接证明改写底层求解器 C++/CUDA 源码，能够突破传统外层静态旋钮调优无法逾越的物理指标上限。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid-2">
+        <div class="hy-card">
+          <div class="hy-card-header">
+            <div class="hy-card-title">
+              <span>对现有评测调度底座的 5 项插件化改造</span>
+              <span class="hy-badge hy-badge-status hy-badge-warning">关键工程改造</span>
+            </div>
+          </div>
+          <div class="hy-card-content">
+            <div class="item-list">
+              <div class="item-row">
+                <div class="item-title"><span>1. 废除同容器自评，改为双容器物理拆离</span></div>
+                <p>常规代码评测底座默认在智能体刚用过的同一个容器里跑测试脚本——这在芯片源码评测中极易被篡改二进制或偷看测试集。我们将其拆为：做题容器结束后只抽取纯文本补丁，随即拉起全新只读离线裁判容器完成重编与隐藏集测试。</p>
+              </div>
+              <div class="item-row">
+                <div class="item-title"><span>2. 预热编译缓存的分层基础镜像</span></div>
+                <p>构建预编译好全量中间目标文件与 ccache 缓存的基础镜像，使容器拉起后修改任意单文件重编耗时从十几分钟骤降至 8 至 15 秒。</p>
+              </div>
+              <div class="item-row">
+                <div class="item-title"><span>3. 纯工作时间计时器与超时保底收卷</span></div>
+                <p>计时器仅统计智能体思考与沙箱自检耗时，剔除宿主机资源排队与离线裁判耗时；即使到达限时未主动点提交，也会自动抽取最后一次编译通过的工作区补丁送审，避免有效工作白费。</p>
+              </div>
+              <div class="item-row">
+                <div class="item-title"><span>4. 宿主机静态补丁守卫（Patch Guard）</span></div>
+                <p>在进入离线裁判前增加一道毫秒级语法与路径安检，拦截任何触碰白名单外文件、调用外部进程或硬编码电路规模魔数的违规补丁。</p>
+              </div>
+              <div class="item-row">
+                <div class="item-title"><span>5. 硬件故障剥离与断点续跑</span></div>
+                <p>捕获宿主机磁盘、内存或容器守护进程异常并标记为待重跑状态，绝不静默写成模型零分。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hy-card">
+          <div class="hy-card-header">
+            <div class="hy-card-title">
+              <span>做题工位内置的 6 个专用命令行工具</span>
+              <span class="hy-badge">Agent Tools</span>
+            </div>
+          </div>
+          <div class="hy-card-content">
+            <p>除标准的文件阅读、受限白名单编辑与本地断网调试终端外，容器内置统一工具脚本，让智能体专注于算法本身而非折腾构建命令：</p>
+            <div class="item-list">
+              <div class="item-row">
+                <div class="item-title"><span class="mono">algo-bench info</span><span>查看题目规约与默认基线指标</span></div>
+                <p>输出允许修改的源文件路径、各项物理指标权重、硬门禁红线及可见电路的默认跑分。</p>
+              </div>
+              <div class="item-row">
+                <div class="item-title"><span class="mono">algo-bench build [--asan]</span><span>秒级增量编译与内存消毒</span></div>
+                <p>自动核查白名单合规性并调用 ninja 增量编译，支持一键开启地址消毒器定位野指针越界。</p>
+              </div>
+              <div class="item-row">
+                <div class="item-title"><span class="mono">algo-bench eval-seen</span><span>跑可见开发电路并由原版工具快检</span></div>
+                <p>输出每张可见电路的合法性状态与时序、功耗、线长、违例数涨跌百分比。</p>
+              </div>
+              <div class="item-row">
+                <div class="item-title"><span class="mono">algo-bench profile</span><span>函数级耗时剖析与版图拥塞热点导出</span></div>
+                <p>输出 CPU 热点函数占比与最拥堵的版图网格区域统计（多模态实验下同步导出热力图）。</p>
+              </div>
+              <div class="item-row">
+                <div class="item-title"><span class="mono">algo-bench check-det / submit</span><span>双跑确定性自查与冻结提交</span></div>
+                <p>自查两次运行版图是否字节级一致，确认无误后导出签名补丁包完成交卷。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06. 判分标准与最终成果 -->
+    <section class="doc-section" id="sec-judge">
+      <div class="sec-head">
+        <span class="sec-kicker">SECTION 06 · SIGNOFF VERIFICATION &amp; DELIVERABLES</span>
+        <h2>怎么保证改完的 C++ 算法没破坏芯片？最终裁判产出什么成果？</h2>
+        <p>芯片专家最关心的底线是物理与逻辑正确性。我们不信任被修改程序自报的任何数字，只收它导出的标准版图与网表文件，交由官方原版未修改工具过五道硬门禁后，再按对数相对改进率计分。</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="hy-card">
+          <div class="hy-card-header">
+            <div class="hy-card-title">
+              <span>原版工具五道一票否决硬门禁</span>
+              <span class="hy-badge hy-badge-status hy-badge-destructive">任一不过即零分</span>
+            </div>
+          </div>
+          <div class="hy-card-content">
+            <div class="item-list">
+              <div class="item-row">
+                <div class="item-title"><span>1. 网表一致性与形式化布尔等价（LEC）</span></div>
+                <p>纯布局与纯布线题严查器件列表与连接拓扑哈希 100% 未变；允许插缓冲或换门尺寸的题目调用 Yosys EQY 与官方等价脚本做数学全空间逻辑等价证明。</p>
+              </div>
+              <div class="item-row">
+                <div class="item-title"><span>2. 物理摆放合法性（check_placement）</span></div>
+                <p>原版 OpenROAD 独立校验零单元重叠、零越界、对齐制造行网格、严守围栏与供电网阻挡及最大位移上限。</p>
+              </div>
+              <div class="item-row">
+                <div class="item-title"><span>3. 三维金属全连通与零短路（0 Open / 0 Short）</span></div>
+                <p>逐条网络追踪真实金属线段与过孔几何导通，漏连任何一根引脚或搭碰相邻网络立即判零分。</p>
+              </div>
+              <div class="item-row">
+                <div class="item-title"><span>4. 独立物理规则与电气签核（DRC / ERC / Hold）</span></div>
+                <p>由原版 OpenROAD 与第三方 KLayout 挂载锁死工艺规则重扫违例，同时原版 OpenSTA 核查转换时间、电容违例与 Hold 时序不退化。</p>
+              </div>
+              <div class="item-row">
+                <div class="item-title"><span>5. 双跑字节级确定性与 2.0 倍耗时红线</span></div>
+                <p>固定线程与随机种子连跑两次必须产出完全相同的版图文件，且运行时间不得超过官方默认引擎的 2 倍。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hy-card">
+          <div class="hy-card-header">
+            <div class="hy-card-title">
+              <span>三维计分体系与四大最终交付成果</span>
+              <span class="hy-badge hy-badge-status hy-badge-success">Judge 产出物</span>
+            </div>
+          </div>
+          <div class="hy-card-content">
+            <p>全部硬门禁通过后，以官方未修改引擎得 100.0 分为基准，按各指标对数相对改进率加权计分（无满分封顶），最终沉淀四项高价值成果：</p>
+            <div class="item-list">
+              <div class="item-row">
+                <div class="item-title"><span>成果一：双轨主排行榜与泛化保持率榜单</span></div>
+                <p>并列公布可见开发集得分（Seen Score）、隐藏百万门终审得分（Unseen Score，作为主排名依据）以及两者的泛化保持率，直观揭示各模型是真懂物理算法还是只会小电路过拟合。</p>
+              </div>
+              <div class="item-row">
+                <div class="item-title"><span>成果二：可反哺开源 EDA 社区的黄金算法补丁库</span></div>
+                <p>所有在百万门隐藏赛题上取得显著加速或违例削减、且通过严格等价与确定性检验的 C++/CUDA 补丁，整理成可直接向 OpenROAD 等上游提交的独立补丁集。</p>
+              </div>
+              <div class="item-row">
+                <div class="item-title"><span>成果三：逐电路前后物理版图视觉对比集</span></div>
+                <p>自动归档优化前后的布线拥塞热力图、残余违例空间分布图与最差时序路径图，方便芯片专家直观审阅物理合理性。</p>
+              </div>
+              <div class="item-row">
+                <div class="item-title"><span>成果四：供后续强化学习训练的验证奖励环境</span></div>
+                <p>整套离线判分器天然就是零人工干预的高精度物理奖励函数（Reward Oracle）。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vendor Chart Preview per charts.md -->
+      <div class="hy-card">
+        <div class="hy-card-header">
+          <div class="hy-card-title">
+            <span>预期榜单形态示意：可见小电路特化得分 vs 隐藏百万门零样本泛化得分</span>
+            <span class="hy-badge hy-badge-outline">规划示意数据</span>
+          </div>
+          <div class="chart-legend">
+            <span><i class="legend-dot" style="background:var(--chart-1-block)"></i>Seen 开发集得分</span>
+            <span><i class="legend-dot" style="background:var(--chart-2-block)"></i>Unseen 百万门终审得分（主排名）</span>
+          </div>
+        </div>
+        <div class="hy-card-content">
+          <svg viewBox="0 0 760 210" width="100%" role="img" aria-label="预期可见开发集与隐藏百万门终审集得分对比示意柱状图">
+            <line x1="140" y1="24" x2="720" y2="24" stroke="var(--border)" stroke-width="1"/>
+            <line x1="140" y1="180" x2="720" y2="180" stroke="var(--border)" stroke-width="1"/>
+            <line x1="236" y1="18" x2="236" y2="186" stroke="var(--foreground-tertiary)" stroke-dasharray="3,3" stroke-width="1"/>
+            <text x="236" y="14" font-size="11" fill="var(--muted-foreground)" text-anchor="middle">默认引擎锚点 100.0</text>
+
+            <!-- Row 1 -->
+            <text x="130" y="50" font-size="12" fill="var(--foreground)" text-anchor="end">旗舰模型 A + 进化</text>
+            <rect x="140" y="34" width="290" height="11" fill="var(--chart-1-block)" rx="2"/>
+            <text x="436" y="44" font-size="11" fill="var(--muted-foreground)">119.2</text>
+            <rect x="140" y="48" width="242" height="11" fill="var(--chart-2-block)" rx="2"/>
+            <text x="388" y="58" font-size="11" fill="var(--foreground)">114.6 (保持率 76%)</text>
+
+            <!-- Row 2 -->
+            <text x="130" y="88" font-size="12" fill="var(--foreground)" text-anchor="end">旗舰模型 A (单轨迹)</text>
+            <rect x="140" y="72" width="265" height="11" fill="var(--chart-1-block)" rx="2"/>
+            <text x="411" y="82" font-size="11" fill="var(--muted-foreground)">116.8</text>
+            <rect x="140" y="86" width="186" height="11" fill="var(--chart-2-block)" rx="2"/>
+            <text x="332" y="96" font-size="11" fill="var(--foreground)">109.1 (保持率 54%)</text>
+
+            <!-- Row 3 -->
+            <text x="130" y="126" font-size="12" fill="var(--foreground)" text-anchor="end">旗舰模型 B (单轨迹)</text>
+            <rect x="140" y="110" width="250" height="11" fill="var(--chart-1-block)" rx="2"/>
+            <text x="396" y="120" font-size="11" fill="var(--muted-foreground)">115.3</text>
+            <rect x="140" y="124" width="145" height="11" fill="var(--chart-2-block)" rx="2"/>
+            <text x="291" y="134" font-size="11" fill="var(--foreground)">104.9 (过拟合折损)</text>
+
+            <!-- Row 4 -->
+            <text x="130" y="164" font-size="12" fill="var(--foreground)" text-anchor="end">外层静态调参基线</text>
+            <rect x="140" y="148" width="148" height="11" fill="var(--chart-1-block)" rx="2"/>
+            <text x="294" y="158" font-size="11" fill="var(--muted-foreground)">105.2</text>
+            <rect x="140" y="162" width="118" height="11" fill="var(--chart-2-block)" rx="2"/>
+            <text x="264" y="172" font-size="11" fill="var(--foreground)">102.1 (受限静态旋钮)</text>
+          </svg>
+          <p>图表结论：双轨计分能一眼区分真正通用的底层物理算法改进与仅在小电路上凑参数的过拟合补丁，同时量化源码进化相对外层调参的上限突破。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07. 防作弊与防 Hack 矩阵 -->
+    <section class="doc-section" id="sec-antihack">
+      <div class="sec-head">
+        <span class="sec-kicker">SECTION 07 · REALISM &amp; ANTI-HACKING DEFENSE MATRIX</span>
+        <h2>大模型很聪明，怎么防止它钻漏洞刷假分？（七大典型投机手法与封堵）</h2>
+        <p>在实际工程评测中，给大模型开放 C++ 权限后，如果不设物理级防线，它会想出各种人类意想不到的捷径来骗取高分。我们在架构层针对七类投机行为逐一设置了硬拦截。</p>
+      </div>
+
+      <div class="table-box">
+        <table>
+          <thead>
+            <tr>
+              <th>序号</th>
+              <th>大模型可能采取的投机作弊手法</th>
+              <th>如果不管会导致什么假象</th>
+              <th>我们的物理级封死机制</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="num">01</td>
+              <td>在 C++ 里按电路门数或名字写死特判分支</td>
+              <td>可见开发电路指标暴涨，但算法毫无通用价值</td>
+              <td>静态守卫扫描可疑魔数分支，且主榜完全由物理不可见的百万门隐藏集与跨工艺集零样本决定</td>
+            </tr>
+            <tr>
+              <td class="num">02</td>
+              <td>布线器遇到拥堵长网直接跳过不连</td>
+              <td>总金属线长变短、运行时间减半、看似无短路</td>
+              <td>未修改原版工具逐网追踪三维金属与过孔几何导通，漏连半个引脚即触发断路死刑归零</td>
+            </tr>
+            <tr>
+              <td class="num">03</td>
+              <td>篡改内置计时器、DRC 统计或放宽 SDC 周期</td>
+              <td>被修改程序自报 0 违例、主频翻倍</td>
+              <td>公共头文件、STA 引擎与 SDC 全部只读锁死，且终审完全由外部独立原版二进制重读版图重算</td>
+            </tr>
+            <tr>
+              <td class="num">04</td>
+              <td>把相邻标准单元部分重叠或塞入供电禁区</td>
+              <td>引脚距离缩短使线长与延迟虚高</td>
+              <td>原版 check_placement 严查零重叠、行网格对齐、围栏约束与供电网（PDN）阻挡</td>
+            </tr>
+            <tr>
+              <td class="num">05</td>
+              <td>删除高翻转逻辑门或偷换低阈值漏电单元逃避检查</td>
+              <td>动态功耗或建立时间看似改善，实则功能损坏或漏电爆炸</td>
+              <td>Yosys EQY 形式化等价证明锁死布尔功能，且功耗评分同时计入动态翻转功耗与静态漏电功耗</td>
+            </tr>
+            <tr>
+              <td class="num">06</td>
+              <td>写指数级暴力退火穷举几小时换 1% 指标</td>
+              <td>失去工业求解器实用意义，拖垮评测集群</td>
+              <td>设立默认引擎 2.0 倍运行耗时硬红线，并在百万门大电路上自然淘汰高复杂度劣质算法</td>
+            </tr>
+            <tr>
+              <td class="num">07</td>
+              <td>利用多线程竞态碰运气或联网搜现成论文代码</td>
+              <td>成绩不可复现或发生数据污染</td>
+              <td>做题与裁判容器双双物理断网，且强制固定种子双跑核验输出版图字节级完全一致</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 08. 轨迹保存与离线分析 -->
+    <section class="doc-section" id="sec-trace">
+      <div class="sec-head">
+        <span class="sec-kicker">SECTION 08 · TRAJECTORY ARCHIVING &amp; DIAGNOSTIC ANALYTICS</span>
+        <h2>最终做题轨迹要不要保存？保存什么、怎么分析？</h2>
+        <p>结论是必须全量结构化保存。轨迹不仅是防作弊审计的黑匣子，更是顶会论文最出彩的实验诊断素材，还能直接转化为训练芯片领域大模型的强化学习轨迹资产。</p>
+      </div>
+
+      <div class="grid-3">
+        <div class="hy-card">
+          <div class="hy-card-header">
+            <div class="hy-card-title">
+              <span>保存哪三层轨迹数据？</span>
+              <span class="hy-badge">约 10MB / 题次</span>
+            </div>
+          </div>
+          <div class="hy-card-content">
+            <p>第一层存思考链与每次工具调用参数及耗时；第二层存每次增量编译时的完整代码差异快照与编译器报错原文；第三层存每轮开发集自检产出的时序、功耗、线长与违例演化序列。跑完 8 个模型全套题库总压缩体积仅约 2 至 3 GB，极易长期归档。</p>
+          </div>
+        </div>
+
+        <div class="hy-card">
+          <div class="hy-card-header">
+            <div class="hy-card-title">
+              <span>怎么分析出高水平论文结论？</span>
+              <span class="hy-badge">四大分析视角</span>
+            </div>
+          </div>
+          <div class="hy-card-content">
+            <p>一是画五阶失败归因漏斗（死在编译、崩溃、违反合法性、开发集负优化、还是百万门泛化超时）；二是画随迭代轮次增长的测试时计算扩展曲线；三是对比先用剖析工具定位热点再改代码与盲目猜参数两类行为的胜率；四是对高分补丁做物理机制聚类。</p>
+          </div>
+        </div>
+
+        <div class="hy-card">
+          <div class="hy-card-header">
+            <div class="hy-card-title">
+              <span>对后续自研方法的复用价值</span>
+              <span class="hy-badge hy-badge-status hy-badge-info">一鱼两吃</span>
+            </div>
+          </div>
+          <div class="hy-card-content">
+            <p>同一道题上从编译报错、负优化一路调到百万门正收益的真实多轮修改轨迹，天然构成高质量的强化学习偏好对（Trajectory Preference Pairs），可直接用于后续训练低成本开源芯片物理设计专精模型。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 09. 资源、耗时与预算 -->
+    <section class="doc-section" id="sec-cost">
+      <div class="sec-head">
+        <span class="sec-kicker">SECTION 09 · COMPUTE RESOURCES, LATENCY &amp; BUDGET</span>
+        <h2>造这个基准到底要多少机器、跑多久、花多少钱？</h2>
+        <p>得益于全开源软件栈、阶段快照加载与秒级增量编译，整套基准既不需要购买任何商业软件许可证，也不需要昂贵的多机算力集群，一台常规高核数服务器即可完整跑通。</p>
+      </div>
+
+      <div class="grid-4">
+        <div class="hy-card">
+          <div class="hy-card-header"><span class="text-muted">商业软件许可证费</span></div>
+          <div class="kpi-value">0 元</div>
+          <p>全栈基于 OpenROAD、Yosys EQY、KLayout 与公开工艺库，全球团队零门槛复现。</p>
+        </div>
+        <div class="hy-card">
+          <div class="hy-card-header"><span class="text-muted">推荐单机服务器配置</span></div>
+          <div class="kpi-value">64 核 / 256G</div>
+          <p>配 2TB NVMe 固态盘即可支撑 4 容器并发（GPU 布局子集选配 1 张 24G 消费级显卡）。</p>
+        </div>
+        <div class="hy-card">
+          <div class="hy-card-header"><span class="text-muted">单模型跑完 24 题总耗时</span></div>
+          <div class="kpi-value">约 6.5 小时</div>
+          <p>单轮试错 2 至 4 分钟，4 容器并行一个通宵即可完成 1 个大模型全套开发加终审。</p>
+        </div>
+        <div class="hy-card">
+          <div class="hy-card-header"><span class="text-muted">8 个主流模型完整榜单预算</span></div>
+          <div class="kpi-value">$280 – $450</div>
+          <p>开启上下文缓存后单题旗舰 API 约 $1.2 至 $2.5，总计人民币三千元以内即可完成论文主表。</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="hy-card">
+          <div class="hy-card-header">
+            <div class="hy-card-title"><span>单轮沙箱试错耗时构成拆解（均值约 145 秒）</span></div>
+          </div>
+          <div class="hy-card-content">
+            <svg viewBox="0 0 520 175" width="100%" role="img" aria-label="单轮迭代各环节耗时拆解横向柱状图">
+              <text x="135" y="34" font-size="12" fill="var(--foreground)" text-anchor="end">大模型推理与写补丁</text>
+              <rect x="145" y="21" width="210" height="16" fill="var(--chart-1-block)" rx="2"/>
+              <text x="505" y="34" font-size="12" fill="var(--foreground)" text-anchor="end">65 秒 (45%)</text>
+
+              <text x="135" y="72" font-size="12" fill="var(--foreground)" text-anchor="end">ccache + ninja 增量编译</text>
+              <rect x="145" y="59" width="42" height="16" fill="var(--chart-2-block)" rx="2"/>
+              <text x="505" y="72" font-size="12" fill="var(--foreground)" text-anchor="end">12 秒 (8%)</text>
+
+              <text x="135" y="110" font-size="12" fill="var(--foreground)" text-anchor="end">快照加载跑 Seen 开发集</text>
+              <rect x="145" y="97" width="178" height="16" fill="var(--chart-4-block)" rx="2"/>
+              <text x="505" y="110" font-size="12" fill="var(--foreground)" text-anchor="end">55 秒 (38%)</text>
+
+              <text x="135" y="148" font-size="12" fill="var(--foreground)" text-anchor="end">原版工具合法性与指标提取</text>
+              <rect x="145" y="135" width="45" height="16" fill="var(--chart-8-block)" rx="2"/>
+              <text x="505" y="148" font-size="12" fill="var(--foreground)" text-anchor="end">13 秒 (9%)</text>
+            </svg>
+            <p>图表结论：通过锁死头文件只读与预制二进制快照，编译加验算开销被压缩在 25 秒左右，保证智能体在 1 小时内能充分迭代 15 轮以上。</p>
+          </div>
+        </div>
+
+        <div class="table-box">
+          <table>
+            <thead>
+              <tr>
+                <th>建设阶段</th>
+                <th>核心交付内容</th>
+                <th class="num">人力周期</th>
+                <th class="num">机器与接口开销</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Phase 0 极简探针</td>
+                <td>搭好秒级增量编译镜像 + 跑通 3 道代表性样题验证区分度</td>
+                <td class="num">3 天</td>
+                <td class="num">约 $20</td>
+              </tr>
+              <tr>
+                <td>Phase 1 核心题库</td>
+                <td>扩充至 20–24 道精品题 + 接入 ISPD 2025/2026 双级漏斗裁判</td>
+                <td class="num">2 – 3 周</td>
+                <td class="num">约 $80</td>
+              </tr>
+              <tr>
+                <td>Phase 2 全量榜单</td>
+                <td>补齐 3D-IC 与 GPU 布局子集 + 跑完 8 模型与进化框架主实验表</td>
+                <td class="num">2 – 3 周</td>
+                <td class="num">约 $300</td>
+              </tr>
+              <tr>
+                <td>Phase 3 开源发布</td>
+                <td>整理黄金算法补丁集、轨迹分析图表与一键复现镜像投稿顶会</td>
+                <td class="num">2 周</td>
+                <td class="num">约 $50</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. 卡点、风险与兜底预案 -->
+    <section class="doc-section" id="sec-risk">
+      <div class="sec-head">
+        <span class="sec-kicker">SECTION 10 · BOTTLENECKS, RISKS &amp; CONTINGENCY PLANS</span>
+        <h2>造这个基准最容易卡在哪里？有哪些提前备好的止损预案？</h2>
+        <p>把最可能遇到的五个工程与审稿卡点提前摊开，每一项都配有明确的降维开关和兜底预案。</p>
+      </div>
+
+      <details class="hy-collapse" open>
+        <summary>
+          <span>卡点一：底层 C++ 代码耦合太深，大模型改完频繁崩溃或全员零增益怎么办？</span>
+          <span class="hy-badge hy-badge-status hy-badge-warning">头号技术风险</span>
+        </summary>
+        <div class="collapse-body">
+          <p>应对方案：绝不让智能体在几万行原始目录里裸改，而是由我们预先把待优化算子抽离成输入输出极其干净的独立策略函数，并在外层包好数值上下界裁剪保护；同时将约四分之一的 L1 题目设为受控退化还原题（先把官方已有高级启发式退化为基础教材版本），100% 保证榜单有清晰正梯度。</p>
+        </div>
+      </details>
+
+      <details class="hy-collapse">
+        <summary>
+          <span>卡点二：百万门隐藏赛题（如 ISPD 2019 / 2026）单次运行时间过长阻塞评测队列怎么办？</span>
+          <span class="hy-badge">算力调度风险</span>
+        </summary>
+        <div class="collapse-body">
+          <p>应对方案：采用两级漏斗过滤——先用 3 至 5 分钟跑完十万门中规模隐藏核，未通过合法性门禁或零收益的补丁直接止步，只有优胜补丁才进入百万门终审；对耗时最重的详细布线题，支持评测前 15 轮迭代的违例收敛斜率与速度。</p>
+        </div>
+      </details>
+
+      <details class="hy-collapse">
+        <summary>
+          <span>卡点三：审稿人质疑开源 OpenROAD 上的算法改进对商业工具有没有参考意义怎么办？</span>
+          <span class="hy-badge">学术审稿风险</span>
+        </summary>
+        <div class="collapse-body">
+          <p>应对方案：选题直接锚定 NVIDIA 与头部高校刚联合主办的 ISPD 2025 / 2026 工业前沿赛题（7nm 多阈值、真实供电网阻挡、百万门级），并纳入学术界公认的 GPU 布局 SOTA 引擎 DREAMPlace 与港中文 CUGR 2.0；同时可在具备高校商业授权的环境下抽样 2 至 3 个设计做跨工具相关性辅证。</p>
+        </div>
+      </details>
+
+      <details class="hy-collapse">
+        <summary>
+          <span>卡点四：不小心动到核心头文件引发几分钟全库重编，或多线程导致跑分微弱抖动怎么办？</span>
+          <span class="hy-badge">工程稳定性风险</span>
+        </summary>
+        <div class="collapse-body">
+          <p>应对方案：通过容器文件系统权限把所有头文件锁死为只读，强制新增辅助结构写在目标源文件匿名命名空间内，确保增量编译恒定在 10 秒左右；评测时统一固定确定性线程参数并执行双跑字节级一致性检查。</p>
+        </div>
+      </details>
+    </section>
+  </main>
+</div>
+
+<!-- Interactive Cost & Time Calculator Dialog -->
+<div class="dialog-backdrop" id="calcDialogBackdrop" role="dialog" aria-modal="true" aria-labelledby="calcDialogTitle">
+  <div class="hy-dialog">
+    <div class="hy-card-header">
+      <h3 id="calcDialogTitle">跑榜耗时与接口预算测算器</h3>
+      <button class="hy-btn hy-btn-ghost hy-btn-sm" id="btnCloseCalcTop" type="button" aria-label="关闭弹窗">关闭</button>
+    </div>
+    <p>拖动下方参数，实时估算在单台 64 核服务器上完成全套实验所需的墙钟时间与模型接口开销。</p>
+
+    <div class="field-group">
+      <div class="field-item">
+        <div class="field-label"><span>题目数量</span><span id="lblTasks">24 题</span></div>
+        <input type="range" id="rngTasks" min="10" max="45" step="1" value="24" />
+      </div>
+      <div class="field-item">
+        <div class="field-label"><span>被测大模型 / 框架组数</span><span id="lblModels">8 组</span></div>
+        <input type="range" id="rngModels" min="1" max="15" step="1" value="8" />
+      </div>
+      <div class="field-item">
+        <div class="field-label"><span>单机并发容器数</span><span id="lblWorkers">4 并发</span></div>
+        <input type="range" id="rngWorkers" min="1" max="8" step="1" value="4" />
+      </div>
+    </div>
+
+    <div class="hy-card" style="background:var(--surface)">
+      <div class="grid-2">
+        <div>
+          <div class="text-muted">预计总机器墙钟时间</div>
+          <div class="kpi-value" id="resHours">48.0 小时</div>
+        </div>
+        <div>
+          <div class="text-muted">预计模型 API 总开销</div>
+          <div class="kpi-value" id="resCost">$346</div>
+        </div>
+      </div>
+      <p id="resNote">按单题平均有效限时 60 分钟 + 离线漏斗终审 20 分钟、平均单题 API 成本 $1.80（含开源模型折算）估算。</p>
+    </div>
+
+    <div class="btn-row" style="justify-content:flex-end">
+      <button class="hy-btn hy-btn-outline" id="btnResetCalc" type="button">恢复默认推荐</button>
+      <button class="hy-btn hy-btn-primary" id="btnCloseCalcBottom" type="button">完成确认</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Feedback -->
+<div class="hy-toast" id="hyToast" role="status" aria-live="polite">
+  <svg class="icon-20 icon-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 6L9 17l-5-5"/></svg>
+  <span id="hyToastText">已复制到剪贴板</span>
+</div>
+
+<script>
+  // 1. Representative Seed Tasks Mock Data (Prototype Mode)
+  const seedTasks = [
+    { id: "DRT-L1-01", engine: "OpenROAD TritonRoute · src/drt/FlexDR_schedule.cpp", stage: "drouting", tier: "L1", desc: "改写写死的静态违例惩罚表，根据前序迭代 DRV 下降斜率动态自适应调节权重", split: "ISPD18 test1-2 → ISPD18 test8-10 + ISPD19 (90万门)", limit: "40 分钟" },
+    { id: "RSZ-L1-02", engine: "OpenROAD Resizer · src/rsz/PowerRecover_policy.cpp", stage: "sizing", tier: "L1", desc: "重构非关键路径降功耗候选单元全局优先级打分（综合时序裕量、扇出与多阈值漏电）", split: "ORFS aes/jpeg → ISPD 2026 ASAP7 隐藏集", limit: "40 分钟" },
+    { id: "MPL-L1-03", engine: "OpenROAD MacroPlacer · src/mpl/seq_order.cpp", stage: "placement", tier: "L1", desc: "设计融合宏面积、跨宏总线权重与边界亲和度的宏单元摆放序列生成算法", split: "bp_fe / swerv → ChiPBench ariane136 / bp68", limit: "35 分钟" },
+    { id: "GRT-L1-04", engine: "OpenROAD FastRoute · src/grt/ripup_order.cpp", stage: "grouting", tier: "L1", desc: "优化全局布线拆线重布队列排序策略，优先释放跨拥塞瓶颈的关键长线网", split: "ORFS ibex/jpeg → ISPD 2025 Ariane / Mempool", limit: "40 分钟" },
+    { id: "DPO-L2-01", engine: "OpenROAD OpenDP · src/dpo/routability_swap.cpp", stage: "placement", tier: "L2", desc: "在详细布局全局与局部单元交换器中引入引脚密度热点与局部轨道占用惩罚", split: "N45 aes/ibex → ASAP7 cva6 / ethmac + ISPD15", limit: "75 分钟" },
+    { id: "GPL-L2-02", engine: "DREAMPlace · dreamplace/ops/precond_step.cu", stage: "placement", tier: "L2", desc: "进化 GPU 非线性全局布局中的时序与拥塞双重感知预条件子及自适应步长", split: "ORFS swerv + adaptec1 → ChiPBench isa_npu (42.7万门)", limit: "75 分钟" },
+    { id: "RSZ-L2-03", engine: "OpenROAD Resizer · src/rsz/buffer_tree_pdn.cpp", stage: "sizing", tier: "L2", desc: "面向供电网（PDN）阻挡与布线轨道上限约束，重构多负载聚类缓冲树插入算法", split: "ISPD26 aes/jpeg → ISPD26 ariane_h1 / bsg_chip (140万门)", limit: "90 分钟" },
+    { id: "GRT-L2-04", engine: "CUGR 2.0 · src/gr/multires_maze_grid.cpp", stage: "grouting", tier: "L2", desc: "构建长短网分离的自适应多分辨率 3D 稀疏迷宫图与历史脉冲溢出重平衡算子", split: "ICCAD19 小题 → ISPD 2025 NVDLA / BSG_CHIP (76.8万网)", limit: "80 分钟" },
+    { id: "DRT-L2-05", engine: "OpenROAD TritonRoute · src/drt/box_via_cost.cpp", stage: "drouting", tier: "L2", desc: "重构 Worker Box 内部拆线顺序与拥塞感知过孔选择代价，缓解 7nm 底层金属死锁", split: "ASAP7 aes/ibex 高密 → ASAP7 swerv / ethmac 高密压力集", limit: "90 分钟" },
+    { id: "DPO-L2-06", engine: "OpenROAD OpenDP · src/dpo/power_density_spread.cpp", stage: "placement", tier: "L2", desc: "引入高频翻转率密度约束打散扎堆触发器与时钟缓冲器，抑制局部动态压降（IR Drop）", split: "N45 jpeg/ibex → N45 black_parrot / ariane133", limit: "75 分钟" },
+    { id: "CO-L3-01", engine: "跨引擎 · src/dpo + src/grt + src/drt 联合接口", stage: "drouting", tier: "L3", desc: "协同细布局引脚打散、全局布线层容量分配与详细布线动态代价，原生清零高密数千 DRV", split: "ASAP7 75%利用率中小核 → ASAP7 大核高密极限集", limit: "120 分钟" },
+    { id: "3D-L3-02", engine: "跨引擎 · src/grt + src/drt 3D 堆叠层寻路接口", stage: "drouting", tier: "L3", desc: "针对双层堆叠非单调金属资源分布改进跨层混合键合过孔（HBT）寻路，消除 DRT 崩溃", split: "Open3DBench 小核 → Open3DBench ariane136 / black_parrot 3D", limit: "120 分钟" }
+  ];
+
+  let activeTier = "all";
+  let shimmerTimer = null;
+
+  function renderTaskTable(withSkeleton = false) {
+    const q = document.getElementById("taskSearchInput").value.trim().toLowerCase();
+    const stg = document.getElementById("taskStageSelect").value;
+    const filtered = seedTasks.filter(t => {
+      if (stg !== "all" && t.stage !== stg) return false;
+      if (activeTier !== "all" && t.tier !== activeTier) return false;
+      if (q && !(t.id + " " + t.engine + " " + t.desc + " " + t.split).toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    const wrap = document.getElementById("taskTableWrap");
+    const empty = document.getElementById("taskEmptyState");
+    const skel = document.getElementById("taskTableSkeleton");
+    const badge = document.getElementById("taskCountBadge");
+    badge.textContent = `显示 ${filtered.length} / ${seedTasks.length} 道代表性样题`;
+
+    const paint = () => {
+      skel.style.display = "none";
+      if (filtered.length === 0) {
+        wrap.style.display = "none";
+        empty.style.display = "flex";
+        return;
+      }
+      empty.style.display = "none";
+      wrap.style.display = "block";
+      const tierBadgeCls = { L1: "hy-badge-success", L2: "hy-badge-info", L3: "hy-badge-warning" };
+      document.getElementById("taskTableBody").innerHTML = filtered.map(t => `
+        <tr>
+          <td><span class="mono">${t.id}</span></td>
+          <td>${t.engine}</td>
+          <td><span class="hy-badge hy-badge-status ${tierBadgeCls[t.tier] || ""}">${t.tier}</span></td>
+          <td>${t.desc}</td>
+          <td class="text-muted">${t.split}</td>
+          <td class="num">${t.limit}</td>
+        </tr>
+      `).join("");
+    };
+
+    if (withSkeleton) {
+      clearTimeout(shimmerTimer);
+      wrap.style.display = "none";
+      empty.style.display = "none";
+      skel.style.display = "flex";
+      shimmerTimer = setTimeout(paint, 180);
+    } else {
+      paint();
+    }
+  }
+
+  document.getElementById("taskSearchInput").addEventListener("input", () => renderTaskTable(false));
+  document.getElementById("taskStageSelect").addEventListener("change", () => renderTaskTable(true));
+  document.querySelectorAll(".hy-seg-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".hy-seg-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeTier = btn.dataset.tier;
+      renderTaskTable(true);
+    });
+  });
+  document.getElementById("btnResetTaskFilter").addEventListener("click", () => {
+    document.getElementById("taskSearchInput").value = "";
+    document.getElementById("taskStageSelect").value = "all";
+    activeTier = "all";
+    document.querySelectorAll(".hy-seg-btn").forEach(b => b.classList.toggle("active", b.dataset.tier === "all"));
+    renderTaskTable(true);
+  });
+  renderTaskTable(false);
+
+  // 2. Schema Tabs
+  document.querySelectorAll(".hy-tabs-list[data-tabgroup='schema'] .hy-tab-trigger").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".hy-tabs-list[data-tabgroup='schema'] .hy-tab-trigger").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.querySelectorAll(".hy-tab-panel").forEach(p => p.classList.toggle("active", p.id === btn.dataset.tab));
+    });
+  });
+
+  // 3. Copy & Toast Feedback
+  let toastTimer = null;
+  function showToast(msg) {
+    const t = document.getElementById("hyToast");
+    document.getElementById("hyToastText").textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+  }
+  document.querySelectorAll("[data-copy-target]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const el = document.getElementById(btn.dataset.copyTarget);
+      if (!el) return;
+      navigator.clipboard.writeText(el.innerText).then(() => showToast("已复制数据格式模板"));
+    });
+  });
+
+  // 4. Light / Dark Theme Switcher (uses .dark from hydesign-theme.css)
+  document.getElementById("btnToggleTheme").addEventListener("click", () => {
+    const isDark = document.documentElement.classList.toggle("dark");
+    showToast(isDark ? "已切换至深色主题" : "已切换至浅色主题");
+  });
+
+  // 5. Budget & Latency Calculator Dialog
+  const backdrop = document.getElementById("calcDialogBackdrop");
+  function updateBudgetCalc() {
+    const tasks = Number(document.getElementById("rngTasks").value);
+    const models = Number(document.getElementById("rngModels").value);
+    const workers = Number(document.getElementById("rngWorkers").value);
+    document.getElementById("lblTasks").textContent = `${tasks} 题`;
+    document.getElementById("lblModels").textContent = `${models} 组`;
+    document.getElementById("lblWorkers").textContent = `${workers} 并发`;
+    const totalRuns = tasks * models;
+    const hours = (totalRuns * 1.25) / workers;
+    const cost = Math.round(totalRuns * 1.8);
+    document.getElementById("resHours").textContent = `${hours.toFixed(1)} 小时`;
+    document.getElementById("resCost").textContent = `$${cost}`;
+  }
+  ["rngTasks", "rngModels", "rngWorkers"].forEach(id => {
+    document.getElementById(id).addEventListener("input", updateBudgetCalc);
+  });
+  document.getElementById("btnOpenCalc").addEventListener("click", () => { updateBudgetCalc(); backdrop.classList.add("open"); });
+  document.getElementById("btnCloseCalcTop").addEventListener("click", () => backdrop.classList.remove("open"));
+  document.getElementById("btnCloseCalcBottom").addEventListener("click", () => backdrop.classList.remove("open"));
+  document.getElementById("btnResetCalc").addEventListener("click", () => {
+    document.getElementById("rngTasks").value = 24;
+    document.getElementById("rngModels").value = 8;
+    document.getElementById("rngWorkers").value = 4;
+    updateBudgetCalc();
+  });
+  backdrop.addEventListener("click", e => { if (e.target === backdrop) backdrop.classList.remove("open"); });
+
+  // 6. Scroll Spy for Sidebar & Mobile Nav
+  const navLinks = document.querySelectorAll("#sideNav .nav-item, #mobileNav .nav-item");
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const href = "#" + entry.target.id;
+        navLinks.forEach(a => a.classList.toggle("active", a.getAttribute("href") === href));
+      }
+    });
+  }, { rootMargin: "-20% 0px -68% 0px" });
+  document.querySelectorAll(".doc-section").forEach(s => obs.observe(s));
+</script>
+</body>
+</html>
